@@ -17,7 +17,7 @@ Every paired trial (`65` pairs across `130` CSVs; `3` unpaired single-wheel CSVs
 
 ## Board-Wide Colour & Marker Key (CVD-Verified Okabe-Ito; `cvd.py` 60/60 checks, min ΔE2000 = 10.9)
 
-| Hex | Colour | Marker | Figure 1 (Pressure) | Figure 2 (Speed) | Figures 3–7 (Surface, ordered by $\mu_k$) |
+| Hex | Colour | Marker | Figures 1, 8, 9 (Pressure) | Figures 2, 10, 11 (Speed) | Figures 3–7 (Surface, ordered by $\mu_k$) |
 |---|---|---|---|---|---|
 | `#0072B2` | Blue | ○ | 5 PSI | <5 rad/s | Grass (S4, $\mu_k = 0.77$) |
 | `#E69F00` | Orange | □ | 10 PSI | 5–6 rad/s | Concrete sidewalk (S2, $\mu_k = 0.77$) |
@@ -50,3 +50,15 @@ Predicted deceleration curves from $a(s, \mu_k) = (2.27 + 2.01\,\mu_k)(1 - e^{-B
 
 **Figure 7 (`fig7_combined_law_vs_data.png` / `fig7_combined_law_vs_data.pdf`). Slip Ratio, Deceleration, and Surface Condition.**
 Solid lines show the combined six-surface law $a(s, \mu_k)$ ($R^2 = 0.59$, $\text{RMSE} = 0.47\text{ m/s}^2$ across `1,360` samples) over each surface's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
+
+**Figure 8 (`fig8_pressure_model.png` / `fig8_pressure_model.pdf`). Fitted tire-pressure braking law $a(s, P)$.**
+Predicted deceleration curves from the pressure-shifted Burckhardt law $a(s, P) = 5.65(1 - e^{-13.07\,u}) - 12.32\,u$ with $u = \max(s - (-0.0411 + 0.00176\,P),\, 0)$ evaluated at 5, 10, 15, 20, and 25 PSI. Adding a pressure-dependent ceiling $A(P)$ did not improve fit ($\Delta\text{BIC} = +7.4$); pressure acts primarily through the effective rolling-radius shift $s_0(P)$.
+
+**Figure 9 (`fig9_pressure_law_vs_data.png` / `fig9_pressure_law_vs_data.pdf`). Slip Ratio, Deceleration, and Tire Pressure.**
+Solid lines show the fitted pressure-shifted Burckhardt law $a(s, P)$ ($R^2 = 0.70$, $\text{RMSE} = 0.42\text{ m/s}^2$ across `1,562` samples from `28` runs) over each pressure's observed slip range; open markers show the corresponding `0.010`-slip binned run means (`≥2` runs per bin).
+
+**Figure 10 (`fig10_speed_model.png` / `fig10_speed_model.pdf`). Fitted initial-speed braking law $a(s, \omega_0)$.**
+Predicted deceleration curves from the speed-stiffened Burckhardt law $a(s, \omega_0) = 4.17(1 - e^{-(3.63 + 1.51\,\omega_0)\,u}) - 1.19\,u$ with $u = \max(s + 0.0098,\, 0)$ evaluated at each speed group's mean braking-onset wheel speed $\omega_0$ (`4.08`, `5.03`, `5.96`, `7.20`, and `7.76 rad/s`). Adding a speed-dependent ceiling $A(\omega_0)$ did not improve fit ($\Delta\text{BIC} = +6.3$).
+
+**Figure 11 (`fig11_speed_law_vs_data.png` / `fig11_speed_law_vs_data.pdf`). Slip Ratio, Deceleration, and Initial Speed.**
+Solid lines show the fitted initial-speed Burckhardt law $a(s, \omega_0)$ ($R^2 = 0.83$, $\text{RMSE} = 0.43\text{ m/s}^2$ across `594` samples from `13` runs) over each speed group's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
