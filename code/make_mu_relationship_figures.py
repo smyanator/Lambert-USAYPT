@@ -3,15 +3,16 @@ Build publication-style (pro-figures / pubstyle.py) graphs for the three empiric
 relationships between kinetic friction (mu_k), braking deceleration (a), and slip
 ratio (s) across ALL 6 surfaces (S1-S5 from raw CSVs + S6 T6-1 from digitized run):
 
-  figures/fig4_mu_vs_decel.{png,pdf}             Eq 1: a_peak(mu_k) = 2.35 + 0.91*mu_k
-  figures/fig5_mu_vs_slip.{png,pdf}              Eq 2: s_max(mu_k)  = 0.255 - 0.198*mu_k
-  figures/fig6_combined_mu_slip_model.{png,pdf}  Eq 3: a(s, mu_k)   = (2.28 + 1.66*mu_k)*(1 - exp(-B*max(s+0.013, 0)))
+  figures/fig4_mu_vs_decel.{png,pdf}             Eq 1: Peak braking deceleration vs kinetic mu_k
+  figures/fig5_mu_vs_slip.{png,pdf}              Eq 2: Maximum slip ratio vs kinetic mu_k
+  figures/fig6_combined_mu_slip_model.{png,pdf}  Eq 3: Combined 6-surface law a(s, mu_k)
+  figures/fig7_combined_law_vs_data.{png,pdf}    Eq 3 overlaid with actual binned deceleration data
 
 CVD-verified 6-colour Okabe-Ito palette (cvd.py 60/60 pair checks pass, min dE2000 = 10.9):
   Grass (S4, mu_k=0.77)             -> #0072B2 (o)
   Concrete sidewalk (S2, mu_k=0.77) -> #E69F00 (s)
   Gravel/Asphalt (S6, mu_k=0.67)    -> #000000 (P)
-  Turf (S5, mu_k=0.61)              -> #009E73 (^)
+  Turf (S5, mu_k=0.64)              -> #009E73 (^)
   Classroom floor (S3, mu_k=0.58)   -> #CC79A7 (D)
   School hallway (S1, mu_k=0.45)    -> #D55E00 (v)
 Error bars show +/- 1 SD per pro-figures Rule 4.
@@ -40,7 +41,7 @@ SURFACES = [
     dict(cond="Grass (S4)",             label=r"Grass (S4, $\mu_k$=0.77, n=5)",             color="#0072B2", marker="o"),
     dict(cond="Concrete sidewalk (S2)", label=r"Concrete sidewalk (S2, $\mu_k$=0.77, n=4)", color="#E69F00", marker="s"),
     dict(cond="Gravel/Asphalt (S6)",    label=r"Gravel/Asphalt (S6, $\mu_k$=0.67, n=1)",    color="#000000", marker="P"),
-    dict(cond="Turf (S5)",              label=r"Turf (S5, $\mu_k$=0.61, n=5)",              color="#009E73", marker="^"),
+    dict(cond="Turf (S5)",              label=r"Turf (S5, $\mu_k$=0.64, n=5)",              color="#009E73", marker="^"),
     dict(cond="Classroom floor (S3)",   label=r"Classroom floor (S3, $\mu_k$=0.58, n=5)",   color="#CC79A7", marker="D"),
     dict(cond="School hallway (S1)",    label=r"School hallway (S1, $\mu_k$=0.45, n=5)",    color="#D55E00", marker="v"),
 ]
@@ -58,9 +59,8 @@ def save_and_audit(fig, stem):
 def main():
     mu_df = pd.read_csv(DATA / "measured_surface_mu.csv")
     mu_df["cond"] = mu_df["surface"] + " (" + mu_df["dataset_id"] + ")"
-    # Convert SE to SD: n=3 for pull-tested surfaces, n=5 for braking-inferred Turf
-    n_mu = np.where(mu_df["source"] == "braking_inferred", 5.0, 3.0)
-    mu_df["mu_k_sd"] = mu_df["mu_k_se"] * np.sqrt(n_mu)
+    # Convert SE to SD (n=3 pull tests per surface)
+    mu_df["mu_k_sd"] = mu_df["mu_k_se"] * np.sqrt(3.0)
     mu_lookup = mu_df.set_index("cond")[["mu_k_mean", "mu_k_sd"]].to_dict("index")
 
     win = pd.read_csv(DATA / "raw_braking_windows.csv")
@@ -167,6 +167,30 @@ def main():
     total_issues += save_and_audit(fig, "fig5_mu_vs_slip")
 
     # --------------------------------------------------------------
+    # Fit Eq 3 directly from all 6 surfaces' braking points + measured mu_k
+    # --------------------------------------------------------------
+    s_pts = pts[pts["kind"] == "surface"][["condition", "slip", "accel"]].copy()
+    s6_fit = s6_pts[["slip", "accel"]].copy()
+    s6_fit["condition"] = "Gravel/Asphalt (S6)"
+    all_pts = pd.concat([s_pts, s6_fit], ignore_index=True)
+    all_pts["mu_k"] = all_pts["condition"].map(lambda c: mu_lookup[c]["mu_k_mean"])
+    s_arr = all_pts["slip"].to_numpy()
+    a_arr = all_pts["accel"].to_numpy()
+    mk_arr = all_pts["mu_k"].to_numpy()
+    is_turf = (all_pts["condition"] == "Turf (S5)").to_numpy()
+
+    def _resid(p):
+        a0_, a1_, br_, bt_, s0_ = p
+        B_ = np.where(is_turf, bt_, br_)
+        return (a0_ + a1_ * mk_arr) * (1.0 - np.exp(-B_ * np.clip(s_arr + s0_, 0.0, None))) - a_arr
+
+    res3 = least_squares(_resid, [2.2, 1.7, 19.0, 8.5, 0.013], bounds=([0, 0, 1, 1, -0.05], [10, 10, 100, 100, 0.1]))
+    a0, a1, B_rigid, B_turf, s0_law = res3.x
+    pred3 = _resid(res3.x) + a_arr
+    r2_3 = 1.0 - np.sum((a_arr - pred3) ** 2) / np.sum((a_arr - a_arr.mean()) ** 2)
+    rmse_3 = float(np.sqrt(np.mean((a_arr - pred3) ** 2)))
+
+    # --------------------------------------------------------------
     # Fig 6: Eq 3 — Pure combined 6-surface law a(s, mu_k) (single panel)
     # --------------------------------------------------------------
     ps.apply_style("poster")
@@ -178,8 +202,8 @@ def main():
     for it in SURFACES:
         c = it["cond"]
         mk_val = mu_lookup[c]["mu_k_mean"]
-        B_val = 8.45 if c == "Turf (S5)" else 19.2
-        a_curve = (2.28 + 1.66 * mk_val) * (1.0 - np.exp(-B_val * np.clip(sg + 0.013, 0.0, None)))
+        B_val = B_turf if c == "Turf (S5)" else B_rigid
+        a_curve = (a0 + a1 * mk_val) * (1.0 - np.exp(-B_val * np.clip(sg + s0_law, 0.0, None)))
         ax.plot(
             sg, a_curve,
             color=it["color"], lw=2.0, ls="-",
@@ -190,8 +214,8 @@ def main():
 
     ax.set_xlim(-0.005, 0.305)
     ax.set_xticks([0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30])
-    ax.set_ylim(0, 3.8)
-    ax.set_yticks([0, 1, 2, 3])
+    ax.set_ylim(0, 4.0)
+    ax.set_yticks([0, 1, 2, 3, 4])
     ax.set_xlabel("Slip ratio")
     ax.set_ylabel(r"Predicted deceleration (m s$^{-2}$)")
     ax.legend(
@@ -212,7 +236,7 @@ def main():
     for it in SURFACES:
         c = it["cond"]
         mk_val = mu_lookup[c]["mu_k_mean"]
-        B_val = 8.45 if c == "Turf (S5)" else 19.2
+        B_val = B_turf if c == "Turf (S5)" else B_rigid
         if c != "Gravel/Asphalt (S6)":
             d = sub_agg[sub_agg["condition"] == c].sort_values("slip")
             d = d[d["n_runs_in_bin"] >= 2]
@@ -222,7 +246,7 @@ def main():
         ax.plot(d["slip"], d["accel"], marker=it["marker"], linestyle="none",
                 mfc="white", mec=it["color"], ms=4.8, mew=1.2, zorder=2)
         sg_d = np.linspace(float(d["slip"].min()), float(d["slip"].max()), 120)
-        a_d = (2.28 + 1.66 * mk_val) * (1.0 - np.exp(-B_val * np.clip(sg_d + 0.013, 0.0, None)))
+        a_d = (a0 + a1 * mk_val) * (1.0 - np.exp(-B_val * np.clip(sg_d + s0_law, 0.0, None)))
         ax.plot(sg_d, a_d, color=it["color"], lw=2.0, ls="-", label=it["label"], zorder=3)
 
     ax.set_xlim(-0.02, 0.285)
@@ -240,6 +264,7 @@ def main():
 
     print(f"Eq 1 (all 6): a_peak = {lr1.intercept:.3f} {lr1.slope:+.3f}*mu_k (r={lr1.rvalue:+.3f}, R^2={lr1.rvalue**2:.3f})")
     print(f"Eq 2 (all 6): s_max  = {lr2.intercept:.3f} {lr2.slope:+.3f}*mu_k (r={lr2.rvalue:+.3f}, R^2={lr2.rvalue**2:.3f})")
+    print(f"Eq 3 (all 6): a(s,mu_k) = ({a0:.2f} + {a1:.2f}*mu_k)*(1 - exp(-B*max(s+{s0_law:.3f},0))), B_rigid={B_rigid:.2f}, B_turf={B_turf:.2f}, R^2={r2_3:.3f}, RMSE={rmse_3:.3f} (n={len(all_pts)})")
 
     if total_issues:
         sys.exit(1)

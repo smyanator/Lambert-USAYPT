@@ -18,10 +18,10 @@ Project colour mapping (Okabe-Ito 5-colour subset; cvd.py min dE2000 = 10.9):
   - Speed (5 levels):    <5 rad/s -> #0072B2 (o), 5-6 rad/s -> #E69F00 (s),
                          6-7 rad/s -> #009E73 (^), 7-7.5 rad/s -> #CC79A7 (D),
                          7.5-8.5 rad/s -> #D55E00 (v)
-  - Surface (5 paired levels, ordered by kinetic mu_k, high to low; matches fig4-fig6):
+  - Surface (5 paired levels, ordered by kinetic mu_k, high to low; matches fig4-fig7):
                          Grass (S4, mu_k=0.77)             -> #0072B2 (o)
-                         Concrete sidewalk (S2, mu_k=0.77) -> #E69F02/#E69F00 (s)
-                         Turf (S5, mu_k=0.61)              -> #009E73 (^)
+                         Concrete sidewalk (S2, mu_k=0.77) -> #E69F00 (s)
+                         Turf (S5, mu_k=0.64)              -> #009E73 (^)
                          Classroom floor (S3, mu_k=0.58)   -> #CC79A7 (D)
                          School hallway (S1, mu_k=0.45)    -> #D55E00 (v)
 """
@@ -135,7 +135,7 @@ def main():
     surface_items = [
         dict(cond="Grass (S4)",             label=r"Grass (S4, $\mu_k$=0.77, n=5)",             color=PAL5[0], marker=MARKERS[0]),
         dict(cond="Concrete sidewalk (S2)", label=r"Concrete sidewalk (S2, $\mu_k$=0.77, n=4)", color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="Turf (S5)",              label=r"Turf (S5, $\mu_k$=0.61, n=5)",              color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="Turf (S5)",              label=r"Turf (S5, $\mu_k$=0.64, n=5)",              color=PAL5[2], marker=MARKERS[2]),
         dict(cond="Classroom floor (S3)",   label=r"Classroom floor (S3, $\mu_k$=0.58, n=5)",   color=PAL5[3], marker=MARKERS[3]),
         dict(cond="School hallway (S1)",    label=r"School hallway (S1, $\mu_k$=0.45, n=5)",    color=PAL5[4], marker=MARKERS[4]),
     ]

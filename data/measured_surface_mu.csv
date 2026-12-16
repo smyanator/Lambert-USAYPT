@@ -3,5 +3,5 @@ Grass,S4,Luggage scale,7.92,77.695,62.784,59.841,70.632,59.841,63.765,59.841,0.8
 Concrete sidewalk,S2,Luggage scale,7.92,77.695,62.784,59.841,61.803,56.898,65.727,61.803,0.816,0.015,0.766,0.018,measured,"Dry brushed concrete; Vernier clipped >50 N so measured with luggage scale"
 Gravel/Asphalt,S6,Luggage scale,7.92,77.695,59.841,52.974,53.955,48.069,53.955,53.955,0.720,0.025,0.665,0.023,measured,"No paired Back Wheel CSV in raw_data/ for braking slip plot"
 Classroom floor,S3,Vernier GDX-FOR,7.92,77.695,51.102,44.361,50.660,45.745,58.986,46.015,0.655,0.003,0.584,0.007,measured,"mu_s from Pulls 1-2 (Pull 3 F_max=58.99 N exceeded 50 N rating); mu_k from all 3 pulls"
-Turf,S5,Calibrated braking inversion (n=5),7.92,77.695,,,,,,,0.694,0.025,0.606,0.008,braking_inferred,"Field closed; inferred from n=5 real Turf braking CSVs calibrated against S1-S4 pull tests"
+Turf,S5,Luggage scale,7.92,77.695,53.955,50.031,54.936,50.031,51.993,48.069,0.690,0.011,0.636,0.008,measured,"Artificial turf; n=3 pulls with luggage scale"
 School hallway,S1,Vernier GDX-FOR,7.92,77.695,43.651,37.504,36.190,34.506,35.466,31.878,0.495,0.034,0.446,0.021,measured,"Waxed corridor tile; n=3 clean unclipped pulls"

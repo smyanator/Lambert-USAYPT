@@ -22,7 +22,7 @@ Every paired trial (`65` pairs across `130` CSVs; `3` unpaired single-wheel CSVs
 | `#0072B2` | Blue | ○ | 5 PSI | <5 rad/s | Grass (S4, $\mu_k = 0.77$) |
 | `#E69F00` | Orange | □ | 10 PSI | 5–6 rad/s | Concrete sidewalk (S2, $\mu_k = 0.77$) |
 | `#000000` | Black | ✚ | — | — | Gravel/Asphalt (S6, $\mu_k = 0.67$, Figs. 4–7) |
-| `#009E73` | Bluish green | △ | 15 PSI | 6–7 rad/s | Turf (S5, $\mu_k = 0.61$) |
+| `#009E73` | Bluish green | △ | 15 PSI | 6–7 rad/s | Turf (S5, $\mu_k = 0.64$) |
 | `#CC79A7` | Reddish purple | ◇ | 20 PSI | 7–7.5 rad/s | Classroom floor (S3, $\mu_k = 0.58$) |
 | `#D55E00` | Vermilion | ▽ | 25 PSI | 7.5–8.5 rad/s | School hallway (S1, $\mu_k = 0.45$) |
 
@@ -37,16 +37,16 @@ Run-averaged deceleration curves in `0.010` slip-ratio bins (≥2 runs per bin) 
 Run-averaged deceleration curves in `0.010` slip-ratio bins from synchronized PocketLab CSVs for five initial speed groups: <5 rad/s (`T5`, `n = 1`), 5–6 rad/s (`T4`, `n = 3`), 6–7 rad/s (`T3`, `n = 3`), 7–7.5 rad/s (`T1`, `n = 3`), and 7.5–8.5 rad/s (`T2`, `n = 3`).
 
 **Figure 3 (`fig3_surface.png` / `fig3_surface.pdf`). Braking deceleration versus slip ratio across surfaces ordered by kinetic friction coefficient (raw CSVs, Butterworth 4 Hz).**
-Run-averaged deceleration curves in `0.010` slip-ratio bins (≥2 runs per bin) ordered by kinetic friction coefficient (`data/measured_surface_mu.csv`): Grass (`S4`, $\mu_k = 0.77 \pm 0.00$, $\mu_s = 0.85 \pm 0.03$, `n = 5`), Concrete sidewalk (`S2`, $\mu_k = 0.77 \pm 0.02$, $\mu_s = 0.82 \pm 0.02$, `n = 4`), Turf (`S5`, $\mu_k = 0.61 \pm 0.01$, $\mu_s = 0.69 \pm 0.03$, `n = 5`; inferred from its five braking runs calibrated against `S1`–`S4` pull tests because the field was closed), Classroom floor (`S3`, $\mu_k = 0.58 \pm 0.01$, $\mu_s = 0.66$, `n = 5`), and School hallway (`S1`, $\mu_k = 0.45 \pm 0.02$, $\mu_s = 0.50 \pm 0.03$, `n = 5`). Gravel/Asphalt (`S6`, pull-test $\mu_k = 0.67 \pm 0.02$, $\mu_s = 0.72 \pm 0.03$) is omitted because `raw_data/` contains only Front Wheel CSVs for `T6-1` and `T6-2`.
+Run-averaged deceleration curves in `0.010` slip-ratio bins (≥2 runs per bin) ordered by kinetic friction coefficient (`data/measured_surface_mu.csv`): Grass (`S4`, $\mu_k = 0.77 \pm 0.00$, $\mu_s = 0.85 \pm 0.03$, `n = 5`), Concrete sidewalk (`S2`, $\mu_k = 0.77 \pm 0.02$, $\mu_s = 0.82 \pm 0.02$, `n = 4`), Turf (`S5`, $\mu_k = 0.64 \pm 0.01$, $\mu_s = 0.69 \pm 0.01$, `n = 5`), Classroom floor (`S3`, $\mu_k = 0.58 \pm 0.01$, $\mu_s = 0.66$, `n = 5`), and School hallway (`S1`, $\mu_k = 0.45 \pm 0.02$, $\mu_s = 0.50 \pm 0.03$, `n = 5`). Gravel/Asphalt (`S6`, pull-test $\mu_k = 0.67 \pm 0.02$, $\mu_s = 0.72 \pm 0.03$) is omitted because `raw_data/` contains only Front Wheel CSVs for `T6-1` and `T6-2`.
 
 **Figure 4 (`fig4_mu_vs_decel.png` / `fig4_mu_vs_decel.pdf`). Peak braking deceleration versus kinetic friction coefficient ($\mu_k$) across all six surfaces.**
-Per-run peak deceleration (open markers) and condition mean ± 1 SD (filled markers with horizontal and vertical SD error bars) across all six surfaces (`n = 25` runs; `S1`–`S5` from raw CSVs, `S6` `T6-1` from digitized braking run). The dashed grey line shows the condition-mean linear regression $a_{\text{peak}} = 2.35 + 0.91\,\mu_k$ ($r = +0.71$, $R^2 = 0.51$).
+Per-run peak deceleration (open markers) and condition mean ± 1 SD (filled markers with horizontal and vertical SD error bars) across all six surfaces (`n = 25` runs; `S1`–`S5` from raw CSVs, `S6` `T6-1` from digitized braking run). The dashed grey line shows the condition-mean linear regression $a_{\text{peak}} = 2.36 + 0.89\,\mu_k$ ($r = +0.69$, $R^2 = 0.48$).
 
 **Figure 5 (`fig5_mu_vs_slip.png` / `fig5_mu_vs_slip.pdf`). Maximum slip ratio reached versus kinetic friction coefficient ($\mu_k$) across all six surfaces.**
-Per-run maximum slip ratio (open markers) and condition mean ± 1 SD (filled markers with horizontal and vertical SD error bars) across all six surfaces (`n = 25` runs). The dashed grey line shows the condition-mean linear regression $s_{\max} = 0.255 - 0.198\,\mu_k$ ($r = -0.37$, $R^2 = 0.14$); compliant Turf (`S5`) stands out at high slip ($s_{\max} = 0.253 \pm 0.030$).
+Per-run maximum slip ratio (open markers) and condition mean ± 1 SD (filled markers with horizontal and vertical SD error bars) across all six surfaces (`n = 25` runs). The dashed grey line shows the condition-mean linear regression $s_{\max} = 0.225 - 0.151\,\mu_k$ ($r = -0.28$, $R^2 = 0.08$); compliant Turf (`S5`) stands out at high slip ($s_{\max} = 0.253 \pm 0.030$).
 
 **Figure 6 (`fig6_combined_mu_slip_model.png` / `fig6_combined_mu_slip_model.pdf`). Combined six-surface braking law $a(s, \mu_k)$.**
-Predicted deceleration curves from $a(s, \mu_k) = (2.28 + 1.66\,\mu_k)(1 - e^{-B\max(s + 0.013,\,0)})$ with $B = 19.2$ for rigid/firm surfaces (`S1`–`S4`, `S6`) and $B = 8.45$ for deformable Turf (`S5`), evaluated over `s = 0` to `0.30` at each surface's kinetic friction coefficient $\mu_k$.
+Predicted deceleration curves from $a(s, \mu_k) = (2.27 + 2.01\,\mu_k)(1 - e^{-B\max(s + 0.022,\,0)})$ with $B = 14.58$ for rigid/firm surfaces (`S1`–`S4`, `S6`) and $B = 6.77$ for deformable Turf (`S5`), evaluated over `s = 0` to `0.30` at each surface's kinetic friction coefficient $\mu_k$.
 
 **Figure 7 (`fig7_combined_law_vs_data.png` / `fig7_combined_law_vs_data.pdf`). Slip Ratio, Deceleration, and Surface Condition.**
-Solid lines show the combined six-surface law $a(s, \mu_k)$ ($R^2 = 0.57$, $\text{RMSE} = 0.48\text{ m/s}^2$ across `1,360` samples) over each surface's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
+Solid lines show the combined six-surface law $a(s, \mu_k)$ ($R^2 = 0.59$, $\text{RMSE} = 0.47\text{ m/s}^2$ across `1,360` samples) over each surface's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
