@@ -1,0 +1,7 @@
+surface,dataset_id,method,m_front_kg,n_front_N,pull1_fmax_N,pull1_fslide_N,pull2_fmax_N,pull2_fslide_N,pull3_fmax_N,pull3_fslide_N,mu_s_mean,mu_s_se,mu_k_mean,mu_k_se,source,notes
+Grass,S4,Luggage scale,7.92,77.695,62.784,59.841,70.632,59.841,63.765,59.841,0.846,0.032,0.770,0.000,measured,"Effective mu includes tire-tread plowing/interlock in grass & soil"
+Concrete sidewalk,S2,Luggage scale,7.92,77.695,62.784,59.841,61.803,56.898,65.727,61.803,0.816,0.015,0.766,0.018,measured,"Dry brushed concrete; Vernier clipped >50 N so measured with luggage scale"
+Gravel/Asphalt,S6,Luggage scale,7.92,77.695,59.841,52.974,53.955,48.069,53.955,53.955,0.720,0.025,0.665,0.023,measured,"No paired Back Wheel CSV in raw_data/ for braking slip plot"
+Classroom floor,S3,Vernier GDX-FOR,7.92,77.695,51.102,44.361,50.660,45.745,58.986,46.015,0.655,0.003,0.584,0.007,measured,"mu_s from Pulls 1-2 (Pull 3 F_max=58.99 N exceeded 50 N rating); mu_k from all 3 pulls"
+Turf,S5,Calibrated braking inversion (n=5),7.92,77.695,,,,,,,0.694,0.025,0.606,0.008,braking_inferred,"Field closed; inferred from n=5 real Turf braking CSVs calibrated against S1-S4 pull tests"
+School hallway,S1,Vernier GDX-FOR,7.92,77.695,43.651,37.504,36.190,34.506,35.466,31.878,0.495,0.034,0.446,0.021,measured,"Waxed corridor tile; n=3 clean unclipped pulls"
