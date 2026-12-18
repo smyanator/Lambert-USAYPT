@@ -167,7 +167,10 @@ def main():
     total_issues += save_and_audit(fig, "fig5_mu_vs_slip")
 
     # --------------------------------------------------------------
-    # Fit Eq 3 directly from all 6 surfaces' braking points + measured mu_k
+    # Fit Eq 3 (highest-correlation & LORO-CV winner: Logistic sigmoid)
+    # a(s, mu_k) = A / (1 + exp(-B * (s - s0)))
+    # Rigid/firm (S1-S4, S6): B = B_rigid, s0 = c0 + c1 * mu_k
+    # Deformable Turf (S5):   B = B_turf,  s0 = s0_turf
     # --------------------------------------------------------------
     s_pts = pts[pts["kind"] == "surface"][["condition", "slip", "accel"]].copy()
     s6_fit = s6_pts[["slip", "accel"]].copy()
@@ -180,15 +183,25 @@ def main():
     is_turf = (all_pts["condition"] == "Turf (S5)").to_numpy()
 
     def _resid(p):
-        a0_, a1_, br_, bt_, s0_ = p
+        A_, br_, bt_, c0_, c1_, s0t_ = p
         B_ = np.where(is_turf, bt_, br_)
-        return (a0_ + a1_ * mk_arr) * (1.0 - np.exp(-B_ * np.clip(s_arr + s0_, 0.0, None))) - a_arr
+        s0_ = np.where(is_turf, s0t_, c0_ + c1_ * mk_arr)
+        return A_ / (1.0 + np.exp(-B_ * (s_arr - s0_))) - a_arr
 
-    res3 = least_squares(_resid, [2.2, 1.7, 19.0, 8.5, 0.013], bounds=([0, 0, 1, 1, -0.05], [10, 10, 100, 100, 0.1]))
-    a0, a1, B_rigid, B_turf, s0_law = res3.x
+    res3 = least_squares(
+        _resid, [2.85, 50.0, 25.0, 0.04, -0.04, 0.057],
+        bounds=([0.0, 1.0, 1.0, -0.2, -0.5, -0.1], [10.0, 500.0, 500.0, 0.2, 0.5, 0.3]),
+    )
+    A_s, B_rigid, B_turf, c0_s, c1_s, s0_turf = res3.x
     pred3 = _resid(res3.x) + a_arr
     r2_3 = 1.0 - np.sum((a_arr - pred3) ** 2) / np.sum((a_arr - a_arr.mean()) ** 2)
+    r_3 = float(np.corrcoef(a_arr, pred3)[0, 1])
     rmse_3 = float(np.sqrt(np.mean((a_arr - pred3) ** 2)))
+
+    def surface_law(s_val, mk_val, turf_flag):
+        B_val = B_turf if turf_flag else B_rigid
+        s0_val = s0_turf if turf_flag else (c0_s + c1_s * mk_val)
+        return A_s / (1.0 + np.exp(-B_val * (s_val - s0_val)))
 
     # --------------------------------------------------------------
     # Fig 6: Eq 3 — Pure combined 6-surface law a(s, mu_k) (single panel)
@@ -202,8 +215,7 @@ def main():
     for it in SURFACES:
         c = it["cond"]
         mk_val = mu_lookup[c]["mu_k_mean"]
-        B_val = B_turf if c == "Turf (S5)" else B_rigid
-        a_curve = (a0 + a1 * mk_val) * (1.0 - np.exp(-B_val * np.clip(sg + s0_law, 0.0, None)))
+        a_curve = surface_law(sg, mk_val, c == "Turf (S5)")
         ax.plot(
             sg, a_curve,
             color=it["color"], lw=2.0, ls="-",
@@ -214,8 +226,8 @@ def main():
 
     ax.set_xlim(-0.005, 0.305)
     ax.set_xticks([0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30])
-    ax.set_ylim(0, 4.0)
-    ax.set_yticks([0, 1, 2, 3, 4])
+    ax.set_ylim(0, 3.6)
+    ax.set_yticks([0, 1, 2, 3])
     ax.set_xlabel("Slip ratio")
     ax.set_ylabel(r"Predicted deceleration (m s$^{-2}$)")
     ax.legend(
@@ -236,7 +248,6 @@ def main():
     for it in SURFACES:
         c = it["cond"]
         mk_val = mu_lookup[c]["mu_k_mean"]
-        B_val = B_turf if c == "Turf (S5)" else B_rigid
         if c != "Gravel/Asphalt (S6)":
             d = sub_agg[sub_agg["condition"] == c].sort_values("slip")
             d = d[d["n_runs_in_bin"] >= 2]
@@ -246,7 +257,7 @@ def main():
         ax.plot(d["slip"], d["accel"], marker=it["marker"], linestyle="none",
                 mfc="white", mec=it["color"], ms=4.8, mew=1.2, zorder=2)
         sg_d = np.linspace(float(d["slip"].min()), float(d["slip"].max()), 120)
-        a_d = (a0 + a1 * mk_val) * (1.0 - np.exp(-B_val * np.clip(sg_d + s0_law, 0.0, None)))
+        a_d = surface_law(sg_d, mk_val, c == "Turf (S5)")
         ax.plot(sg_d, a_d, color=it["color"], lw=2.0, ls="-", label=it["label"], zorder=3)
 
     ax.set_xlim(-0.02, 0.285)
@@ -264,7 +275,12 @@ def main():
 
     print(f"Eq 1 (all 6): a_peak = {lr1.intercept:.3f} {lr1.slope:+.3f}*mu_k (r={lr1.rvalue:+.3f}, R^2={lr1.rvalue**2:.3f})")
     print(f"Eq 2 (all 6): s_max  = {lr2.intercept:.3f} {lr2.slope:+.3f}*mu_k (r={lr2.rvalue:+.3f}, R^2={lr2.rvalue**2:.3f})")
-    print(f"Eq 3 (all 6): a(s,mu_k) = ({a0:.2f} + {a1:.2f}*mu_k)*(1 - exp(-B*max(s+{s0_law:.3f},0))), B_rigid={B_rigid:.2f}, B_turf={B_turf:.2f}, R^2={r2_3:.3f}, RMSE={rmse_3:.3f} (n={len(all_pts)})")
+    print(
+        f"Eq 3 (all 6, Logistic): a(s,mu_k) = {A_s:.3f} / (1 + exp(-B*(s - s0))), "
+        f"rigid: B={B_rigid:.2f}, s0={c0_s:.4f}{c1_s:+.4f}*mu_k; "
+        f"turf: B={B_turf:.2f}, s0={s0_turf:.4f} | "
+        f"R^2={r2_3:.4f}, r={r_3:.4f}, RMSE={rmse_3:.4f} (n={len(all_pts)})"
+    )
 
     if total_issues:
         sys.exit(1)

@@ -59,26 +59,24 @@ Locked-front-wheel pull tests (`n = 3` pulls per surface) were performed on the 
 
 ## 4. Empirical Slip–Deceleration Laws
 
-Model selection by AIC/BIC shows that each experimental variable enters the braking curve through a distinct physical parameter:
+Candidate functional forms (Exponential, Burckhardt, 3- and 4-parameter Pacejka Magic Formula, Rational/Padé, Stretched Exponential/Weibull, Gompertz, and Logistic) were benchmarked on all three datasets using both in-sample correlation ($R^2$, $r$, RMSE, BIC) and **Leave-One-Run-Out Cross-Validation (LORO-CV $R^2$)** against each dataset's nonparametric binned ceiling (irreducible run-to-run variance). On **all three datasets**, a **logistic sigmoid** $a(s) = A / (1 + e^{-B(s - s_0)})$ achieved the highest correlation and best out-of-sample CV $R^2$, capturing the smooth S-shaped onset of braking engagement and plateau saturation better than kinked exponential or Burckhardt forms:
 
-1. **Surface Condition & Kinetic Friction (`fig4`–`fig7`):**
+1. **Surface Condition & Kinetic Friction (`fig4`–`fig7`, nonparametric ceiling `R² = 0.681`):**
    - **Eq 1 (Peak deceleration vs. $\mu_k$, `fig4`):** $a_{\text{peak}} = 2.36 + 0.89\,\mu_k$ ($r = +0.69$, $R^2 = 0.48$, `6` surface means / `25` runs).
    - **Eq 2 (Maximum slip vs. $\mu_k$, `fig5`):** $s_{\max} = 0.225 - 0.151\,\mu_k$ ($r = -0.28$, $R^2 = 0.08$; deformable Turf stands out at $s_{\max} = 0.253 \pm 0.030$).
-   - **Eq 3 (Combined 6-surface law, `fig6` & `fig7`):**
-     $$a(s, \mu_k) = (2.27 + 2.01\,\mu_k)\left(1 - e^{-B\max(s + 0.022,\, 0)}\right), \qquad B = \begin{cases} 14.58 & \text{rigid/firm (S1–S4, S6)} \\ 6.77 & \text{Turf (S5)} \end{cases}$$
-     $R^2 = 0.588$, $\text{RMSE} = 0.472\text{ m/s}^2$, $n = 1,360$ samples (`25` runs).
+   - **Eq 3 (Combined 6-surface logistic law, `fig6` & `fig7`):**
+     $$a(s, \mu_k) = \frac{2.840}{1 + e^{-B(s - s_0)}}, \qquad (B, s_0) = \begin{cases} (50.34,\; 0.0400 - 0.0390\,\mu_k) & \text{rigid/firm (S1–S4, S6)} \\ (25.16,\; 0.0567) & \text{Turf (S5)} \end{cases}$$
+     $R^2 = 0.6249$ ($r = 0.7905$), $\text{RMSE} = 0.4506\text{ m/s}^2$, LORO-CV $R^2 = 0.5943$ (`CV RMSE = 0.4686`), $n = 1,360$ samples (`25` runs). Improves over the prior exponential fit (`R² = 0.588`, `CV R² = 0.550`) by `+0.037` $R^2$ and `+0.045` CV $R^2$.
 
-2. **Tire Pressure (`fig8` & `fig9`):**
-   - Pressure acts primarily by shifting the effective rolling-radius zero-slip offset $s_0(P) = -0.0411 + 0.00176\,P$ (`+17.3%` variance explained over the pressure-independent baseline, $\Delta\text{BIC} = -674$). Adding a pressure-dependent ceiling $A(P)$ did not improve fit ($\Delta\text{BIC} = +7.4$).
-   - **Selected law (Pressure-shifted Burckhardt):**
-     $$a(s, P) = 5.65\left(1 - e^{-13.07\,u}\right) - 12.32\,u, \qquad u = \max\!\big(s - (-0.0411 + 0.00176\,P),\, 0\big)$$
-     $R^2 = 0.696$, $\text{RMSE} = 0.419\text{ m/s}^2$, $n = 1,562$ samples (`28` runs).
+2. **Tire Pressure (`fig8` & `fig9`, nonparametric ceiling `R² = 0.749`):**
+   - **Selected law (Pressure-shifted Logistic):**
+     $$a(s, P) = \frac{2.851}{1 + e^{-61.73\,(s - s_0(P))}}, \qquad s_0(P) = -0.0180 + 0.00288\,P - 3.65\times 10^{-5}\,P^2$$
+     $R^2 = 0.7232$ ($r = 0.8505$), $\text{RMSE} = 0.4003\text{ m/s}^2$, LORO-CV $R^2 = 0.7063$ (`CV RMSE = 0.4123`), $n = 1,562$ samples (`28` runs). Improves over Burckhardt (`R² = 0.696`, `CV R² = 0.682`) by `+0.027` $R^2$, `+0.025` CV $R^2$, and `-144` BIC at the same 5 parameters.
 
-3. **Initial Wheel Speed (`fig10` & `fig11`):**
-   - Higher initial wheel speed $\omega_0$ increases the initial slip-stiffness buildup rate $B(\omega_0) = 3.63 + 1.51\,\omega_0$ ($\Delta\text{BIC} = -63.9$ vs. speed-independent Burckhardt), whereas adding a speed-dependent ceiling $A(\omega_0)$ did not improve fit ($\Delta\text{BIC} = +6.3$).
-   - **Selected law (Speed-stiffened Burckhardt):**
-     $$a(s, \omega_0) = 4.17\left(1 - e^{-(3.63 + 1.51\,\omega_0)\,u}\right) - 1.19\,u, \qquad u = \max(s + 0.0098,\, 0)$$
-     $R^2 = 0.826$, $\text{RMSE} = 0.432\text{ m/s}^2$, $n = 594$ samples (`13` runs).
+3. **Initial Wheel Speed (`fig10` & `fig11`, nonparametric ceiling `R² = 0.899`):**
+   - **Selected law (Speed-shifted Logistic):**
+     $$a(s, \omega_0) = \frac{3.558}{1 + e^{-40.15\,(s - s_0(\omega_0))}}, \qquad s_0(\omega_0) = 0.2777 - 0.0756\,\omega_0 + 0.00570\,\omega_0^2$$
+     $R^2 = 0.8518$ ($r = 0.9230$), $\text{RMSE} = 0.3983\text{ m/s}^2$, LORO-CV $R^2 = 0.8263$ (`CV RMSE = 0.4313`), $n = 594$ samples (`13` runs). Improves over Burckhardt (`R² = 0.826`, `CV R² = 0.796`) by `+0.026` $R^2$ and `+0.030` CV $R^2$ at the same 5 parameters.
 
 ---
 

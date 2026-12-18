@@ -16,13 +16,13 @@ All primary braking data are the **front-braked ("Reverse")** bicycle trials at 
 - `data/`: Processed braking windows, point-level braking samples, `0.010`-slip binned means, per-run Burckhardt fits, condition summary, filename mapping, and direct pull-test friction measurements (`measured_surface_mu.csv`).
 - `figures/`: All 11 publication figures (`fig1`–`fig11`, 300 dpi PNG + TrueType PDF), `pull_test_setup.{png,pdf}`, `CAPTIONS.md`, and archived prior figure sets (`_superseded_*`).
 
-## Summary of Fitted Laws
+## Summary of Fitted Laws (Selected by Highest $R^2$ & Leave-One-Run-Out CV)
 
-| Factor | Selected Functional Form | $R^2$ | RMSE (m/s²) | Samples (Runs) |
-|---|---|---|---|---|
-| **Surface ($\mu_k$)** | $a(s,\mu_k) = (2.27 + 2.01\,\mu_k)(1 - e^{-B\max(s + 0.022,\,0)})$, $B = 14.58$ (rigid/firm) or $6.77$ (Turf) | `0.588` | `0.472` | `1,360` (`25`) |
-| **Tire Pressure ($P$)** | $a(s,P) = 5.65(1 - e^{-13.07\,u}) - 12.32\,u$, $u = \max(s - (-0.0411 + 0.00176\,P),\,0)$ | `0.696` | `0.419` | `1,562` (`28`) |
-| **Initial Speed ($\omega_0$)** | $a(s,\omega_0) = 4.17(1 - e^{-(3.63 + 1.51\,\omega_0)\,u}) - 1.19\,u$, $u = \max(s + 0.0098,\,0)$ | `0.826` | `0.432` | `594` (`13`) |
+| Factor | Selected Functional Form | $R^2$ ($r$) | CV $R^2$ | RMSE (m/s²) | Samples (Runs) |
+|---|---|---:|---:|---:|---|
+| **Surface ($\mu_k$)** | $a(s,\mu_k) = \frac{2.840}{1 + e^{-B(s - s_0)}}$, rigid: $(50.34,\, 0.0400 - 0.0390\,\mu_k)$, Turf: $(25.16,\, 0.0567)$ | `0.625` (`0.791`) | `0.594` | `0.451` | `1,360` (`25`) |
+| **Tire Pressure ($P$)** | $a(s,P) = \frac{2.851}{1 + e^{-61.73(s - s_0(P))}}$, $s_0(P) = -0.0180 + 0.00288\,P - 3.65\times 10^{-5}\,P^2$ | `0.723` (`0.851`) | `0.706` | `0.400` | `1,562` (`28`) |
+| **Initial Speed ($\omega_0$)** | $a(s,\omega_0) = \frac{3.558}{1 + e^{-40.15(s - s_0(\omega_0))}}$, $s_0(\omega_0) = 0.2777 - 0.0756\,\omega_0 + 0.00570\,\omega_0^2$ | `0.852` (`0.923`) | `0.826` | `0.398` | `594` (`13`) |
 
 See [REPORT.md](REPORT.md) for the complete analysis and [figures/CAPTIONS.md](figures/CAPTIONS.md) for figure captions and the colour/marker key.
 

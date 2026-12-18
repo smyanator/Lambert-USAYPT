@@ -46,19 +46,19 @@ Per-run peak deceleration (open markers) and condition mean ± 1 SD (filled mark
 Per-run maximum slip ratio (open markers) and condition mean ± 1 SD (filled markers with horizontal and vertical SD error bars) across all six surfaces (`n = 25` runs). The dashed grey line shows the condition-mean linear regression $s_{\max} = 0.225 - 0.151\,\mu_k$ ($r = -0.28$, $R^2 = 0.08$); compliant Turf (`S5`) stands out at high slip ($s_{\max} = 0.253 \pm 0.030$).
 
 **Figure 6 (`fig6_combined_mu_slip_model.png` / `fig6_combined_mu_slip_model.pdf`). Combined six-surface braking law $a(s, \mu_k)$.**
-Predicted deceleration curves from $a(s, \mu_k) = (2.27 + 2.01\,\mu_k)(1 - e^{-B\max(s + 0.022,\,0)})$ with $B = 14.58$ for rigid/firm surfaces (`S1`–`S4`, `S6`) and $B = 6.77$ for deformable Turf (`S5`), evaluated over `s = 0` to `0.30` at each surface's kinetic friction coefficient $\mu_k$.
+Predicted deceleration curves from the highest-correlation logistic law $a(s, \mu_k) = 2.840 / (1 + e^{-B(s - s_0)})$ with $(B, s_0) = (50.34,\, 0.0400 - 0.0390\,\mu_k)$ for rigid/firm surfaces (`S1`–`S4`, `S6`) and $(25.16,\, 0.0567)$ for deformable Turf (`S5`), evaluated over `s = 0` to `0.30`.
 
 **Figure 7 (`fig7_combined_law_vs_data.png` / `fig7_combined_law_vs_data.pdf`). Slip Ratio, Deceleration, and Surface Condition.**
-Solid lines show the combined six-surface law $a(s, \mu_k)$ ($R^2 = 0.59$, $\text{RMSE} = 0.47\text{ m/s}^2$ across `1,360` samples) over each surface's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
+Solid lines show the combined six-surface logistic law $a(s, \mu_k)$ ($R^2 = 0.625$, $r = 0.791$, $\text{RMSE} = 0.451\text{ m/s}^2$, LORO-CV $R^2 = 0.594$ across `1,360` samples from `25` runs) over each surface's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
 
 **Figure 8 (`fig8_pressure_model.png` / `fig8_pressure_model.pdf`). Fitted tire-pressure braking law $a(s, P)$.**
-Predicted deceleration curves from the pressure-shifted Burckhardt law $a(s, P) = 5.65(1 - e^{-13.07\,u}) - 12.32\,u$ with $u = \max(s - (-0.0411 + 0.00176\,P),\, 0)$ evaluated at 5, 10, 15, 20, and 25 PSI. Adding a pressure-dependent ceiling $A(P)$ did not improve fit ($\Delta\text{BIC} = +7.4$); pressure acts primarily through the effective rolling-radius shift $s_0(P)$.
+Predicted deceleration curves from the highest-correlation logistic law $a(s, P) = 2.851 / (1 + e^{-61.73(s - s_0(P))})$ with $s_0(P) = -0.0180 + 0.00288\,P - 3.65\times 10^{-5}\,P^2$ evaluated at 5, 10, 15, 20, and 25 PSI.
 
 **Figure 9 (`fig9_pressure_law_vs_data.png` / `fig9_pressure_law_vs_data.pdf`). Slip Ratio, Deceleration, and Tire Pressure.**
-Solid lines show the fitted pressure-shifted Burckhardt law $a(s, P)$ ($R^2 = 0.70$, $\text{RMSE} = 0.42\text{ m/s}^2$ across `1,562` samples from `28` runs) over each pressure's observed slip range; open markers show the corresponding `0.010`-slip binned run means (`≥2` runs per bin).
+Solid lines show the fitted pressure logistic law $a(s, P)$ ($R^2 = 0.723$, $r = 0.851$, $\text{RMSE} = 0.400\text{ m/s}^2$, LORO-CV $R^2 = 0.706$ across `1,562` samples from `28` runs) over each pressure's observed slip range; open markers show the corresponding `0.010`-slip binned run means (`≥2` runs per bin).
 
 **Figure 10 (`fig10_speed_model.png` / `fig10_speed_model.pdf`). Fitted initial-speed braking law $a(s, \omega_0)$.**
-Predicted deceleration curves from the speed-stiffened Burckhardt law $a(s, \omega_0) = 4.17(1 - e^{-(3.63 + 1.51\,\omega_0)\,u}) - 1.19\,u$ with $u = \max(s + 0.0098,\, 0)$ evaluated at each speed group's mean braking-onset wheel speed $\omega_0$ (`4.08`, `5.03`, `5.96`, `7.20`, and `7.76 rad/s`). Adding a speed-dependent ceiling $A(\omega_0)$ did not improve fit ($\Delta\text{BIC} = +6.3$).
+Predicted deceleration curves from the highest-correlation logistic law $a(s, \omega_0) = 3.558 / (1 + e^{-40.15(s - s_0(\omega_0))})$ with $s_0(\omega_0) = 0.2777 - 0.0756\,\omega_0 + 0.00570\,\omega_0^2$ evaluated at each speed group's mean braking-onset wheel speed $\omega_0$ (`4.08`, `5.03`, `5.96`, `7.20`, and `7.76 rad/s`).
 
 **Figure 11 (`fig11_speed_law_vs_data.png` / `fig11_speed_law_vs_data.pdf`). Slip Ratio, Deceleration, and Initial Speed.**
-Solid lines show the fitted initial-speed Burckhardt law $a(s, \omega_0)$ ($R^2 = 0.83$, $\text{RMSE} = 0.43\text{ m/s}^2$ across `594` samples from `13` runs) over each speed group's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
+Solid lines show the fitted initial-speed logistic law $a(s, \omega_0)$ ($R^2 = 0.852$, $r = 0.923$, $\text{RMSE} = 0.398\text{ m/s}^2$, LORO-CV $R^2 = 0.826$ across `594` samples from `13` runs) over each speed group's observed slip range; open markers show the corresponding `0.010`-slip binned run means.
