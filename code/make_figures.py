@@ -109,7 +109,7 @@ def main():
     ]
     total_issues += build_raw_figure(
         agg, "pressure", pressure_items,
-        legend_title="Tire pressure:",
+        legend_title="Pressure",
         stem="fig1_pressure",
         xlim=(-0.035, 0.22), xticks=[0.00, 0.05, 0.10, 0.15, 0.20],
         ymax=3.6, yticks=[0, 1, 2, 3], ncol=3,

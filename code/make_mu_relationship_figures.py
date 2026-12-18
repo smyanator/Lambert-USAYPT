@@ -167,14 +167,15 @@ def main():
     total_issues += save_and_audit(fig, "fig5_mu_vs_slip")
 
     # --------------------------------------------------------------
-    # Fit Eq 3 (highest-correlation & LORO-CV winner: Logistic sigmoid)
-    # a(s, mu_k) = A / (1 + exp(-B * (s - s0)))
-    # Rigid/firm (S1-S4, S6): B = B_rigid, s0 = c0 + c1 * mu_k
+    # Fit Eq 3 (Proper Burckhardt nonlinear least-squares regression, C=0 limit)
+    # a(s, mu_k) = a_base + A * (1 - exp(-B * max(s - s0, 0)))
+    # Rigid/firm (S1-S4, S6): B = B_rigid, s0 = s0_int + s0_mu * mu_k
     # Deformable Turf (S5):   B = B_turf,  s0 = s0_turf
     # --------------------------------------------------------------
-    s_pts = pts[pts["kind"] == "surface"][["condition", "slip", "accel"]].copy()
+    s_pts = pts[pts["kind"] == "surface"][["condition", "trial_id", "slip", "accel"]].copy()
     s6_fit = s6_pts[["slip", "accel"]].copy()
     s6_fit["condition"] = "Gravel/Asphalt (S6)"
+    s6_fit["trial_id"] = "T6-1"
     all_pts = pd.concat([s_pts, s6_fit], ignore_index=True)
     all_pts["mu_k"] = all_pts["condition"].map(lambda c: mu_lookup[c]["mu_k_mean"])
     s_arr = all_pts["slip"].to_numpy()
@@ -183,25 +184,30 @@ def main():
     is_turf = (all_pts["condition"] == "Turf (S5)").to_numpy()
 
     def _resid(p):
-        A_, br_, bt_, c0_, c1_, s0t_ = p
+        ab_, A_, br_, bt_, c0_, c1_, s0t_ = p
         B_ = np.where(is_turf, bt_, br_)
         s0_ = np.where(is_turf, s0t_, c0_ + c1_ * mk_arr)
-        return A_ / (1.0 + np.exp(-B_ * (s_arr - s0_))) - a_arr
+        u_ = np.clip(s_arr - s0_, 0.0, None)
+        return ab_ + A_ * (1.0 - np.exp(-B_ * u_)) - a_arr
 
     res3 = least_squares(
-        _resid, [2.85, 50.0, 25.0, 0.04, -0.04, 0.057],
-        bounds=([0.0, 1.0, 1.0, -0.2, -0.5, -0.1], [10.0, 500.0, 500.0, 0.2, 0.5, 0.3]),
+        _resid, [1.02, 1.85, 36.4, 14.1, 0.0265, -0.0263, 0.0366],
+        bounds=([0.0, 0.0, 1.0, 1.0, -0.1, -0.2, -0.1], [2.5, 10.0, 200.0, 200.0, 0.2, 0.2, 0.2]),
     )
-    A_s, B_rigid, B_turf, c0_s, c1_s, s0_turf = res3.x
+    ab_s, A_s, B_rigid, B_turf, c0_s, c1_s, s0_turf = res3.x
     pred3 = _resid(res3.x) + a_arr
-    r2_3 = 1.0 - np.sum((a_arr - pred3) ** 2) / np.sum((a_arr - a_arr.mean()) ** 2)
+    ss_res3 = float(np.sum((a_arr - pred3) ** 2))
+    ss_tot3 = float(np.sum((a_arr - a_arr.mean()) ** 2))
+    r2_3 = 1.0 - ss_res3 / ss_tot3
+    adj_r2_3 = 1.0 - (1.0 - r2_3) * (len(a_arr) - 1) / (len(a_arr) - len(res3.x) - 1)
     r_3 = float(np.corrcoef(a_arr, pred3)[0, 1])
-    rmse_3 = float(np.sqrt(np.mean((a_arr - pred3) ** 2)))
+    rmse_3 = float(np.sqrt(ss_res3 / len(a_arr)))
 
     def surface_law(s_val, mk_val, turf_flag):
         B_val = B_turf if turf_flag else B_rigid
         s0_val = s0_turf if turf_flag else (c0_s + c1_s * mk_val)
-        return A_s / (1.0 + np.exp(-B_val * (s_val - s0_val)))
+        u_val = np.clip(s_val - s0_val, 0.0, None)
+        return ab_s + A_s * (1.0 - np.exp(-B_val * u_val))
 
     # --------------------------------------------------------------
     # Fig 6: Eq 3 — Pure combined 6-surface law a(s, mu_k) (single panel)
@@ -231,7 +237,7 @@ def main():
     ax.set_xlabel("Slip ratio")
     ax.set_ylabel(r"Predicted deceleration (m s$^{-2}$)")
     ax.legend(
-        title=r"Combined 6-surface law $a(s,\mu_k)$:",
+        title=r"Combined 6-surface Burckhardt law $a(s,\mu_k)$:",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=2, columnspacing=1.0, handlelength=1.8, frameon=False,
     )
@@ -276,10 +282,10 @@ def main():
     print(f"Eq 1 (all 6): a_peak = {lr1.intercept:.3f} {lr1.slope:+.3f}*mu_k (r={lr1.rvalue:+.3f}, R^2={lr1.rvalue**2:.3f})")
     print(f"Eq 2 (all 6): s_max  = {lr2.intercept:.3f} {lr2.slope:+.3f}*mu_k (r={lr2.rvalue:+.3f}, R^2={lr2.rvalue**2:.3f})")
     print(
-        f"Eq 3 (all 6, Logistic): a(s,mu_k) = {A_s:.3f} / (1 + exp(-B*(s - s0))), "
+        f"Eq 3 (all 6, Burckhardt): a(s,mu_k) = {ab_s:.3f} + {A_s:.3f}*(1 - exp(-B*max(s - s0, 0))), "
         f"rigid: B={B_rigid:.2f}, s0={c0_s:.4f}{c1_s:+.4f}*mu_k; "
         f"turf: B={B_turf:.2f}, s0={s0_turf:.4f} | "
-        f"R^2={r2_3:.4f}, r={r_3:.4f}, RMSE={rmse_3:.4f} (n={len(all_pts)})"
+        f"R^2={r2_3:.4f}, AdjR^2={adj_r2_3:.4f}, r={r_3:.4f}, RMSE={rmse_3:.4f} (n={len(all_pts)})"
     )
 
     if total_issues:

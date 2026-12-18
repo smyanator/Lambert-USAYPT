@@ -16,13 +16,15 @@ All primary braking data are the **front-braked ("Reverse")** bicycle trials at 
 - `data/`: Processed braking windows, point-level braking samples, `0.010`-slip binned means, per-run Burckhardt fits, condition summary, filename mapping, and direct pull-test friction measurements (`measured_surface_mu.csv`).
 - `figures/`: All 11 publication figures (`fig1`–`fig11`, 300 dpi PNG + TrueType PDF), `pull_test_setup.{png,pdf}`, `CAPTIONS.md`, and archived prior figure sets (`_superseded_*`).
 
-## Summary of Fitted Laws (Selected by Highest $R^2$ & Leave-One-Run-Out CV)
+## Summary of Proper Burckhardt Nonlinear Regressions (`data/burckhardt_regression_summary.csv`)
 
-| Factor | Selected Functional Form | $R^2$ ($r$) | CV $R^2$ | RMSE (m/s²) | Samples (Runs) |
+All three models use the Burckhardt curve with braking-onset baseline $a_{\text{base}} \approx 1.01\text{ m/s}^2$ ($C \to 0$ limit, every parameter $p < 7\times 10^{-15}$):
+
+| Factor | Burckhardt Regression Equation | $R^2$ (Adj $R^2$) | CV $R^2$ | RMSE (m/s²) | Samples (Runs) |
 |---|---|---:|---:|---:|---|
-| **Surface ($\mu_k$)** | $a(s,\mu_k) = \frac{2.840}{1 + e^{-B(s - s_0)}}$, rigid: $(50.34,\, 0.0400 - 0.0390\,\mu_k)$, Turf: $(25.16,\, 0.0567)$ | `0.625` (`0.791`) | `0.594` | `0.451` | `1,360` (`25`) |
-| **Tire Pressure ($P$)** | $a(s,P) = \frac{2.851}{1 + e^{-61.73(s - s_0(P))}}$, $s_0(P) = -0.0180 + 0.00288\,P - 3.65\times 10^{-5}\,P^2$ | `0.723` (`0.851`) | `0.706` | `0.400` | `1,562` (`28`) |
-| **Initial Speed ($\omega_0$)** | $a(s,\omega_0) = \frac{3.558}{1 + e^{-40.15(s - s_0(\omega_0))}}$, $s_0(\omega_0) = 0.2777 - 0.0756\,\omega_0 + 0.00570\,\omega_0^2$ | `0.852` (`0.923`) | `0.826` | `0.398` | `594` (`13`) |
+| **Surface ($\mu_k$)** | $a(s,\mu_k) = 1.022 + 1.850(1 - e^{-B\max(s - s_0,\,0)})$, rigid: $(36.31,\, 0.0265 - 0.0264\,\mu_k)$, Turf: $(14.08,\, 0.0365)$ | `0.633` (`0.631`) | `0.600` | `0.446` | `1,360` (`25`) |
+| **Tire Pressure ($P$)** | $a(s,P) = 1.015 + 1.812(1 - e^{-48.44\max(s - s_0(P),\,0)})$, $s_0(P) = -0.0236 + 0.00306\,P - 4.10\times 10^{-5}\,P^2$ | `0.747` (`0.746`) | `0.729` | `0.383` | `1,562` (`28`) |
+| **Initial Speed ($\omega_0$)** | $a(s,\omega_0) = 1.014 + 2.598(1 - e^{-23.46\max(s - s_0(\omega_0),\,0)})$, $s_0(\omega_0) = 0.2700 - 0.0778\,\omega_0 + 0.00583\,\omega_0^2$ | `0.861` (`0.860`) | `0.839` | `0.386` | `594` (`13`) |
 
 See [REPORT.md](REPORT.md) for the complete analysis and [figures/CAPTIONS.md](figures/CAPTIONS.md) for figure captions and the colour/marker key.
 
