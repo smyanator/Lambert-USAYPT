@@ -22,7 +22,7 @@ from scipy.optimize import least_squares
 import pubstyle as ps
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE.parent / "data"
+DATA = HERE.parent / "data" / "friction_on_a_roll"
 FIGS = HERE.parent / "figures"
 FIGS.mkdir(exist_ok=True)
 
