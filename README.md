@@ -13,7 +13,7 @@ This repository contains the experimental data, plotting & regression scripts, a
   - `friction_on_a_roll/`: Friction On a Roll CSVs needed to generate `fig1`–`fig11` (`raw_braking_points.csv`, `raw_braking_windows.csv`, `raw_aggregated_means.csv`, `per_run_fits.csv`, `digitized_braking_points.csv`, `measured_surface_mu.csv`, `burckhardt_regression_summary.csv`, `burckhardt_fig7_9_11_metrics.csv`).
   - `standing_waves/`: The 4 Excel workbooks and 6 cleaned CSVs needed to generate `sw1`–`sw6`.
 - `figures/`:
-  - `fig1`–`fig11` (300 dpi PNG) for Friction On a Roll.
+  - `friction_on_a_roll/`: `fig1`–`fig11` (300 dpi PNG) for Friction On a Roll.
   - `standing_waves/`: `sw1`–`sw6` (300 dpi PNG) for Standing Waves.
 
 ## Reproducing Figures

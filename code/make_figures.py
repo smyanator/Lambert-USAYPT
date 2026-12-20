@@ -14,8 +14,8 @@ import pubstyle as ps
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data" / "friction_on_a_roll"
-FIGS = HERE.parent / "figures"
-FIGS.mkdir(exist_ok=True)
+FIGS = HERE.parent / "figures" / "friction_on_a_roll"
+FIGS.mkdir(parents=True, exist_ok=True)
 
 # CVD-verified Okabe-Ito 5-colour palette (cvd.py smallest dE2000 = 10.9 across all CVD types)
 PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]

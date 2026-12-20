@@ -20,8 +20,8 @@ import pubstyle as ps
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data" / "friction_on_a_roll"
-FIGS = HERE.parent / "figures"
-FIGS.mkdir(exist_ok=True)
+FIGS = HERE.parent / "figures" / "friction_on_a_roll"
+FIGS.mkdir(parents=True, exist_ok=True)
 
 # Exact match with fig3_surface + Black (#000000, 'P') for Gravel/Asphalt (S6)
 SURFACES = [
