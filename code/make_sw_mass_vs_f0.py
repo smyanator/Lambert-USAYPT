@@ -1,5 +1,5 @@
 """
-Standing Waves: Figure 1: hanging mass (x) vs. base frequency f_0 (y).
+Standing Waves: hanging mass (x) vs. base frequency f_0 (y).
 """
 import sys
 from pathlib import Path
