@@ -1,12 +1,5 @@
 """
-Standing Waves — Guitar % Deviation across Frets 1-12 for all 6 strings
-on a single panel.
-
-Data source: ONLY "USAYPT Data Standing Waves.xlsx" -> tab "Guitar Data",
-column U ("% Dev.") for all 6 strings (1st-6th, Frets 1-12; N = 72 points).
-
-Style: pro-figures (pubstyle.py, "poster" mode, 180 x 130 mm, 300 dpi PNG + PDF,
-CVD-verified Okabe-Ito 6-colour palette + secondary marker channel).
+Standing Waves: Guitar % Deviation across Frets 1-12 for all 6 strings.
 """
 import sys
 from pathlib import Path
@@ -24,7 +17,7 @@ import pubstyle as ps
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-XLSX = ROOT / "raw_data" / "standing_waves" / "USAYPT Data Standing Waves.xlsx"
+XLSX = ROOT / "data" / "standing_waves" / "USAYPT Data Standing Waves.xlsx"
 DATA = ROOT / "data" / "standing_waves"
 FIGS = ROOT / "figures" / "standing_waves"
 DATA.mkdir(parents=True, exist_ok=True)

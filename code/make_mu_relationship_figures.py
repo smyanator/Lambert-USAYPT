@@ -7,14 +7,7 @@ ratio (s) across ALL 6 surfaces (S1-S5 from raw CSVs + S6 T6-1 from digitized ru
   figures/fig6_combined_mu_slip_model.{png,pdf}  Eq 3: Combined 6-surface law a(s, mu_k)
   figures/fig7_combined_law_vs_data.{png,pdf}    Eq 3 overlaid with actual binned deceleration data
 
-CVD-verified 6-colour Okabe-Ito palette (cvd.py 60/60 pair checks pass, min dE2000 = 10.9):
-  Grass (S4, mu_k=0.77)             -> #0072B2 (o)
-  Concrete sidewalk (S2, mu_k=0.77) -> #E69F00 (s)
-  Gravel/Asphalt (S6, mu_k=0.67)    -> #000000 (P)
-  Turf (S5, mu_k=0.64)              -> #009E73 (^)
-  Classroom floor (S3, mu_k=0.58)   -> #CC79A7 (D)
-  School hallway (S1, mu_k=0.45)    -> #D55E00 (v)
-Error bars show +/- 1 SD per pro-figures Rule 4.
+Error bars show +/- 1 SD.
 """
 import sys
 from pathlib import Path

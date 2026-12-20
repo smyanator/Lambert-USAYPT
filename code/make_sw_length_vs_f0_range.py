@@ -24,7 +24,7 @@ import pubstyle as ps
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-XLSX = ROOT / "raw_data" / "standing_waves" / "USAYPT Data Standing Waves.xlsx"
+XLSX = ROOT / "data" / "standing_waves" / "USAYPT Data Standing Waves.xlsx"
 DATA = ROOT / "data" / "standing_waves"
 FIGS = ROOT / "figures" / "standing_waves"
 DATA.mkdir(parents=True, exist_ok=True)

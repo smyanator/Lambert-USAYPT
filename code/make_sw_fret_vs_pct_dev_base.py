@@ -1,10 +1,6 @@
 """
 Standing Waves: Fret Number (x) vs. % Dev. f. Base (y), pooled across all 6
-guitar strings (A151:B222 of "Guitar Data" in USAYPT Data Standing Waves.xlsx;
-N = 72 points, 6 strings per fret).
-
-Shows individual string-fret points (open markers) plus per-fret mean +/- 1 SD
-(filled grey30 markers) and a dashed 0% reference line.
+guitar strings.
 """
 import sys
 from pathlib import Path
@@ -22,7 +18,7 @@ import pubstyle as ps
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-XLSX = ROOT / "raw_data" / "standing_waves" / "USAYPT Data Standing Waves.xlsx"
+XLSX = ROOT / "data" / "standing_waves" / "USAYPT Data Standing Waves.xlsx"
 DATA = ROOT / "data" / "standing_waves"
 FIGS = ROOT / "figures" / "standing_waves"
 DATA.mkdir(parents=True, exist_ok=True)
