@@ -30,12 +30,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARKERS = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Grass (S4)",             label=r"Grass (S4, $\mu_k$=0.77, n=5)",             color="#0072B2", marker="o"),
-    dict(cond="Concrete sidewalk (S2)", label=r"Concrete sidewalk (S2, $\mu_k$=0.77, n=4)", color="#E69F00", marker="s"),
-    dict(cond="Gravel/Asphalt (S6)",    label=r"Gravel/Asphalt (S6, $\mu_k$=0.67, n=1)",    color="#000000", marker="P"),
-    dict(cond="Turf (S5)",              label=r"Turf (S5, $\mu_k$=0.64, n=5)",              color="#009E73", marker="^"),
-    dict(cond="Classroom floor (S3)",   label=r"Classroom floor (S3, $\mu_k$=0.58, n=5)",   color="#CC79A7", marker="D"),
-    dict(cond="School hallway (S1)",    label=r"School hallway (S1, $\mu_k$=0.45, n=5)",    color="#D55E00", marker="v"),
+    dict(cond="Grass (S4)",             label=r"$\mu_1$",             color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$", color="#E69F00", marker="s"),
+    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_3$",    color="#000000", marker="P"),
+    dict(cond="Turf (S5)",              label=r"$\mu_4$",              color="#009E73", marker="^"),
+    dict(cond="Classroom floor (S3)",   label=r"$\mu_5$",   color="#CC79A7", marker="D"),
+    dict(cond="School hallway (S1)",    label=r"$\mu_6$",    color="#D55E00", marker="v"),
 ]
 
 
@@ -130,6 +130,7 @@ def main():
     p_s = best_s["p"]
 
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_agg = agg[agg["kind"] == "surface"]
@@ -168,7 +169,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=1.0, handlelength=1.8, frameon=False,
+        ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig7_combined_law_vs_data")
     metrics_rows.append(dict(
@@ -204,14 +205,15 @@ def main():
     p_p = best_p["p"]
 
     pressure_items = [
-        dict(cond="5 PSI",  P=5.0,  label="5 PSI (n=5)",  color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="10 PSI", P=10.0, label="10 PSI (n=5)", color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="15 PSI", P=15.0, label="15 PSI (n=6)", color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="20 PSI", P=20.0, label="20 PSI (n=6)", color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="25 PSI", P=25.0, label="25 PSI (n=6)", color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="5 PSI",  P=5.0,  label=r"$p_1$",  color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="10 PSI", P=10.0, label=r"$p_2$", color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="15 PSI", P=15.0, label=r"$p_3$", color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="20 PSI", P=20.0, label=r"$p_4$", color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="25 PSI", P=25.0, label=r"$p_5$", color=PAL5[4], marker=MARKERS[4]),
     ]
 
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_p = agg[agg["kind"] == "pressure"]
@@ -243,7 +245,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Tire Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.1, handlelength=1.8, frameon=False,
+        ncol=5, columnspacing=1.1, handlelength=1.8, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig9_pressure_law_vs_data")
     metrics_rows.append(dict(
@@ -282,14 +284,15 @@ def main():
 
     w_means = sp.groupby("condition")["w_start_rad_s"].mean().to_dict()
     speed_items = [
-        dict(cond="<5 rad/s",      w=w_means["<5 rad/s"],      label="<5 rad/s (n=1)",      color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="5-6 rad/s",     w=w_means["5-6 rad/s"],     label="5–6 rad/s (n=3)",     color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="6-7 rad/s",     w=w_means["6-7 rad/s"],     label="6–7 rad/s (n=3)",     color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="7-7.5 rad/s",   w=w_means["7-7.5 rad/s"],   label="7–7.5 rad/s (n=3)",   color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="7.5-8.5 rad/s", w=w_means["7.5-8.5 rad/s"], label="7.5–8.5 rad/s (n=3)", color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="<5 rad/s",      w=w_means["<5 rad/s"],      label=r"$v_1$",      color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="5-6 rad/s",     w=w_means["5-6 rad/s"],     label=r"$v_2$",     color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="6-7 rad/s",     w=w_means["6-7 rad/s"],     label=r"$v_3$",     color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="7-7.5 rad/s",   w=w_means["7-7.5 rad/s"],   label=r"$v_4$",   color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="7.5-8.5 rad/s", w=w_means["7.5-8.5 rad/s"], label=r"$v_5$", color=PAL5[4], marker=MARKERS[4]),
     ]
 
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_v = agg[agg["kind"] == "speed"]
@@ -322,7 +325,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Initial Speed",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.0, handlelength=1.8, frameon=False,
+        ncol=5, columnspacing=1.0, handlelength=1.8, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig11_speed_law_vs_data")
     metrics_rows.append(dict(

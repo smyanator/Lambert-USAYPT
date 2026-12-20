@@ -143,15 +143,16 @@ def main():
         return ab_p + A_p * (1.0 - np.exp(-B_p * u))
 
     pressure_items = [
-        dict(cond="5 PSI",  P=5.0,  label="5 PSI (n=5)",  color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="10 PSI", P=10.0, label="10 PSI (n=5)", color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="15 PSI", P=15.0, label="15 PSI (n=6)", color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="20 PSI", P=20.0, label="20 PSI (n=6)", color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="25 PSI", P=25.0, label="25 PSI (n=6)", color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="5 PSI",  P=5.0,  label=r"$p_1$",  color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="10 PSI", P=10.0, label=r"$p_2$", color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="15 PSI", P=15.0, label=r"$p_3$", color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="20 PSI", P=20.0, label=r"$p_4$", color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="25 PSI", P=25.0, label=r"$p_5$", color=PAL5[4], marker=MARKERS[4]),
     ]
 
     # Fig 8: Pure fitted pressure Burckhardt law
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sg = np.linspace(-0.035, 0.22, 300)
@@ -173,12 +174,13 @@ def main():
     ax.legend(
         title=r"Fitted pressure Burckhardt law $a(s, P)$:",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.1, handlelength=1.8, frameon=False,
+        ncol=5, columnspacing=1.1, handlelength=1.8, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig8_pressure_model")
 
     # Fig 9: Pressure Burckhardt law overlaid on actual binned deceleration data
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_p = agg[agg["kind"] == "pressure"]
@@ -204,7 +206,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Tire Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.1, handlelength=1.8, frameon=False,
+        ncol=5, columnspacing=1.1, handlelength=1.8, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig9_pressure_law_vs_data")
 
@@ -238,15 +240,16 @@ def main():
 
     w_means = sp.groupby("condition")["w_start_rad_s"].mean().to_dict()
     speed_items = [
-        dict(cond="<5 rad/s",      w=w_means["<5 rad/s"],      label="<5 rad/s (n=1)",      color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="5-6 rad/s",     w=w_means["5-6 rad/s"],     label="5–6 rad/s (n=3)",     color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="6-7 rad/s",     w=w_means["6-7 rad/s"],     label="6–7 rad/s (n=3)",     color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="7-7.5 rad/s",   w=w_means["7-7.5 rad/s"],   label="7–7.5 rad/s (n=3)",   color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="7.5-8.5 rad/s", w=w_means["7.5-8.5 rad/s"], label="7.5–8.5 rad/s (n=3)", color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="<5 rad/s",      w=w_means["<5 rad/s"],      label=r"$v_1$",      color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="5-6 rad/s",     w=w_means["5-6 rad/s"],     label=r"$v_2$",     color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="6-7 rad/s",     w=w_means["6-7 rad/s"],     label=r"$v_3$",     color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="7-7.5 rad/s",   w=w_means["7-7.5 rad/s"],   label=r"$v_4$",   color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="7.5-8.5 rad/s", w=w_means["7.5-8.5 rad/s"], label=r"$v_5$", color=PAL5[4], marker=MARKERS[4]),
     ]
 
     # Fig 10: Pure fitted speed Burckhardt law
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sg_v = np.linspace(0.0, 0.40, 300)
@@ -268,12 +271,13 @@ def main():
     ax.legend(
         title=r"Fitted initial-speed Burckhardt law $a(s, \omega_0)$:",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.0, handlelength=1.8, frameon=False,
+        ncol=5, columnspacing=1.0, handlelength=1.8, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig10_speed_model")
 
     # Fig 11: Speed Burckhardt law overlaid on actual binned deceleration data
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_v = agg[agg["kind"] == "speed"]
@@ -300,7 +304,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Initial Speed",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.0, handlelength=1.8, frameon=False,
+        ncol=5, columnspacing=1.0, handlelength=1.8, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig11_speed_law_vs_data")
 

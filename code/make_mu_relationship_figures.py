@@ -25,12 +25,12 @@ FIGS.mkdir(exist_ok=True)
 
 # Exact match with fig3_surface + Black (#000000, 'P') for Gravel/Asphalt (S6)
 SURFACES = [
-    dict(cond="Grass (S4)",             label=r"Grass (S4, $\mu_k$=0.77, n=5)",             color="#0072B2", marker="o"),
-    dict(cond="Concrete sidewalk (S2)", label=r"Concrete sidewalk (S2, $\mu_k$=0.77, n=4)", color="#E69F00", marker="s"),
-    dict(cond="Gravel/Asphalt (S6)",    label=r"Gravel/Asphalt (S6, $\mu_k$=0.67, n=1)",    color="#000000", marker="P"),
-    dict(cond="Turf (S5)",              label=r"Turf (S5, $\mu_k$=0.64, n=5)",              color="#009E73", marker="^"),
-    dict(cond="Classroom floor (S3)",   label=r"Classroom floor (S3, $\mu_k$=0.58, n=5)",   color="#CC79A7", marker="D"),
-    dict(cond="School hallway (S1)",    label=r"School hallway (S1, $\mu_k$=0.45, n=5)",    color="#D55E00", marker="v"),
+    dict(cond="Grass (S4)",             label=r"$\mu_1$",             color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$", color="#E69F00", marker="s"),
+    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_3$",    color="#000000", marker="P"),
+    dict(cond="Turf (S5)",              label=r"$\mu_4$",              color="#009E73", marker="^"),
+    dict(cond="Classroom floor (S3)",   label=r"$\mu_5$",   color="#CC79A7", marker="D"),
+    dict(cond="School hallway (S1)",    label=r"$\mu_6$",    color="#D55E00", marker="v"),
 ]
 
 
@@ -90,6 +90,7 @@ def main():
     # --------------------------------------------------------------
     lr1 = stats.linregress(cm["mu_k"], cm["a_peak_mean"])
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     ax.plot(x_line, lr1.intercept + lr1.slope * x_line, color=ps.GREY55, ls="--", lw=1.6,
@@ -116,7 +117,7 @@ def main():
     ax.set_xlabel(r"Kinetic friction coefficient, $\mu_k$")
     ax.set_ylabel(r"Peak braking deceleration (m s$^{-2}$)")
     ax.legend(title="Surface (mean ± SD):", loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=2, columnspacing=1.0, handlelength=1.6, frameon=False)
+              ncol=4, columnspacing=1.0, handlelength=1.6, frameon=False)
     total_issues += save_and_audit(fig, "fig4_mu_vs_decel")
 
     # --------------------------------------------------------------
@@ -124,6 +125,7 @@ def main():
     # --------------------------------------------------------------
     lr2 = stats.linregress(cm["mu_k"], cm["s_max_mean"])
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     ax.plot(x_line, lr2.intercept + lr2.slope * x_line, color=ps.GREY55, ls="--", lw=1.6,
@@ -150,7 +152,7 @@ def main():
     ax.set_xlabel(r"Kinetic friction coefficient, $\mu_k$")
     ax.set_ylabel("Maximum slip ratio reached")
     ax.legend(title="Surface (mean ± SD):", loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=2, columnspacing=1.0, handlelength=1.6, frameon=False)
+              ncol=4, columnspacing=1.0, handlelength=1.6, frameon=False)
     total_issues += save_and_audit(fig, "fig5_mu_vs_slip")
 
     # --------------------------------------------------------------
@@ -200,6 +202,7 @@ def main():
     # Fig 6: Eq 3 — Pure combined 6-surface law a(s, mu_k) (single panel)
     # --------------------------------------------------------------
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
 
@@ -226,7 +229,7 @@ def main():
     ax.legend(
         title=r"Combined 6-surface Burckhardt law $a(s,\mu_k)$:",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=1.0, handlelength=1.8, frameon=False,
+        ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig6_combined_mu_slip_model")
 
@@ -234,6 +237,7 @@ def main():
     # Fig 7: Combined 6-surface law overlaid with actual binned deceleration data
     # --------------------------------------------------------------
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_agg = agg[agg["kind"] == "surface"]
@@ -262,7 +266,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=1.0, handlelength=1.8, frameon=False,
+        ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig7_combined_law_vs_data")
 

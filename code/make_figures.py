@@ -27,6 +27,7 @@ SLIP_LABEL = "Slip ratio"
 
 def build_raw_figure(agg, kind, items, legend_title, stem, xlim, xticks, ymax, yticks, ncol):
     ps.apply_style("poster")
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
     fig, axes = ps.subplots(1, 1, width_mm=175, height_mm=125)
     ax = axes[0]
     sub = agg[agg["kind"] == kind]
@@ -77,50 +78,50 @@ def main():
 
     # 1. Tire pressure (28 paired trials)
     pressure_items = [
-        dict(cond="5 PSI",  label="5 PSI (n=5)",  color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="10 PSI", label="10 PSI (n=5)", color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="15 PSI", label="15 PSI (n=6)", color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="20 PSI", label="20 PSI (n=6)", color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="25 PSI", label="25 PSI (n=6)", color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="5 PSI",  label=r"$p_1$",  color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="10 PSI", label=r"$p_2$", color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="15 PSI", label=r"$p_3$", color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="20 PSI", label=r"$p_4$", color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="25 PSI", label=r"$p_5$", color=PAL5[4], marker=MARKERS[4]),
     ]
     total_issues += build_raw_figure(
         agg, "pressure", pressure_items,
         legend_title="Pressure",
         stem="fig1_pressure",
         xlim=(-0.035, 0.22), xticks=[0.00, 0.05, 0.10, 0.15, 0.20],
-        ymax=3.6, yticks=[0, 1, 2, 3], ncol=3,
+        ymax=3.6, yticks=[0, 1, 2, 3], ncol=5,
     )
 
     # 2. Initial wheel speed (13 paired trials)
     speed_items = [
-        dict(cond="<5 rad/s",      label="<5 rad/s (n=1)",      color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="5-6 rad/s",     label="5–6 rad/s (n=3)",     color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="6-7 rad/s",     label="6–7 rad/s (n=3)",     color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="7-7.5 rad/s",   label="7–7.5 rad/s (n=3)",   color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="7.5-8.5 rad/s", label="7.5–8.5 rad/s (n=3)", color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="<5 rad/s",      label=r"$v_1$",      color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="5-6 rad/s",     label=r"$v_2$",     color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="6-7 rad/s",     label=r"$v_3$",     color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="7-7.5 rad/s",   label=r"$v_4$",   color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="7.5-8.5 rad/s", label=r"$v_5$", color=PAL5[4], marker=MARKERS[4]),
     ]
     total_issues += build_raw_figure(
         agg, "speed", speed_items,
         legend_title="Initial wheel speed:",
         stem="fig2_speed",
         xlim=(-0.015, 0.42), xticks=[0.0, 0.1, 0.2, 0.3, 0.4],
-        ymax=4.5, yticks=[0, 1, 2, 3, 4], ncol=3,
+        ymax=4.5, yticks=[0, 1, 2, 3, 4], ncol=5,
     )
 
     # 3. Surface (24 paired trials; ordered by kinetic mu_k, high to low)
     surface_items = [
-        dict(cond="Grass (S4)",             label=r"Grass (S4, $\mu_k$=0.77, n=5)",             color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="Concrete sidewalk (S2)", label=r"Concrete sidewalk (S2, $\mu_k$=0.77, n=4)", color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="Turf (S5)",              label=r"Turf (S5, $\mu_k$=0.64, n=5)",              color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="Classroom floor (S3)",   label=r"Classroom floor (S3, $\mu_k$=0.58, n=5)",   color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="School hallway (S1)",    label=r"School hallway (S1, $\mu_k$=0.45, n=5)",    color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="Grass (S4)",             label=r"$\mu_1$",             color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$", color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="Turf (S5)",              label=r"$\mu_4$",              color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="Classroom floor (S3)",   label=r"$\mu_5$",   color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="School hallway (S1)",    label=r"$\mu_6$",    color=PAL5[4], marker=MARKERS[4]),
     ]
     total_issues += build_raw_figure(
         agg, "surface", surface_items,
         legend_title=r"Surface (ordered by kinetic $\mu_k$):",
         stem="fig3_surface",
         xlim=(-0.02, 0.285), xticks=[0.00, 0.05, 0.10, 0.15, 0.20, 0.25],
-        ymax=3.6, yticks=[0, 1, 2, 3], ncol=2,
+        ymax=3.6, yticks=[0, 1, 2, 3], ncol=5,
     )
 
     if total_issues:
