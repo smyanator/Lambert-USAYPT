@@ -1,12 +1,5 @@
 """
-Standing Waves — Mass Density-2 (mu^-1/2, x) vs. Base Frequency f_0 (Hz, y).
-
-Data source: ONLY "USAYPT Standing Waves - Mass Density vs Frequency Scaling Law .xlsx"
-(Sheet1, columns A, D, E, rows 18-79; N = 62 points across 6 strings).
-Column D ("Mass Density-2") is =POW(mu, -0.5) in m^(1/2) kg^(-1/2).
-
-Style: pro-figures (pubstyle.py, "poster" mode, 180 x 130 mm, 300 dpi PNG + PDF,
-CVD-verified Okabe-Ito 6-colour palette + secondary marker channel).
+Standing Waves: Mass Density-2 (mu^-1/2, x) vs. Base Frequency f_0 (Hz, y).
 """
 import sys
 from pathlib import Path
