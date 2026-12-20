@@ -1,27 +1,5 @@
 """
-Step 3: Build the three publication-style figures (Pressure, Speed, Surface)
-directly from data/raw_aggregated_means.csv.
-
-Outputs:
-  figures/fig1_pressure.{png,pdf}
-  figures/fig2_speed.{png,pdf}
-  figures/fig3_surface.{png,pdf}
-
-Project colour mapping (Okabe-Ito 5-colour subset; cvd.py min dE2000 = 10.9):
-  PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
-  MARKERS = ["o", "s", "^", "D", "v"]
-  - Pressure (5 levels): 5 PSI -> #0072B2 (o), 10 PSI -> #E69F00 (s),
-                         15 PSI -> #009E73 (^), 20 PSI -> #CC79A7 (D),
-                         25 PSI -> #D55E00 (v)
-  - Speed (5 levels):    <5 rad/s -> #0072B2 (o), 5-6 rad/s -> #E69F00 (s),
-                         6-7 rad/s -> #009E73 (^), 7-7.5 rad/s -> #CC79A7 (D),
-                         7.5-8.5 rad/s -> #D55E00 (v)
-  - Surface (5 paired levels, ordered by kinetic mu_k, high to low; matches fig4-fig7):
-                         Grass (S4, mu_k=0.77)             -> #0072B2 (o)
-                         Concrete sidewalk (S2, mu_k=0.77) -> #E69F00 (s)
-                         Turf (S5, mu_k=0.64)              -> #009E73 (^)
-                         Classroom floor (S3, mu_k=0.58)   -> #CC79A7 (D)
-                         School hallway (S1, mu_k=0.45)    -> #D55E00 (v)
+Step 3: Build three figures (Pressure, Speed, Surface) directly from data/raw_aggregated_means.csv.
 """
 import sys
 from pathlib import Path
