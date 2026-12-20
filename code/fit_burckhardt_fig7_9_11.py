@@ -166,7 +166,7 @@ def main():
     ax.set_ylim(0, 3.6)
     ax.set_yticks([0, 1, 2, 3])
     ax.set_xlabel("Slip ratio")
-    ax.set_ylabel(r"Deceleration (m s$^{-2}$)")
+    ax.set_ylabel(r"Deceleration ($m\,s^{-2}$)")
     ax.legend(
         title="Slip Ratio, Deceleration, and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
@@ -243,7 +243,7 @@ def main():
     ax.set_ylim(0, 3.6)
     ax.set_yticks([0, 1, 2, 3])
     ax.set_xlabel("Slip ratio")
-    ax.set_ylabel(r"Deceleration (m s$^{-2}$)")
+    ax.set_ylabel(r"Deceleration ($m\,s^{-2}$)")
     ax.legend(
         title="Slip Ratio, Deceleration, and Tire Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
@@ -324,7 +324,7 @@ def main():
     ax.set_ylim(0, 4.5)
     ax.set_yticks([0, 1, 2, 3, 4])
     ax.set_xlabel("Slip ratio")
-    ax.set_ylabel(r"Deceleration (m s$^{-2}$)")
+    ax.set_ylabel(r"Deceleration ($m\,s^{-2}$)")
     ax.legend(
         title="Slip Ratio, Deceleration, and Initial Speed",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),

@@ -95,7 +95,7 @@ def main():
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     ax.plot(x_line, lr1.intercept + lr1.slope * x_line, color=ps.GREY55, ls="--", lw=1.6,
-            label="Linear fit (condition means)", zorder=1)
+            label="Linear fit", zorder=1)
     for it in SURFACES:
         c = it["cond"]
         sub = su[su["condition"] == c]
@@ -116,9 +116,9 @@ def main():
     ax.set_ylim(2.0, 3.8)
     ax.set_yticks([2.0, 2.5, 3.0, 3.5])
     ax.set_xlabel(r"Kinetic friction coefficient, $\mu_k$")
-    ax.set_ylabel(r"Peak braking deceleration (m s$^{-2}$)")
+    ax.set_ylabel(r"Peak braking deceleration ($m\,s^{-2}$)")
     ax.legend(title="Surface (mean ± SD):", loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=4, columnspacing=1.0, handlelength=1.6, frameon=False)
+              ncol=7, columnspacing=0.9, handlelength=1.4, handletextpad=0.4, frameon=False)
     total_issues += save_and_audit(fig, "fig4_mu_vs_decel")
 
     # --------------------------------------------------------------
@@ -131,7 +131,7 @@ def main():
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     ax.plot(x_line, lr2.intercept + lr2.slope * x_line, color=ps.GREY55, ls="--", lw=1.6,
-            label="Linear fit (condition means)", zorder=1)
+            label="Linear fit", zorder=1)
     for it in SURFACES:
         c = it["cond"]
         sub = su[su["condition"] == c]
@@ -154,7 +154,7 @@ def main():
     ax.set_xlabel(r"Kinetic friction coefficient, $\mu_k$")
     ax.set_ylabel("Maximum slip ratio reached")
     ax.legend(title="Surface (mean ± SD):", loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=4, columnspacing=1.0, handlelength=1.6, frameon=False)
+              ncol=7, columnspacing=0.9, handlelength=1.4, handletextpad=0.4, frameon=False)
     total_issues += save_and_audit(fig, "fig5_mu_vs_slip")
 
     # --------------------------------------------------------------
@@ -228,7 +228,7 @@ def main():
     ax.set_ylim(0, 3.6)
     ax.set_yticks([0, 1, 2, 3])
     ax.set_xlabel("Slip ratio")
-    ax.set_ylabel(r"Predicted deceleration (m s$^{-2}$)")
+    ax.set_ylabel(r"Predicted deceleration ($m\,s^{-2}$)")
     ax.legend(
         title=r"Combined 6-surface Burckhardt law $a(s,\mu_k)$:",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
@@ -266,7 +266,7 @@ def main():
     ax.set_ylim(0, 3.6)
     ax.set_yticks([0, 1, 2, 3])
     ax.set_xlabel("Slip ratio")
-    ax.set_ylabel(r"Deceleration (m s$^{-2}$)")
+    ax.set_ylabel(r"Deceleration ($m\,s^{-2}$)")
     ax.legend(
         title="Slip Ratio, Deceleration, and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),

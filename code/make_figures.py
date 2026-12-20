@@ -21,7 +21,7 @@ FIGS.mkdir(exist_ok=True)
 PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARKERS = ["o", "s", "^", "D", "v"]
 
-DECEL_LABEL = r"Deceleration (m s$^{-2}$)"
+DECEL_LABEL = r"Deceleration ($m\,s^{-2}$)"
 SLIP_LABEL = "Slip ratio"
 
 
