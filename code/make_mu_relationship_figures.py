@@ -272,7 +272,7 @@ def main():
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
-    total_issues += save_and_audit(fig, "fig7_combined_law_vs_data")
+    total_issues += save_and_audit(fig, "fig6_combined_law_vs_data")
 
     print(f"Eq 1 (all 6): a_peak = {lr1.intercept:.3f} {lr1.slope:+.3f}*mu_k (r={lr1.rvalue:+.3f}, R^2={lr1.rvalue**2:.3f})")
     print(f"Eq 2 (all 6): s_max  = {lr2.intercept:.3f} {lr2.slope:+.3f}*mu_k (r={lr2.rvalue:+.3f}, R^2={lr2.rvalue**2:.3f})")

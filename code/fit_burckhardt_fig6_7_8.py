@@ -1,8 +1,8 @@
 """
-Multi-start nonlinear least-squares Burckhardt regressions for ONLY Figures 7, 9, and 11:
-  - Figure 7:  Surface condition (figures/fig7_combined_law_vs_data.{png,pdf})
-  - Figure 9:  Tire pressure     (figures/fig9_pressure_law_vs_data.{png,pdf})
-  - Figure 11: Initial speed     (figures/fig11_speed_law_vs_data.{png,pdf})
+Multi-start nonlinear least-squares Burckhardt regressions for ONLY Figures 6, 7, and 8:
+  - Figure 7:  Surface condition (figures/fig6_combined_law_vs_data.{png,pdf})
+  - Figure 9:  Tire pressure     (figures/fig7_pressure_law_vs_data.{png,pdf})
+  - Figure 11: Initial speed     (figures/fig8_speed_law_vs_data.{png,pdf})
 
 Reports both raw-observation metrics (R^2, RMSE, n_raw) and plotted-bin metrics
 (R^2_bins, RMSE_bins, n_bins) separately, and saves them to
@@ -95,7 +95,7 @@ def main():
     metrics_rows = []
 
     # ==================================================================
-    # FIGURE 7: Surface Condition (n_raw = 1,360 across 25 runs)
+    # FIGURE 6: Surface Condition (n_raw = 1,360 across 25 runs)
     # Full Burckhardt: a(s, mu_k) = a_base + (a0 + a1*mu_k)*(1 - exp(-B*u)) - C*u
     # ==================================================================
     s_pts = pts[pts["kind"] == "surface"][["condition", "trial_id", "slip", "accel"]].copy()
@@ -172,16 +172,16 @@ def main():
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
-    total_issues += save_and_audit(fig, "fig7_combined_law_vs_data")
+    total_issues += save_and_audit(fig, "fig6_combined_law_vs_data")
     metrics_rows.append(dict(
-        figure="Figure 7 (Surface)", n_raw=len(sf), n_runs=int(sf["trial_id"].nunique()),
+        figure="Figure 6 (Surface)", n_raw=len(sf), n_runs=int(sf["trial_id"].nunique()),
         r2_raw=best_s["r2"], rmse_raw=best_s["rmse"],
         n_bins=n_bin_s, r2_bins=r2_bin_s, rmse_bins=rmse_bin_s,
         params=str(np.round(p_s, 5).tolist()),
     ))
 
     # ==================================================================
-    # FIGURE 9: Tire Pressure (n_raw = 1,562 across 28 runs)
+    # FIGURE 7: Tire Pressure (n_raw = 1,562 across 28 runs)
     # Full Burckhardt: a(s, P) = a_base + (a0 + a1*P)*(1 - exp(-(b0 + b1*P)*u)) - C*u
     # ==================================================================
     pr = pts[pts["kind"] == "pressure"].copy()
@@ -249,16 +249,16 @@ def main():
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=5, columnspacing=1.1, handlelength=1.8, frameon=False,
     )
-    total_issues += save_and_audit(fig, "fig9_pressure_law_vs_data")
+    total_issues += save_and_audit(fig, "fig7_pressure_law_vs_data")
     metrics_rows.append(dict(
-        figure="Figure 9 (Pressure)", n_raw=len(pr), n_runs=int(pr["trial_id"].nunique()),
+        figure="Figure 7 (Pressure)", n_raw=len(pr), n_runs=int(pr["trial_id"].nunique()),
         r2_raw=best_p["r2"], rmse_raw=best_p["rmse"],
         n_bins=n_bin_p, r2_bins=r2_bin_p, rmse_bins=rmse_bin_p,
         params=str(np.round(p_p, 5).tolist()),
     ))
 
     # ==================================================================
-    # FIGURE 11: Initial Wheel Speed (n_raw = 594 across 13 runs)
+    # FIGURE 8: Initial Wheel Speed (n_raw = 594 across 13 runs)
     # Full Burckhardt: a(s, w0) = a_base + (a0 + a1*w0)*(1 - exp(-(b0 + b1*w0)*u)) - C*u
     # ==================================================================
     sp = pts[pts["kind"] == "speed"].merge(
@@ -330,9 +330,9 @@ def main():
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=5, columnspacing=1.0, handlelength=1.8, frameon=False,
     )
-    total_issues += save_and_audit(fig, "fig11_speed_law_vs_data")
+    total_issues += save_and_audit(fig, "fig8_speed_law_vs_data")
     metrics_rows.append(dict(
-        figure="Figure 11 (Speed)", n_raw=len(sp), n_runs=int(sp["trial_id"].nunique()),
+        figure="Figure 8 (Speed)", n_raw=len(sp), n_runs=int(sp["trial_id"].nunique()),
         r2_raw=best_v["r2"], rmse_raw=best_v["rmse"],
         n_bins=n_bin_v, r2_bins=r2_bin_v, rmse_bins=rmse_bin_v,
         params=str(np.round(p_v, 5).tolist()),

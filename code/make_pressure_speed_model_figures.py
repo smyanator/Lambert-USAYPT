@@ -210,7 +210,7 @@ def main():
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=5, columnspacing=1.1, handlelength=1.8, frameon=False,
     )
-    total_issues += save_and_audit(fig, "fig9_pressure_law_vs_data")
+    total_issues += save_and_audit(fig, "fig7_pressure_law_vs_data")
 
     # ==================================================================
     # 2. SPEED MODEL: Proper Burckhardt NLS (C=0 limit)
@@ -310,7 +310,7 @@ def main():
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=5, columnspacing=1.0, handlelength=1.8, frameon=False,
     )
-    total_issues += save_and_audit(fig, "fig11_speed_law_vs_data")
+    total_issues += save_and_audit(fig, "fig8_speed_law_vs_data")
 
     pd.DataFrame(all_rows).to_csv(DATA / "burckhardt_regression_summary.csv", index=False)
     print("wrote data/burckhardt_regression_summary.csv")
