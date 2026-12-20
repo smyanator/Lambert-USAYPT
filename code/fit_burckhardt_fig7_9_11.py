@@ -4,7 +4,6 @@ Multi-start nonlinear least-squares Burckhardt regressions for ONLY Figures 7, 9
   - Figure 9:  Tire pressure     (figures/fig9_pressure_law_vs_data.{png,pdf})
   - Figure 11: Initial speed     (figures/fig11_speed_law_vs_data.{png,pdf})
 
-Leaves all other figures (fig1-fig6, fig8, fig10) untouched.
 Reports both raw-observation metrics (R^2, RMSE, n_raw) and plotted-bin metrics
 (R^2_bins, RMSE_bins, n_bins) separately, and saves them to
 data/burckhardt_fig7_9_11_metrics.csv.
