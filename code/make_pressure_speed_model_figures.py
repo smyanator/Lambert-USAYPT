@@ -4,13 +4,6 @@ and Leave-One-Run-Out CV R^2) for Tire Pressure (fig8, fig9) and Initial Wheel S
 (fig10, fig11), and export the full parameter table (SEs, 95% CIs, t-stats, p-values,
 R^2, Adj R^2, LORO-CV R^2) for Surface, Pressure, and Speed to
 data/burckhardt_regression_summary.csv.
-
-Outputs:
-  figures/fig8_pressure_model.{png,pdf}        Pure fitted Burckhardt pressure law a(s, P)
-  figures/fig9_pressure_law_vs_data.{png,pdf}  Pressure Burckhardt law vs. binned data
-  figures/fig10_speed_model.{png,pdf}          Pure fitted Burckhardt speed law a(s, w0)
-  figures/fig11_speed_law_vs_data.{png,pdf}    Speed Burckhardt law vs. binned data
-  data/burckhardt_regression_summary.csv       Full NLS regression table (all 3 datasets)
 """
 import sys
 from pathlib import Path
