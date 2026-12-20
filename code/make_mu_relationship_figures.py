@@ -2,11 +2,6 @@
 Build graphs for the three empirical relationships between kinetic friction (mu_k), braking deceleration (a), and slip
 ratio (s) across ALL 6 surfaces (S1-S5 from raw CSVs + S6 T6-1 from digitized run):
 
-  figures/fig4_mu_vs_decel.{png,pdf}             Eq 1: Peak braking deceleration vs kinetic mu_k
-  figures/fig5_mu_vs_slip.{png,pdf}              Eq 2: Maximum slip ratio vs kinetic mu_k
-  figures/fig6_combined_mu_slip_model.{png,pdf}  Eq 3: Combined 6-surface law a(s, mu_k)
-  figures/fig7_combined_law_vs_data.{png,pdf}    Eq 3 overlaid with actual binned deceleration data
-
 Error bars show +/- 1 SD.
 """
 import sys
