@@ -28,6 +28,7 @@ SLIP_LABEL = "Slip ratio"
 def build_raw_figure(agg, kind, items, legend_title, stem, xlim, xticks, ymax, yticks, ncol):
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=175, height_mm=125)
     ax = axes[0]
     sub = agg[agg["kind"] == kind]

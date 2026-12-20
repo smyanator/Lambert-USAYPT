@@ -91,6 +91,7 @@ def main():
     lr1 = stats.linregress(cm["mu_k"], cm["a_peak_mean"])
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     ax.plot(x_line, lr1.intercept + lr1.slope * x_line, color=ps.GREY55, ls="--", lw=1.6,
@@ -126,6 +127,7 @@ def main():
     lr2 = stats.linregress(cm["mu_k"], cm["s_max_mean"])
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     ax.plot(x_line, lr2.intercept + lr2.slope * x_line, color=ps.GREY55, ls="--", lw=1.6,
@@ -203,6 +205,7 @@ def main():
     # --------------------------------------------------------------
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
 
@@ -238,6 +241,7 @@ def main():
     # --------------------------------------------------------------
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_agg = agg[agg["kind"] == "surface"]

@@ -131,6 +131,7 @@ def main():
 
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_agg = agg[agg["kind"] == "surface"]
@@ -214,6 +215,7 @@ def main():
 
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_p = agg[agg["kind"] == "pressure"]
@@ -293,6 +295,7 @@ def main():
 
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_v = agg[agg["kind"] == "speed"]

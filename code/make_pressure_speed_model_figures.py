@@ -153,6 +153,7 @@ def main():
     # Fig 8: Pure fitted pressure Burckhardt law
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sg = np.linspace(-0.035, 0.22, 300)
@@ -181,6 +182,7 @@ def main():
     # Fig 9: Pressure Burckhardt law overlaid on actual binned deceleration data
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_p = agg[agg["kind"] == "pressure"]
@@ -250,6 +252,7 @@ def main():
     # Fig 10: Pure fitted speed Burckhardt law
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sg_v = np.linspace(0.0, 0.40, 300)
@@ -278,6 +281,7 @@ def main():
     # Fig 11: Speed Burckhardt law overlaid on actual binned deceleration data
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
     sub_v = agg[agg["kind"] == "speed"]
