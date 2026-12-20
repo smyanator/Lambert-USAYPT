@@ -1,12 +1,6 @@
 """
-Standing Waves — Inverse Length 1/L (m^-1, x) vs. Frequency f (Hz, y)
+Standing Waves: Inverse Length 1/L (m^-1, x) vs. Frequency f (Hz, y)
 across harmonics n = 2, 3, 4.
-
-Data source: ONLY "USAYPT Standing Waves - Length vs Frequency Scaling Law .xlsx"
-(Sheet1, rows 2-14, 17-29, 32-44; N = 39 points, 13 per harmonic).
-
-Style: pro-figures (pubstyle.py, "poster" mode, 180 x 130 mm, 300 dpi PNG + PDF,
-CVD-verified Okabe-Ito palette + secondary marker channel).
 """
 import sys
 from pathlib import Path
