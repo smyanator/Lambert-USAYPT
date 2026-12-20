@@ -1,12 +1,6 @@
 """
-Standing Waves — Length (m, x) vs. Range in Base Frequency (Hz, y)
+Standing Waves: Length (m, x) vs. Range in Base Frequency (Hz, y)
 across harmonics n = 2, 3, 4.
-
-Data source: ONLY "USAYPT Data Standing Waves.xlsx" -> tab "Length vs Frequency",
-columns S ("Length") and T ("Range in Base Freq"), rows 2-14 (N = 13 lengths,
-1.20 to 1.80 m).
-
-Style: pro-figures (pubstyle.py, "poster" mode, 180 x 130 mm, 300 dpi PNG + PDF).
 """
 import sys
 from pathlib import Path
