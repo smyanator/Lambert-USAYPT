@@ -103,7 +103,7 @@ def main():
     )
 
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / "sw4_guitar_pct_dev", formats=("png", "pdf"))
+    paths = ps.save(fig, FIGS / "sw4_guitar_pct_dev", formats=("png",))
     print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)

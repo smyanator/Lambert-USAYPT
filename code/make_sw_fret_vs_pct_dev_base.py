@@ -1,12 +1,10 @@
 """
-Standing Waves — Fret Number (x) vs. % Dev. f. Base (y), pooled across all 6
+Standing Waves: Fret Number (x) vs. % Dev. f. Base (y), pooled across all 6
 guitar strings (A151:B222 of "Guitar Data" in USAYPT Data Standing Waves.xlsx;
 N = 72 points, 6 strings per fret).
 
 Shows individual string-fret points (open markers) plus per-fret mean +/- 1 SD
 (filled grey30 markers) and a dashed 0% reference line.
-
-Style: pro-figures (pubstyle.py, "poster" mode, 180 x 130 mm, 300 dpi PNG + PDF).
 """
 import sys
 from pathlib import Path
@@ -96,7 +94,7 @@ def main():
     )
 
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / "sw5_fret_vs_pct_dev_base", formats=("png", "pdf"))
+    paths = ps.save(fig, FIGS / "sw5_fret_vs_pct_dev_base", formats=("png",))
     print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)

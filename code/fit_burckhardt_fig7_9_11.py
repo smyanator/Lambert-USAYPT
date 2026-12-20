@@ -42,7 +42,7 @@ SURFACES = [
 
 def save_and_audit(fig, stem):
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / stem, formats=("png", "pdf"))
+    paths = ps.save(fig, FIGS / stem, formats=("png",))
     print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)

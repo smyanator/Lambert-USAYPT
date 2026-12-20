@@ -87,7 +87,7 @@ def main():
               handlelength=1.8, frameon=False)
 
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / "sw1_mass_vs_base_freq", formats=("png", "pdf"))
+    paths = ps.save(fig, FIGS / "sw1_mass_vs_base_freq", formats=("png",))
     print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)

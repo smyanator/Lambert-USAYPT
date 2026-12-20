@@ -1,6 +1,5 @@
 """
-Build publication-style (pro-figures / pubstyle.py) graphs for the three empirical
-relationships between kinetic friction (mu_k), braking deceleration (a), and slip
+Build graphs for the three empirical relationships between kinetic friction (mu_k), braking deceleration (a), and slip
 ratio (s) across ALL 6 surfaces (S1-S5 from raw CSVs + S6 T6-1 from digitized run):
 
   figures/fig4_mu_vs_decel.{png,pdf}             Eq 1: Peak braking deceleration vs kinetic mu_k
@@ -49,7 +48,7 @@ SURFACES = [
 
 def save_and_audit(fig, stem):
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / stem, formats=("png", "pdf"))
+    paths = ps.save(fig, FIGS / stem, formats=("png",))
     print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)

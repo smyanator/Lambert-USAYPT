@@ -10,20 +10,20 @@ This repository contains the raw experimental data, processing & regression scri
   - `*.csv`: All `133` original PocketLab CSVs (`50 Hz`, byte-for-byte unchanged, mapped and renamed to their trial IDs; mapping logged in `data/raw_filename_mapping.csv`).
   - `standing_waves/`: Original Standing Waves Excel workbooks and `Frequency Parameters Data.docx`.
 - `code/`:
-  - **Friction On a Roll:** `process_raw_csvs.py`, `fit_slip_model.py`, `make_figures.py`, `make_mu_relationship_figures.py`, `make_pressure_speed_model_figures.py`, `fit_burckhardt_fig7_9_11.py`, `draw_pull_setup.py`, plus legacy `braking_slip_model.py` & `digitize_plots.py`.
-  - **Standing Waves:** `make_sw_mass_vs_f0.py`, `make_sw_mass_density_vs_f0.py`, `make_sw_inv_length_vs_freq.py`, `make_sw_guitar_pct_dev.py`, `make_sw_fret_vs_pct_dev_base.py`, `make_sw_length_vs_f0_range.py`.
+  - **Friction On a Roll:** `make_figures.py` (`fig1`–`fig3`), `make_mu_relationship_figures.py` (`fig4`–`fig6`), `make_pressure_speed_model_figures.py` (`fig8`, `fig10`), `fit_burckhardt_fig7_9_11.py` (`fig7`, `fig9`, `fig11`).
+  - **Standing Waves:** `make_sw_mass_vs_f0.py` (`sw1`), `make_sw_mass_density_vs_f0.py` (`sw2`), `make_sw_inv_length_vs_freq.py` (`sw3`), `make_sw_guitar_pct_dev.py` (`sw4`), `make_sw_fret_vs_pct_dev_base.py` (`sw5`), `make_sw_length_vs_f0_range.py` (`sw6`).
 - `data/`: Processed Friction On a Roll CSVs (`raw_braking_*.csv`, `measured_surface_mu.csv`, `burckhardt_*.csv`) and `data/standing_waves/` (cleaned CSVs for `sw1`–`sw6`).
 - `figures/`:
-  - `fig1`–`fig11` + `pull_test_setup` (300 dpi PNG + TrueType PDF) and `CAPTIONS.md` for Friction On a Roll.
-  - `standing_waves/`: `sw1`–`sw6` (300 dpi PNG + TrueType PDF) and `CAPTIONS.md` for Standing Waves.
+  - `fig1`–`fig11` (300 dpi PNG) for Friction On a Roll.
+  - `standing_waves/`: `sw1`–`sw6` (300 dpi PNG) for Standing Waves.
 
-## Reproducing Everything
+## Reproducing Figures
 
 ```bash
-pip install numpy pandas scipy matplotlib seaborn pillow
-python3 code/process_raw_csvs.py
-python3 code/fit_slip_model.py
+pip install numpy pandas scipy matplotlib openpyxl
 python3 code/make_figures.py
 python3 code/make_mu_relationship_figures.py
 python3 code/make_pressure_speed_model_figures.py
+python3 code/fit_burckhardt_fig7_9_11.py
+for s in code/make_sw_*.py; do python3 "$s"; done
 ```

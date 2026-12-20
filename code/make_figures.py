@@ -1,8 +1,6 @@
 """
 Step 3: Build the three publication-style figures (Pressure, Speed, Surface)
-directly from data/raw_aggregated_means.csv using the updated pro-figures
-pubstyle.py helper (CVD-verified Okabe-Ito palette + secondary marker channel
-for B/W printability, automated ps.audit() layout check, 300 dpi PNG + PDF).
+directly from data/raw_aggregated_means.csv.
 
 Outputs:
   figures/fig1_pressure.{png,pdf}
@@ -88,7 +86,7 @@ def build_raw_figure(agg, kind, items, legend_title, stem, xlim, xticks, ymax, y
     )
 
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / stem, formats=("png", "pdf"))
+    paths = ps.save(fig, FIGS / stem, formats=("png",))
     print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)
