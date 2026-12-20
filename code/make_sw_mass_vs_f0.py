@@ -1,15 +1,5 @@
 """
-Standing Waves - Figure 1: hanging mass (x) vs. base frequency f_0 (y).
-
-Data source: ONLY "USAYPT Standing Waves - Tension vs Frequency Scaling Law .xlsx"
-(Sheet1). The sheet holds three stacked blocks of (mass, f_0):
-  Set 1: rows 2-13   (12 points, 45-100 g)
-  Set 2: rows 16-32  (17 points, 20-100 g)   [header says "kg"; values are 20-100, treated as g]
-  Set 3: rows 35-39  (5 points, 20-40 g)     [header says "kg"; same treatment]
-The sheet gives no uncertainties and does not label the harmonic, so none are drawn
-or assumed. Fit: power law f_0 = a * m^b on all 34 points (nonlinear least squares).
-
-Style: pro-figures (pubstyle.py, "poster" mode, 180 x 130 mm, 300 dpi PNG + PDF).
+Standing Waves: Figure 1: hanging mass (x) vs. base frequency f_0 (y).
 """
 import sys
 from pathlib import Path
