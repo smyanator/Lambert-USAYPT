@@ -50,9 +50,9 @@ PRESSURE_MAP_PSI = {
 }
 
 SURFACE_MAP = {
-    1: dict(name="Classroom floor", color="#CC79A7"),
-    2: dict(name="Concrete sidewalk", color="#E69F00"),
-    3: dict(name="School hallway", color="#D55E00"),
+    1: dict(name="Classroom floor", color="#CC79A7", marker="D"),
+    2: dict(name="Concrete sidewalk", color="#E69F00", marker="s"),
+    3: dict(name="School hallway", color="#D55E00", marker="v"),
 }
 
 
@@ -223,12 +223,12 @@ def make_surface_fig(ws, mu_df):
         mu_s = float(mu_lookup.loc[name, "mu_s_mean"])
         mu_k = float(mu_lookup.loc[name, "mu_k_mean"])
         rows.append(dict(
-            sc_id=gid, name=name, color=meta["color"],
+            sc_id=gid, name=name, color=meta["color"], marker=meta["marker"],
             mu_s=mu_s, mu_k=mu_k,
             mean=vals.mean(), sd=vals.std(ddof=1), n=len(vals),
             vals=vals,
         ))
-    rows.sort(key=lambda r: r["mu_s"])
+    rows.sort(key=lambda r: r["mu_k"])
 
     print("\n=== Surface Testing (Mean ± SD) ===")
     for r in rows:
@@ -243,50 +243,38 @@ def make_surface_fig(ws, mu_df):
             f"mean={r['mean']:.4f} (sheet {sm}), sd={r['sd']:.4f} (sheet {ss}), n={r['n']}{flag}"
         )
 
-    mu_s_arr = np.array([r["mu_s"] for r in rows], dtype=float)
     mu_k_arr = np.array([r["mu_k"] for r in rows], dtype=float)
     means = np.array([r["mean"] for r in rows], dtype=float)
     sds = np.array([r["sd"] for r in rows], dtype=float)
 
-    sl_s, int_s, r2_s, rmse_s = ols_line(mu_s_arr, means)
     sl_k, int_k, r2_k, rmse_k = ols_line(mu_k_arr, means)
-    print(f"Surface OLS (mu_s, n={len(rows)}): alpha = {sl_s:.4f} * mu_s + {int_s:.4f}, R^2 = {r2_s:.4f}, RMSE = {rmse_s:.4f}")
     print(f"Surface OLS (mu_k, n={len(rows)}): alpha = {sl_k:.4f} * mu_k + {int_k:.4f}, R^2 = {r2_k:.4f}, RMSE = {rmse_k:.4f}")
 
     setup_style()
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
 
-    col_s, col_k = "#0072B2", "#D55E00"
-    xg_s = np.linspace(mu_s_arr.min() - 0.02, mu_s_arr.max() + 0.02, 100)
-    xg_k = np.linspace(mu_k_arr.min() - 0.02, mu_k_arr.max() + 0.02, 100)
+    xg = np.linspace(mu_k_arr.min() - 0.03, mu_k_arr.max() + 0.03, 100)
+    ax.plot(xg, sl_k * xg + int_k, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
+    for r in rows:
+        ax.errorbar(
+            r["mu_k"], r["mean"], yerr=r["sd"],
+            fmt=r["marker"], color=r["color"], ecolor=r["color"],
+            mfc="white", mec=r["color"], ms=6.6, mew=1.5,
+            elinewidth=1.5, capsize=3.5,
+            label=rf"$\mu_k = {r['mu_k']:.3f}$ {r['name']}", zorder=3,
+        )
 
-    ax.plot(xg_s, sl_s * xg_s + int_s, color=col_s, ls="-", lw=1.8, label=r"$\mu_s$ linear fit", zorder=2)
-    ax.plot(xg_k, sl_k * xg_k + int_k, color=col_k, ls="--", lw=1.8, label=r"$\mu_k$ linear fit", zorder=2)
-
-    ax.errorbar(
-        mu_s_arr, means, yerr=sds,
-        fmt="o", color=col_s, ecolor=col_s,
-        mfc="white", mec=col_s, ms=6.8, mew=1.5,
-        elinewidth=1.4, capsize=3.5, label=r"$\mu_s$ (Mean $\pm$ SD)", zorder=3,
-    )
-    ax.errorbar(
-        mu_k_arr, means, yerr=sds,
-        fmt="s", color=col_k, ecolor=col_k,
-        mfc="white", mec=col_k, ms=6.4, mew=1.5,
-        elinewidth=1.4, capsize=3.5, label=r"$\mu_k$ (Mean $\pm$ SD)", zorder=3,
-    )
-
-    ax.set_xlim(0.38, 0.87)
+    ax.set_xlim(0.38, 0.82)
     ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
     ax.set_ylim(7.2, 20.8)
     ax.set_yticks([8, 12, 16, 20])
-    ax.set_xlabel(r"Friction coefficient ($\mu$)")
+    ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
     ax.set_ylabel(r"Angular acceleration ($rad\,s^{-2}$)")
     ax.legend(
         title="Rolling Friction: Angular Acceleration and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=1.6, handlelength=1.8, frameon=False,
+        ncol=2, columnspacing=1.2, handlelength=1.8, frameon=False,
     )
     return save_and_audit(fig, "fig6_rolling_surface")
 
