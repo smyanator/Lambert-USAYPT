@@ -30,12 +30,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARKERS = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Grass (S4)",             label=r"$\mu_1$",             color="#0072B2", marker="o"),
-    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$", color="#E69F00", marker="s"),
-    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_3$",    color="#000000", marker="P"),
-    dict(cond="Turf (S5)",              label=r"$\mu_4$",              color="#009E73", marker="^"),
-    dict(cond="Classroom floor (S3)",   label=r"$\mu_5$",   color="#CC79A7", marker="D"),
-    dict(cond="School hallway (S1)",    label=r"$\mu_6$",    color="#D55E00", marker="v"),
+    dict(cond="Grass (S4)",             label=r"$\mu_1$ Grass",             color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$ Concrete sidewalk", color="#E69F00", marker="s"),
+    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_3$ Gravel/Asphalt",    color="#000000", marker="P"),
+    dict(cond="Turf (S5)",              label=r"$\mu_4$ Turf",              color="#009E73", marker="^"),
+    dict(cond="Classroom floor (S3)",   label=r"$\mu_5$ Classroom floor",   color="#CC79A7", marker="D"),
+    dict(cond="School hallway (S1)",    label=r"$\mu_6$ School hallway",    color="#D55E00", marker="v"),
 ]
 
 
@@ -170,7 +170,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
+        ncol=3, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig6_combined_law_vs_data")
     metrics_rows.append(dict(

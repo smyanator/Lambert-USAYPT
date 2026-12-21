@@ -111,18 +111,18 @@ def main():
 
     # 3. Surface (24 paired trials; ordered by kinetic mu_k, high to low)
     surface_items = [
-        dict(cond="Grass (S4)",             label=r"$\mu_1$",             color=PAL5[0], marker=MARKERS[0]),
-        dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$", color=PAL5[1], marker=MARKERS[1]),
-        dict(cond="Turf (S5)",              label=r"$\mu_4$",              color=PAL5[2], marker=MARKERS[2]),
-        dict(cond="Classroom floor (S3)",   label=r"$\mu_5$",   color=PAL5[3], marker=MARKERS[3]),
-        dict(cond="School hallway (S1)",    label=r"$\mu_6$",    color=PAL5[4], marker=MARKERS[4]),
+        dict(cond="Grass (S4)",             label=r"$\mu_1$ Grass",             color=PAL5[0], marker=MARKERS[0]),
+        dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$ Concrete sidewalk", color=PAL5[1], marker=MARKERS[1]),
+        dict(cond="Turf (S5)",              label=r"$\mu_4$ Turf",              color=PAL5[2], marker=MARKERS[2]),
+        dict(cond="Classroom floor (S3)",   label=r"$\mu_5$ Classroom floor",   color=PAL5[3], marker=MARKERS[3]),
+        dict(cond="School hallway (S1)",    label=r"$\mu_6$ School hallway",    color=PAL5[4], marker=MARKERS[4]),
     ]
     total_issues += build_raw_figure(
         agg, "surface", surface_items,
         legend_title=r"Surface (ordered by kinetic $\mu_k$):",
         stem="fig3_surface",
         xlim=(-0.02, 0.285), xticks=[0.00, 0.05, 0.10, 0.15, 0.20, 0.25],
-        ymax=3.6, yticks=[0, 1, 2, 3], ncol=5,
+        ymax=3.6, yticks=[0, 1, 2, 3], ncol=2,
     )
 
     if total_issues:

@@ -25,12 +25,12 @@ FIGS.mkdir(parents=True, exist_ok=True)
 
 # Exact match with fig3_surface + Black (#000000, 'P') for Gravel/Asphalt (S6)
 SURFACES = [
-    dict(cond="Grass (S4)",             label=r"$\mu_1$",             color="#0072B2", marker="o"),
-    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$", color="#E69F00", marker="s"),
-    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_3$",    color="#000000", marker="P"),
-    dict(cond="Turf (S5)",              label=r"$\mu_4$",              color="#009E73", marker="^"),
-    dict(cond="Classroom floor (S3)",   label=r"$\mu_5$",   color="#CC79A7", marker="D"),
-    dict(cond="School hallway (S1)",    label=r"$\mu_6$",    color="#D55E00", marker="v"),
+    dict(cond="Grass (S4)",             label=r"$\mu_1$ Grass",             color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$ Concrete sidewalk", color="#E69F00", marker="s"),
+    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_3$ Gravel/Asphalt",    color="#000000", marker="P"),
+    dict(cond="Turf (S5)",              label=r"$\mu_4$ Turf",              color="#009E73", marker="^"),
+    dict(cond="Classroom floor (S3)",   label=r"$\mu_5$ Classroom floor",   color="#CC79A7", marker="D"),
+    dict(cond="School hallway (S1)",    label=r"$\mu_6$ School hallway",    color="#D55E00", marker="v"),
 ]
 
 
@@ -118,7 +118,7 @@ def main():
     ax.set_xlabel(r"Kinetic friction coefficient, $\mu_k$")
     ax.set_ylabel(r"Peak braking deceleration ($m\,s^{-2}$)")
     ax.legend(title="Surface (mean ± SD):", loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=7, columnspacing=0.9, handlelength=1.4, handletextpad=0.4, frameon=False)
+              ncol=2, columnspacing=1.2, handlelength=1.6, handletextpad=0.5, frameon=False)
     total_issues += save_and_audit(fig, "fig4_mu_vs_decel")
 
     # --------------------------------------------------------------
@@ -154,7 +154,7 @@ def main():
     ax.set_xlabel(r"Kinetic friction coefficient, $\mu_k$")
     ax.set_ylabel("Maximum slip ratio reached")
     ax.legend(title="Surface (mean ± SD):", loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=7, columnspacing=0.9, handlelength=1.4, handletextpad=0.4, frameon=False)
+              ncol=2, columnspacing=1.2, handlelength=1.6, handletextpad=0.5, frameon=False)
     total_issues += save_and_audit(fig, "fig5_mu_vs_slip")
 
     # --------------------------------------------------------------
@@ -232,7 +232,7 @@ def main():
     ax.legend(
         title=r"Combined 6-surface Burckhardt law $a(s,\mu_k)$:",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
+        ncol=2, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig6_combined_mu_slip_model")
 
@@ -270,7 +270,7 @@ def main():
     ax.legend(
         title="Slip Ratio, Deceleration, and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=6, columnspacing=1.0, handlelength=1.6, frameon=False,
+        ncol=2, columnspacing=1.0, handlelength=1.6, frameon=False,
     )
     total_issues += save_and_audit(fig, "fig6_combined_law_vs_data")
 
