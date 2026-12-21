@@ -164,7 +164,7 @@ def build_panel(fig_name, stem, items, get_bins, get_raw, xlim, xticks, ylim, yt
     ax.set_ylim(*ylim)
     ax.set_yticks(yticks)
     ax.set_xlabel("Slip ratio")
-    ax.set_ylabel(r"Deceleration ($m\,s^{-2}$)")
+    ax.set_ylabel(r"Acceleration ($m\,s^{-2}$)")
     ax.legend(
         title=title,
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
@@ -204,7 +204,7 @@ def main():
         "Figure 1 (Surface)", "fig1_surface", SURFACES, get_bins_s, get_raw_s,
         xlim=(-0.02, 0.285), xticks=[0.00, 0.05, 0.10, 0.15, 0.20, 0.25],
         ylim=(0, 3.6), yticks=[0, 1, 2, 3],
-        title="Slip Ratio, Deceleration, and Surface Condition", ncol=3,
+        title="Slip Ratio, Acceleration, and Surface Condition", ncol=3,
     )
     all_rows.extend(r1); total_issues += i1
 
@@ -225,7 +225,7 @@ def main():
         "Figure 2 (Pressure)", "fig2_pressure", PRESSURES, get_bins_p, get_raw_p,
         xlim=(-0.035, 0.22), xticks=[0.00, 0.05, 0.10, 0.15, 0.20],
         ylim=(0, 3.6), yticks=[0, 1, 2, 3],
-        title="Slip Ratio, Deceleration, and Tire Pressure", ncol=5,
+        title="Slip Ratio, Acceleration, and Tire Pressure", ncol=5,
     )
     all_rows.extend(r2); total_issues += i2
 
@@ -247,7 +247,7 @@ def main():
         "Figure 3 (Speed)", "fig3_speed", SPEEDS, get_bins_v, get_raw_v,
         xlim=(-0.015, 0.42), xticks=[0.0, 0.1, 0.2, 0.3, 0.4],
         ylim=(0, 4.5), yticks=[0, 1, 2, 3, 4],
-        title="Slip Ratio, Deceleration, and Initial Speed", ncol=5,
+        title="Slip Ratio, Acceleration, and Initial Speed", ncol=5,
     )
     all_rows.extend(r3); total_issues += i3
 
