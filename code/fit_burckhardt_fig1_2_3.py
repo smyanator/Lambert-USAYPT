@@ -121,7 +121,7 @@ def build_panel(fig_name, stem, items, get_bins, get_raw, xlim, xticks, ylim, yt
 
     for it in items:
         c = it["cond"]
-        s_b, a_b = get_bins(c)
+        s_b, a_b, sd_b = get_bins(c)
         s_r, a_r = get_raw(c)
         A, B, C, s0 = fit_curve_multistart(s_b, a_b)
 
@@ -140,10 +140,12 @@ def build_panel(fig_name, stem, items, get_bins, get_raw, xlim, xticks, ylim, yt
             n_raw=len(s_r), r2_raw=r2_r, rmse_raw=rmse_r,
         ))
 
-        ax.plot(
-            s_b, a_b,
-            marker=it["marker"], linestyle="none",
-            mfc="white", mec=it["color"], ms=4.8, mew=1.2, zorder=2,
+        ax.errorbar(
+            s_b, a_b, yerr=sd_b,
+            fmt=it["marker"], linestyle="none",
+            color=it["color"], ecolor=it["color"],
+            mfc="white", mec=it["color"], ms=4.8, mew=1.2,
+            elinewidth=0.9, capsize=2.0, alpha=0.65, zorder=2,
         )
         sg = np.linspace(float(s_b.min()), float(s_b.max()), 150)
         ax.plot(
@@ -191,10 +193,14 @@ def main():
         if c != "Gravel/Asphalt (S6)":
             d = sub_agg_s[sub_agg_s["condition"] == c].sort_values("slip")
             d = d[d["n_runs_in_bin"] >= 2]
+            sd = (d["accel_se"] * np.sqrt(d["n_runs_in_bin"])).fillna(0.0).to_numpy()
+            return d["slip"].to_numpy(), d["accel"].to_numpy(), sd
         else:
             bins = np.arange(-0.02, 0.12, 0.010)
-            d = s6_pts.groupby(pd.cut(s6_pts["slip"], bins, include_lowest=True), observed=True)[["slip", "accel"]].mean().dropna()
-        return d["slip"].to_numpy(), d["accel"].to_numpy()
+            g = s6_pts.groupby(pd.cut(s6_pts["slip"], bins, include_lowest=True), observed=True)
+            d = g[["slip", "accel"]].mean().dropna()
+            sd = g["accel"].std(ddof=1).reindex(d.index).fillna(0.0).to_numpy()
+            return d["slip"].to_numpy(), d["accel"].to_numpy(), sd
 
     def get_raw_s(c):
         d = s6_pts if c == "Gravel/Asphalt (S6)" else sub_pts_s[sub_pts_s["condition"] == c]
@@ -215,7 +221,8 @@ def main():
     def get_bins_p(c):
         d = sub_agg_p[sub_agg_p["condition"] == c].sort_values("slip")
         d = d[d["n_runs_in_bin"] >= 2]
-        return d["slip"].to_numpy(), d["accel"].to_numpy()
+        sd = (d["accel_se"] * np.sqrt(d["n_runs_in_bin"])).fillna(0.0).to_numpy()
+        return d["slip"].to_numpy(), d["accel"].to_numpy(), sd
 
     def get_raw_p(c):
         d = sub_pts_p[sub_pts_p["condition"] == c]
@@ -237,7 +244,8 @@ def main():
         d = sub_agg_v[sub_agg_v["condition"] == c].sort_values("slip")
         min_runs = min(2, int(d["n_total_runs"].iloc[0]))
         d = d[d["n_runs_in_bin"] >= min_runs]
-        return d["slip"].to_numpy(), d["accel"].to_numpy()
+        sd = (d["accel_se"] * np.sqrt(d["n_runs_in_bin"])).fillna(0.0).to_numpy()
+        return d["slip"].to_numpy(), d["accel"].to_numpy(), sd
 
     def get_raw_v(c):
         d = sub_pts_v[sub_pts_v["condition"] == c]
@@ -246,7 +254,7 @@ def main():
     r3, i3 = build_panel(
         "Figure 3 (Speed)", "fig3_speed", SPEEDS, get_bins_v, get_raw_v,
         xlim=(-0.015, 0.42), xticks=[0.0, 0.1, 0.2, 0.3, 0.4],
-        ylim=(0, 4.5), yticks=[0, 1, 2, 3, 4],
+        ylim=(0, 5.0), yticks=[0, 1, 2, 3, 4, 5],
         title="Slip Ratio, Acceleration, and Initial Speed", ncol=5,
     )
     all_rows.extend(r3); total_issues += i3
