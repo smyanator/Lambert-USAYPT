@@ -182,15 +182,20 @@ def make_pressure_fig(ws):
     x = df["psi"].to_numpy(dtype=float)
     y = df["mean"].to_numpy()
     yerr = df["sd"].to_numpy()
-    slope, intercept, r2, rmse = ols_line(x, y)
-    print(f"Pressure OLS (on means, n={len(x)}): alpha = {slope:.4f} * p + {intercept:.4f}, R^2 = {r2:.4f}, RMSE = {rmse:.4f}")
+    slope, intercept, r2_lin, rmse_lin = ols_line(x, y)
+    print(f"Pressure OLS linear  (on means, n={len(x)}): alpha = {slope:.4f} * p + {intercept:.4f}, R^2 = {r2_lin:.4f}, RMSE = {rmse_lin:.4f}")
+
+    # Physically motivated inverse tire-pressure model: alpha(p) = a + b / p
+    inv_b, inv_a, r2_inv, rmse_inv = ols_line(1.0 / x, y)
+    print(f"Pressure OLS inverse (on means, n={len(x)}): alpha = {inv_a:.4f} + {inv_b:.4f} / p, R^2 = {r2_inv:.4f}, RMSE = {rmse_inv:.4f}")
 
     setup_style()
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
 
-    xg = np.linspace(x.min() - 1.5, x.max() + 1.5, 100)
-    ax.plot(xg, slope * xg + intercept, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
+    xg = np.linspace(x.min() - 1.5, x.max() + 1.5, 150)
+    ax.plot(xg, slope * xg + intercept, color="#000000", ls="--", lw=1.7, label="Linear fit", zorder=2)
+    ax.plot(xg, inv_a + inv_b / xg, color="#D55E00", ls="-", lw=1.9, label=r"Inverse fit ($a + b/p$)", zorder=2)
     ax.errorbar(
         x, y, yerr=yerr,
         fmt="o", color="#0072B2", ecolor="#0072B2",
@@ -207,7 +212,7 @@ def make_pressure_fig(ws):
     ax.legend(
         title="Rolling Friction: Angular Acceleration and Tire Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=1.6, handlelength=1.8, frameon=False,
+        ncol=3, columnspacing=1.2, handlelength=1.7, frameon=False,
     )
     return save_and_audit(fig, "fig5_rolling_pressure")
 
