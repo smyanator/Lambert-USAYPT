@@ -243,38 +243,51 @@ def make_surface_fig(ws, mu_df):
             f"mean={r['mean']:.4f} (sheet {sm}), sd={r['sd']:.4f} (sheet {ss}), n={r['n']}{flag}"
         )
 
+    mu_s_arr = np.array([r["mu_s"] for r in rows], dtype=float)
+    mu_k_arr = np.array([r["mu_k"] for r in rows], dtype=float)
+    means = np.array([r["mean"] for r in rows], dtype=float)
+    sds = np.array([r["sd"] for r in rows], dtype=float)
+
+    sl_s, int_s, r2_s, rmse_s = ols_line(mu_s_arr, means)
+    sl_k, int_k, r2_k, rmse_k = ols_line(mu_k_arr, means)
+    print(f"Surface OLS (mu_s, n={len(rows)}): alpha = {sl_s:.4f} * mu_s + {int_s:.4f}, R^2 = {r2_s:.4f}, RMSE = {rmse_s:.4f}")
+    print(f"Surface OLS (mu_k, n={len(rows)}): alpha = {sl_k:.4f} * mu_k + {int_k:.4f}, R^2 = {r2_k:.4f}, RMSE = {rmse_k:.4f}")
+
     setup_style()
     fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
     ax = axes[0]
 
-    rng = np.random.default_rng(42)
-    xpos = np.arange(len(rows), dtype=float)
-    labels = []
+    col_s, col_k = "#0072B2", "#D55E00"
+    xg_s = np.linspace(mu_s_arr.min() - 0.02, mu_s_arr.max() + 0.02, 100)
+    xg_k = np.linspace(mu_k_arr.min() - 0.02, mu_k_arr.max() + 0.02, 100)
 
-    for i, r in enumerate(rows):
-        jitter = rng.uniform(-0.08, 0.08, size=len(r["vals"]))
-        ax.scatter(
-            np.full(len(r["vals"]), i, dtype=float) + jitter,
-            r["vals"],
-            color=r["color"], alpha=0.45, s=28, edgecolors="none", zorder=2,
-        )
-        ax.errorbar(
-            i, r["mean"], yerr=r["sd"],
-            fmt="o", color=r["color"], ecolor=r["color"],
-            mfc="white", mec=r["color"], ms=7.2, mew=1.6,
-            elinewidth=1.6, capsize=4, zorder=3,
-        )
-        labels.append(
-            f"{r['name']}\n" + rf"($\mu_s={r['mu_s']:.3f},\,\mu_k={r['mu_k']:.3f}$)"
-        )
+    ax.plot(xg_s, sl_s * xg_s + int_s, color=col_s, ls="-", lw=1.8, label=r"$\mu_s$ linear fit", zorder=2)
+    ax.plot(xg_k, sl_k * xg_k + int_k, color=col_k, ls="--", lw=1.8, label=r"$\mu_k$ linear fit", zorder=2)
 
-    ax.set_xlim(-0.5, len(rows) - 0.5)
-    ax.set_xticks(xpos)
-    ax.set_xticklabels(labels)
-    ax.set_ylim(5.5, 22.0)
-    ax.set_yticks([6, 10, 14, 18, 22])
+    ax.errorbar(
+        mu_s_arr, means, yerr=sds,
+        fmt="o", color=col_s, ecolor=col_s,
+        mfc="white", mec=col_s, ms=6.8, mew=1.5,
+        elinewidth=1.4, capsize=3.5, label=r"$\mu_s$ (Mean $\pm$ SD)", zorder=3,
+    )
+    ax.errorbar(
+        mu_k_arr, means, yerr=sds,
+        fmt="s", color=col_k, ecolor=col_k,
+        mfc="white", mec=col_k, ms=6.4, mew=1.5,
+        elinewidth=1.4, capsize=3.5, label=r"$\mu_k$ (Mean $\pm$ SD)", zorder=3,
+    )
+
+    ax.set_xlim(0.38, 0.87)
+    ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
+    ax.set_ylim(7.2, 20.8)
+    ax.set_yticks([8, 12, 16, 20])
+    ax.set_xlabel(r"Friction coefficient ($\mu$)")
     ax.set_ylabel(r"Angular acceleration ($rad\,s^{-2}$)")
-    ax.set_title("Rolling Friction: Angular Acceleration and Surface Condition", pad=10)
+    ax.legend(
+        title="Rolling Friction: Angular Acceleration and Surface Condition",
+        loc="lower center", bbox_to_anchor=(0.5, 1.03),
+        ncol=2, columnspacing=1.6, handlelength=1.8, frameon=False,
+    )
     return save_and_audit(fig, "fig6_rolling_surface")
 
 
