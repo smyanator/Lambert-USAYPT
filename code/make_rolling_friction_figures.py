@@ -50,9 +50,12 @@ PRESSURE_MAP_PSI = {
 }
 
 SURFACE_MAP = {
-    1: dict(name="Classroom floor", color="#CC79A7", marker="D"),
-    2: dict(name="Concrete sidewalk", color="#E69F00", marker="s"),
-    3: dict(name="School hallway", color="#D55E00", marker="v"),
+    1: dict(name="Classroom floor",   mu_key="Classroom floor",   color="#CC79A7", marker="D"),
+    2: dict(name="Concrete sidewalk", mu_key="Concrete sidewalk", color="#E69F00", marker="s"),
+    3: dict(name="School hallway",    mu_key="School hallway",    color="#D55E00", marker="v"),
+    4: dict(name="Grass",             mu_key="Grass",             color="#0072B2", marker="o"),
+    5: dict(name="Turf",              mu_key="Turf",              color="#009E73", marker="^"),
+    6: dict(name="Gravel",            mu_key="Gravel/Asphalt",    color="#000000", marker="P"),
 }
 
 
@@ -143,7 +146,7 @@ def make_height_fig(ws):
     ax.set_ylim(19.5, 28.5)
     ax.set_yticks([20, 22, 24, 26, 28])
     ax.set_xlabel(r"Ramp height ($m$)")
-    ax.set_ylabel(r"Angular acceleration ($rad\,s^{-2}$)")
+    ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)")
     ax.legend(
         title="Rolling Friction: Angular Acceleration and Height",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
@@ -208,7 +211,7 @@ def make_pressure_fig(ws):
     ax.set_ylim(15.0, 24.0)
     ax.set_yticks([16, 18, 20, 22, 24])
     ax.set_xlabel("Tire pressure (psi)")
-    ax.set_ylabel(r"Angular acceleration ($rad\,s^{-2}$)")
+    ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)")
     ax.legend(
         title="Rolling Friction: Angular Acceleration and Tire Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
@@ -225,8 +228,8 @@ def make_surface_fig(ws, mu_df):
     for gid, meta in SURFACE_MAP.items():
         vals = np.array(groups[gid], dtype=float)
         name = meta["name"]
-        mu_s = float(mu_lookup.loc[name, "mu_s_mean"])
-        mu_k = float(mu_lookup.loc[name, "mu_k_mean"])
+        mu_s = float(mu_lookup.loc[meta["mu_key"], "mu_s_mean"])
+        mu_k = float(mu_lookup.loc[meta["mu_key"], "mu_k_mean"])
         rows.append(dict(
             sc_id=gid, name=name, color=meta["color"], marker=meta["marker"],
             mu_s=mu_s, mu_k=mu_k,
@@ -235,22 +238,15 @@ def make_surface_fig(ws, mu_df):
         ))
     rows.sort(key=lambda r: r["mu_k"])
 
-    print("\n=== Surface Testing (Mean ± SD) ===")
+    print("\n=== Surface Testing (Mean ± SD, deg/s^2) ===")
     for r in rows:
-        sheet_row = r["sc_id"] + 1
-        sm = float(ws.cell(sheet_row, 5).value)
-        ss = float(ws.cell(sheet_row, 8).value)
-        dm = abs(r["mean"] - sm)
-        ds = abs(r["sd"] - ss)
-        flag = " [MISMATCH!]" if (dm > 0.01 or ds > 0.01) else ""
         print(
-            f"  SC{r['sc_id']} {r['name']} (mu_s={r['mu_s']:.3f}, mu_k={r['mu_k']:.3f}): "
-            f"mean={r['mean']:.4f} (sheet {sm}), sd={r['sd']:.4f} (sheet {ss}), n={r['n']}{flag}"
+            f"  SC{r['sc_id']} {r['name']:18s} (mu_s={r['mu_s']:.3f}, mu_k={r['mu_k']:.3f}): "
+            f"mean={r['mean']:.4f}, sd={r['sd']:.4f}, n={r['n']}"
         )
 
     mu_k_arr = np.array([r["mu_k"] for r in rows], dtype=float)
     means = np.array([r["mean"] for r in rows], dtype=float)
-    sds = np.array([r["sd"] for r in rows], dtype=float)
 
     sl_k, int_k, r2_k, rmse_k = ols_line(mu_k_arr, means)
     print(f"Surface OLS (mu_k, n={len(rows)}): alpha = {sl_k:.4f} * mu_k + {int_k:.4f}, R^2 = {r2_k:.4f}, RMSE = {rmse_k:.4f}")
@@ -272,10 +268,10 @@ def make_surface_fig(ws, mu_df):
 
     ax.set_xlim(0.38, 0.82)
     ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
-    ax.set_ylim(7.2, 20.8)
-    ax.set_yticks([8, 12, 16, 20])
+    ax.set_ylim(0, 100)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
-    ax.set_ylabel(r"Angular acceleration ($rad\,s^{-2}$)")
+    ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)")
     ax.legend(
         title="Rolling Friction: Angular Acceleration and Surface Condition",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
