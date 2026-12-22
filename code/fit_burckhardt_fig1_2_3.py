@@ -32,12 +32,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARK5 = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Grass (S4)",             label=r"$\mu_1$ Grass",             color="#0072B2", marker="o"),
-    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_2$ Concrete sidewalk", color="#E69F00", marker="s"),
-    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_3$ Gravel/Asphalt",    color="#000000", marker="P"),
-    dict(cond="Turf (S5)",              label=r"$\mu_4$ Turf",              color="#009E73", marker="^"),
-    dict(cond="Classroom floor (S3)",   label=r"$\mu_5$ Classroom floor",   color="#CC79A7", marker="D"),
-    dict(cond="School hallway (S1)",    label=r"$\mu_6$ School hallway",    color="#D55E00", marker="v"),
+    dict(cond="Grass (S4)",             label=r"$\mu_k = 0.770$ Grass",             color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_k = 0.766$ Concrete sidewalk", color="#E69F00", marker="s"),
+    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_k = 0.665$ Gravel/Asphalt",    color="#000000", marker="P"),
+    dict(cond="Turf (S5)",              label=r"$\mu_k = 0.636$ Turf",              color="#009E73", marker="^"),
+    dict(cond="Classroom floor (S3)",   label=r"$\mu_k = 0.584$ Classroom floor",   color="#CC79A7", marker="D"),
+    dict(cond="School hallway (S1)",    label=r"$\mu_k = 0.446$ School hallway",    color="#D55E00", marker="v"),
 ]
 
 PRESSURES = [
@@ -210,7 +210,7 @@ def main():
         "Figure 1 (Surface)", "fig1_surface", SURFACES, get_bins_s, get_raw_s,
         xlim=(-0.02, 0.285), xticks=[0.00, 0.05, 0.10, 0.15, 0.20, 0.25],
         ylim=(0, 3.6), yticks=[0, 1, 2, 3],
-        title="Slip Ratio, Acceleration, and Surface Condition", ncol=3,
+        title="Linear Acceleration vs. Slip Ratio | Varying Surfaces", ncol=2,
     )
     all_rows.extend(r1); total_issues += i1
 
@@ -232,7 +232,7 @@ def main():
         "Figure 2 (Pressure)", "fig2_pressure", PRESSURES, get_bins_p, get_raw_p,
         xlim=(-0.035, 0.22), xticks=[0.00, 0.05, 0.10, 0.15, 0.20],
         ylim=(0, 3.6), yticks=[0, 1, 2, 3],
-        title="Slip Ratio, Acceleration, and Tire Pressure", ncol=3,
+        title="Linear Acceleration vs. Slip Ratio | Varying Pressure", ncol=3,
     )
     all_rows.extend(r2); total_issues += i2
 
@@ -255,7 +255,7 @@ def main():
         "Figure 3 (Speed)", "fig3_speed", SPEEDS, get_bins_v, get_raw_v,
         xlim=(-0.015, 0.42), xticks=[0.0, 0.1, 0.2, 0.3, 0.4],
         ylim=(0, 5.0), yticks=[0, 1, 2, 3, 4, 5],
-        title="Slip Ratio, Acceleration, and Initial Speed", ncol=3,
+        title="Linear Acceleration vs. Slip Ratio | Varying Speed", ncol=3,
     )
     all_rows.extend(r3); total_issues += i3
 

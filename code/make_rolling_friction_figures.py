@@ -148,7 +148,7 @@ def make_height_fig(ws):
     ax.set_xlabel(r"Ramp height ($m$)")
     ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)")
     ax.legend(
-        title="Rolling Friction: Angular Acceleration and Height",
+        title="Angular Acceleration vs. Ramp Height",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=2, columnspacing=1.6, handlelength=1.8, frameon=False,
     )
@@ -213,7 +213,7 @@ def make_pressure_fig(ws):
     ax.set_xlabel("Tire pressure (psi)")
     ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)")
     ax.legend(
-        title="Rolling Friction: Angular Acceleration and Tire Pressure",
+        title="Angular Acceleration vs. Tire Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=3, columnspacing=1.2, handlelength=1.7, frameon=False,
     )
@@ -273,7 +273,7 @@ def make_surface_fig(ws, mu_df):
     ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
     ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)")
     ax.legend(
-        title="Rolling Friction: Angular Acceleration and Surface Condition",
+        title=r"Angular Acceleration vs. Calculated $\mu$",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=2, columnspacing=1.2, handlelength=1.8, frameon=False,
     )
