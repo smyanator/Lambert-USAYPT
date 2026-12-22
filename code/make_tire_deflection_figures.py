@@ -195,9 +195,9 @@ def make_fig8(df):
     ax.set_ylim(0.008, 0.044)
     ax.set_yticks([0.01, 0.02, 0.03, 0.04])
     ax.set_xlabel("Pressure (psi)")
-    ax.set_ylabel(r"Vertical deflection ($m$)")
+    ax.set_ylabel(r"Deformation ($m$)")
     ax.legend(
-        title="Retest: Vertical Deflection vs. Tire Pressure",
+        title="Deformation vs. Tire Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=2, columnspacing=1.6, handlelength=1.8, frameon=False,
     )
