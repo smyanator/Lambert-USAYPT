@@ -41,19 +41,19 @@ SURFACES = [
 ]
 
 PRESSURES = [
-    dict(cond="5 PSI",  label=r"$p_1$", color=PAL5[0], marker=MARK5[0]),
-    dict(cond="10 PSI", label=r"$p_2$", color=PAL5[1], marker=MARK5[1]),
-    dict(cond="15 PSI", label=r"$p_3$", color=PAL5[2], marker=MARK5[2]),
-    dict(cond="20 PSI", label=r"$p_4$", color=PAL5[3], marker=MARK5[3]),
-    dict(cond="25 PSI", label=r"$p_5$", color=PAL5[4], marker=MARK5[4]),
+    dict(cond="5 PSI",  label=r"$p_1$ 5 psi",  color=PAL5[0], marker=MARK5[0]),
+    dict(cond="10 PSI", label=r"$p_2$ 10 psi", color=PAL5[1], marker=MARK5[1]),
+    dict(cond="15 PSI", label=r"$p_3$ 15 psi", color=PAL5[2], marker=MARK5[2]),
+    dict(cond="20 PSI", label=r"$p_4$ 20 psi", color=PAL5[3], marker=MARK5[3]),
+    dict(cond="25 PSI", label=r"$p_5$ 25 psi", color=PAL5[4], marker=MARK5[4]),
 ]
 
 SPEEDS = [
-    dict(cond="<5 rad/s",      label=r"$v_1$", color=PAL5[0], marker=MARK5[0]),
-    dict(cond="5-6 rad/s",     label=r"$v_2$", color=PAL5[1], marker=MARK5[1]),
-    dict(cond="6-7 rad/s",     label=r"$v_3$", color=PAL5[2], marker=MARK5[2]),
-    dict(cond="7-7.5 rad/s",   label=r"$v_4$", color=PAL5[3], marker=MARK5[3]),
-    dict(cond="7.5-8.5 rad/s", label=r"$v_5$", color=PAL5[4], marker=MARK5[4]),
+    dict(cond="<5 rad/s",      label=r"$v_1$ <5 $rad\,s^{-1}$",      color=PAL5[0], marker=MARK5[0]),
+    dict(cond="5-6 rad/s",     label=r"$v_2$ 5–6 $rad\,s^{-1}$",     color=PAL5[1], marker=MARK5[1]),
+    dict(cond="6-7 rad/s",     label=r"$v_3$ 6–7 $rad\,s^{-1}$",     color=PAL5[2], marker=MARK5[2]),
+    dict(cond="7-7.5 rad/s",   label=r"$v_4$ 7–7.5 $rad\,s^{-1}$",   color=PAL5[3], marker=MARK5[3]),
+    dict(cond="7.5-8.5 rad/s", label=r"$v_5$ 7.5–8.5 $rad\,s^{-1}$", color=PAL5[4], marker=MARK5[4]),
 ]
 
 
@@ -232,7 +232,7 @@ def main():
         "Figure 2 (Pressure)", "fig2_pressure", PRESSURES, get_bins_p, get_raw_p,
         xlim=(-0.035, 0.22), xticks=[0.00, 0.05, 0.10, 0.15, 0.20],
         ylim=(0, 3.6), yticks=[0, 1, 2, 3],
-        title="Slip Ratio, Acceleration, and Tire Pressure", ncol=5,
+        title="Slip Ratio, Acceleration, and Tire Pressure", ncol=3,
     )
     all_rows.extend(r2); total_issues += i2
 
@@ -255,7 +255,7 @@ def main():
         "Figure 3 (Speed)", "fig3_speed", SPEEDS, get_bins_v, get_raw_v,
         xlim=(-0.015, 0.42), xticks=[0.0, 0.1, 0.2, 0.3, 0.4],
         ylim=(0, 5.0), yticks=[0, 1, 2, 3, 4, 5],
-        title="Slip Ratio, Acceleration, and Initial Speed", ncol=5,
+        title="Slip Ratio, Acceleration, and Initial Speed", ncol=3,
     )
     all_rows.extend(r3); total_issues += i3
 
