@@ -231,10 +231,10 @@ def make_fig9(df):
     ax.set_xticks([0.015, 0.020, 0.025, 0.030, 0.035, 0.040])
     ax.set_ylim(0.25, 1.70)
     ax.set_yticks([0.4, 0.7, 1.0, 1.3, 1.6])
-    ax.set_xlabel(r"Vertical deflection ($m$)")
+    ax.set_xlabel(r"Deformation ($m$)")
     ax.set_ylabel(r"Angular acceleration ($rad\,s^{-2}$)")
     ax.legend(
-        title="Retest: Angular Acceleration vs. Vertical Deflection",
+        title="Angular Acceleration vs. Deformation",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=2, columnspacing=1.6, handlelength=1.8, frameon=False,
     )
