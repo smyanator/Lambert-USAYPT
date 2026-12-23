@@ -1,6 +1,6 @@
 """
 Combined 1x3 3D Braking Friction figure (Speed | Pressure | Surface):
-  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (continuous simultaneous sweep + 360° rotate-and-stop loop)
+  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (1 sweep+spin intro + 10 pure turntable-and-stop turns, ~131 s loop)
 """
 import sys
 from pathlib import Path
@@ -50,9 +50,12 @@ SPEEDS = [
     dict(cond="7.5-8.5 rad/s", y=4.0, tick="7.5–8.5", color=PAL5[4], marker=MARK5[4]),
 ]
 
-DURATION_MS = 83
-N_FRAMES = 150
+DURATION_MS = 120
+N_FRAMES_TURN = 80
 FINAL_HOLD_MS = 2500
+N_EXTRA_TURNS = 10
+GIF_DPI = 80
+GIF_COLORS = 128
 
 
 def burckhardt(s, A, B, C, s0):
@@ -196,31 +199,52 @@ def capture_frame(fig):
     w, h = fig.canvas.get_width_height()
     buf = fig.canvas.buffer_rgba()
     img = Image.frombuffer("RGBA", (w, h), buf, "raw", "RGBA", 0, 1).convert("RGB")
-    return img.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+    return img.quantize(colors=GIF_COLORS, method=Image.Quantize.MEDIANCUT)
 
 
 def main():
     specs = prepare_panels()
 
-    # Continuous simultaneous sweep + 360-deg eased rotate-and-stop loop (infinite loop, no PNG output)
-    fig, axes = build_figure(specs, dpi=110)
+    # 1 sweep+spin intro turn + N_EXTRA_TURNS pure turntable-and-stop turns (no PNG output)
+    fig, axes = build_figure(specs, dpi=GIF_DPI)
 
     frames = []
     durations = []
-    for i in range(N_FRAMES):
-        t = i / (N_FRAMES - 1)
+
+    # Turn 0: simultaneous progressive slip-ratio sweep + 360-deg eased spin + hold
+    for i in range(N_FRAMES_TURN):
+        t = i / (N_FRAMES_TURN - 1)
         ease = 0.5 * (1.0 - np.cos(np.pi * t))
         azim = -52.0 + 360.0 * ease
         temps = []
         for ax, sp in zip(axes, specs):
             ax.view_init(elev=22.0, azim=azim)
-            s_curr = None if i == N_FRAMES - 1 else sp["s_start"] + (sp["s_end"] - sp["s_start"]) * t
+            s_curr = None if i == N_FRAMES_TURN - 1 else sp["s_start"] + (sp["s_end"] - sp["s_start"]) * t
             temps.extend(draw_panel(ax, sp["series"], s_cutoff=s_curr))
         frames.append(capture_frame(fig))
-        durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
+        durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
         for art in temps:
             art.remove()
+
+    # Pure turntable turn (rendered once, appended N_EXTRA_TURNS times)
+    for ax, sp in zip(axes, specs):
+        draw_panel(ax, sp["series"], s_cutoff=None)
+
+    spin_frames = []
+    spin_durations = []
+    for i in range(1, N_FRAMES_TURN):
+        t = i / (N_FRAMES_TURN - 1)
+        ease = 0.5 * (1.0 - np.cos(np.pi * t))
+        azim = -52.0 + 360.0 * ease
+        for ax in axes:
+            ax.view_init(elev=22.0, azim=azim)
+        spin_frames.append(capture_frame(fig))
+        spin_durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
     plt.close(fig)
+
+    for _ in range(N_EXTRA_TURNS):
+        frames.extend(spin_frames)
+        durations.extend(spin_durations)
 
     gif_out = FIGS / "fig11_combined_braking_3d.gif"
     frames[0].save(
