@@ -1,6 +1,6 @@
 """
 Combined 1x3 3D Braking Friction figure (Speed | Pressure | Surface):
-  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (1 sweep+spin intro + 10 pure turntable-and-stop turns, ~131 s loop)
+  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (1 sweep+spin intro + 4 slow turntable-and-stop turns, ~115 s loop)
 """
 import sys
 from pathlib import Path
@@ -50,10 +50,10 @@ SPEEDS = [
     dict(cond="7.5-8.5 rad/s", y=4.0, tick="7.5–8.5", color=PAL5[4], marker=MARK5[4]),
 ]
 
-DURATION_MS = 120
-N_FRAMES_TURN = 80
+DURATION_MS = 130
+N_FRAMES_TURN = 160
 FINAL_HOLD_MS = 2500
-N_EXTRA_TURNS = 10
+N_EXTRA_TURNS = 4
 GIF_DPI = 80
 GIF_COLORS = 128
 
