@@ -27,12 +27,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARK5 = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Concrete sidewalk (S2)", y=0.0, tick="Concrete",  color="#E69F00", marker="s"),
-    dict(cond="School hallway (S1)",    y=1.0, tick="Hallway",   color="#D55E00", marker="v"),
-    dict(cond="Classroom floor (S3)",   y=2.0, tick="Classroom", color="#CC79A7", marker="D"),
-    dict(cond="Grass (S4)",             y=3.0, tick="Grass",     color="#0072B2", marker="o"),
-    dict(cond="Turf (S5)",              y=4.0, tick="Turf",      color="#009E73", marker="^"),
-    dict(cond="Gravel/Asphalt (S6)",    y=5.0, tick="Gravel",    color="#000000", marker="P"),
+    dict(cond="Concrete sidewalk (S2)", y=0.0, tick="Concrete",  crr="0.0080", color="#E69F00", marker="s"),
+    dict(cond="School hallway (S1)",    y=1.0, tick="Hallway",   crr="0.0098", color="#D55E00", marker="v"),
+    dict(cond="Classroom floor (S3)",   y=2.0, tick="Classroom", crr="0.0103", color="#CC79A7", marker="D"),
+    dict(cond="Grass (S4)",             y=3.0, tick="Grass",     crr="0.0327", color="#0072B2", marker="o"),
+    dict(cond="Turf (S5)",              y=4.0, tick="Turf",      crr="0.0416", color="#009E73", marker="^"),
+    dict(cond="Gravel/Asphalt (S6)",    y=5.0, tick="Gravel",    crr="0.0473", color="#000000", marker="P"),
 ]
 
 PRESSURES = [
@@ -134,7 +134,7 @@ def build_figure(specs, dpi):
     matplotlib.rcParams["mathtext.default"] = "it"
 
     fig = plt.figure(figsize=(340 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
-    fig.subplots_adjust(left=0.015, right=0.945, bottom=0.04, top=0.82, wspace=0.06)
+    fig.subplots_adjust(left=0.015, right=0.945, bottom=0.04, top=0.80, wspace=0.06)
 
     axes = []
     for idx, sp in enumerate(specs):
@@ -158,19 +158,32 @@ def build_figure(specs, dpi):
 
         handles = []
         for it in sp["items"]:
-            lbl = f"{it['tick']} psi" if sp["kind"] == "pressure" else it["tick"]
+            if sp["kind"] == "pressure":
+                lbl = f"{it['tick']} psi"
+            elif sp["kind"] == "surface":
+                lbl = f"{it['tick']} ({it['crr']})"
+            else:
+                lbl = it["tick"]
             handles.append(mlines.Line2D(
                 [], [], color=it["color"], lw=2.0,
                 marker=it["marker"], mfc="white", mec=it["color"],
                 ms=4.5, mew=1.1, label=lbl,
             ))
-        ax.set_title(sp["title"], fontsize=12.5, fontweight="bold", y=1.20, pad=2)
-        ax.legend(
-            handles=handles,
-            loc="lower center", bbox_to_anchor=(0.5, 0.96),
-            ncol=3, columnspacing=0.9, handlelength=1.4,
-            fontsize=8.8, frameon=False,
-        )
+        ax.set_title(sp["title"], fontsize=12.5, fontweight="bold", y=1.24, pad=2)
+        if sp["kind"] == "surface":
+            ax.legend(
+                handles=handles,
+                loc="lower center", bbox_to_anchor=(0.5, 0.96),
+                ncol=2, columnspacing=0.8, handlelength=1.4,
+                fontsize=8.3, frameon=False,
+            )
+        else:
+            ax.legend(
+                handles=handles,
+                loc="lower center", bbox_to_anchor=(0.5, 0.99),
+                ncol=3, columnspacing=0.9, handlelength=1.4,
+                fontsize=8.8, frameon=False,
+            )
         axes.append(ax)
 
     return fig, axes
