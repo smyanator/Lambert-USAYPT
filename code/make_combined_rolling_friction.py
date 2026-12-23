@@ -174,10 +174,12 @@ def main():
     print(f"  Within Rigid OLS:       alpha = {sl_rig:.4f} * mu_k + {int_rig:.4f}, R^2 = {r2_rig:.4f}, RMSE = {rmse_rig:.4f}")
     print(f"  Within Deformable OLS:  alpha = {sl_def:.4f} * mu_k + {int_def:.4f}, R^2 = {r2_def:.4f}, RMSE = {rmse_def:.4f}")
 
-    ax.axhspan(10.0, 21.5, color="#0072B2", alpha=0.09, zorder=0)
-    ax.axhline(rigid_mean, color="#0072B2", ls="--", lw=1.6, zorder=1)
-    ax.axhspan(49.5, 92.5, color="#D55E00", alpha=0.09, zorder=0)
-    ax.axhline(deform_mean, color="#D55E00", ls="--", lw=1.6, zorder=1)
+    x_rig = np.array([r["mu_k"] for r in rigid_r], dtype=float)
+    x_def = np.array([r["mu_k"] for r in deform_r], dtype=float)
+    xg_rig = np.linspace(x_rig.min() - 0.025, x_rig.max() + 0.025, 100)
+    xg_def = np.linspace(x_def.min() - 0.025, x_def.max() + 0.025, 100)
+    ax.plot(xg_rig, sl_rig * xg_rig + int_rig, color="#0072B2", ls="--", lw=1.9, zorder=2)
+    ax.plot(xg_def, sl_def * xg_def + int_def, color="#D55E00", ls="--", lw=1.9, zorder=2)
 
     for r in s_rows:
         ax.errorbar(
@@ -194,8 +196,8 @@ def main():
     ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
     handles, _ = ax.get_legend_handles_labels()
     handles.extend([
-        mlines.Line2D([], [], color="#0072B2", ls="--", lw=1.8, label=f"Rigid ({rigid_mean:.1f})"),
-        mlines.Line2D([], [], color="#D55E00", ls="--", lw=1.8, label=f"Deform. ({deform_mean:.1f})"),
+        mlines.Line2D([], [], color="#0072B2", ls="--", lw=1.9, label="Rigid fit"),
+        mlines.Line2D([], [], color="#D55E00", ls="--", lw=1.9, label="Deform. fit"),
     ])
     ax.legend(
         handles=handles,
@@ -220,8 +222,7 @@ def main():
     print(f"Pressure inv: alpha = {inv_a:.4f} + {inv_b:.4f} / p, R^2 = {r2_pi:.4f}, RMSE = {rmse_pi:.4f}")
 
     xg_p = np.linspace(xp.min() - 1.5, xp.max() + 1.5, 150)
-    ax.plot(xg_p, sl_p * xg_p + int_p, color="#000000", ls="--", lw=1.7, label="Linear fit", zorder=2)
-    ax.plot(xg_p, inv_a + inv_b / xg_p, color="#D55E00", ls="-", lw=1.9, label=r"Inverse fit ($a+b/p$)", zorder=2)
+    ax.plot(xg_p, inv_a + inv_b / xg_p, color="#000000", ls="--", lw=1.8, label=r"Inverse fit ($a+b/p$)", zorder=2)
     ax.errorbar(
         xp, yp, yerr=yerr_p,
         fmt="o", color="#0072B2", ecolor="#0072B2",
