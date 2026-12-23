@@ -49,11 +49,11 @@ PRESSURES = [
 ]
 
 SPEEDS = [
-    dict(cond="<5 rad/s",      label=r"$v_1$ <5 $rad\,s^{-1}$",      color=PAL5[0], marker=MARK5[0]),
-    dict(cond="5-6 rad/s",     label=r"$v_2$ 5–6 $rad\,s^{-1}$",     color=PAL5[1], marker=MARK5[1]),
-    dict(cond="6-7 rad/s",     label=r"$v_3$ 6–7 $rad\,s^{-1}$",     color=PAL5[2], marker=MARK5[2]),
-    dict(cond="7-7.5 rad/s",   label=r"$v_4$ 7–7.5 $rad\,s^{-1}$",   color=PAL5[3], marker=MARK5[3]),
-    dict(cond="7.5-8.5 rad/s", label=r"$v_5$ 7.5–8.5 $rad\,s^{-1}$", color=PAL5[4], marker=MARK5[4]),
+    dict(cond="<5 rad/s",      label=r"$v_1$ 4.08 $rad\,s^{-1}$", color=PAL5[0], marker=MARK5[0]),
+    dict(cond="5-6 rad/s",     label=r"$v_2$ 5.03 $rad\,s^{-1}$", color=PAL5[1], marker=MARK5[1]),
+    dict(cond="6-7 rad/s",     label=r"$v_3$ 5.96 $rad\,s^{-1}$", color=PAL5[2], marker=MARK5[2]),
+    dict(cond="7-7.5 rad/s",   label=r"$v_4$ 7.19 $rad\,s^{-1}$", color=PAL5[3], marker=MARK5[3]),
+    dict(cond="7.5-8.5 rad/s", label=r"$v_5$ 7.77 $rad\,s^{-1}$", color=PAL5[4], marker=MARK5[4]),
 ]
 
 

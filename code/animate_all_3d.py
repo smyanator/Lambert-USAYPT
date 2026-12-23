@@ -61,20 +61,20 @@ PRESSURES = [
 ]
 
 SURFACES = [
-    dict(cond="Concrete sidewalk (S2)", y=0.0, tick="Concrete (0.0080)",  color="#E69F00", marker="s"),
-    dict(cond="School hallway (S1)",    y=1.0, tick="Hallway (0.0098)",   color="#D55E00", marker="v"),
-    dict(cond="Classroom floor (S3)",   y=2.0, tick="Classroom (0.0103)", color="#CC79A7", marker="D"),
-    dict(cond="Grass (S4)",             y=3.0, tick="Grass (0.0327)",     color="#0072B2", marker="o"),
-    dict(cond="Turf (S5)",              y=4.0, tick="Turf (0.0416)",      color="#009E73", marker="^"),
-    dict(cond="Gravel/Asphalt (S6)",    y=5.0, tick="Gravel (0.0473)",    color="#000000", marker="P"),
+    dict(cond="Concrete sidewalk (S2)", y=0.00802, tick="Concrete (0.0080)",  color="#E69F00", marker="s"),
+    dict(cond="School hallway (S1)",    y=0.00982, tick="Hallway (0.0098)",   color="#D55E00", marker="v"),
+    dict(cond="Classroom floor (S3)",   y=0.01027, tick="Classroom (0.0103)", color="#CC79A7", marker="D"),
+    dict(cond="Grass (S4)",             y=0.03269, tick="Grass (0.0327)",     color="#0072B2", marker="o"),
+    dict(cond="Turf (S5)",              y=0.04155, tick="Turf (0.0416)",      color="#009E73", marker="^"),
+    dict(cond="Gravel/Asphalt (S6)",    y=0.04733, tick="Gravel (0.0473)",    color="#000000", marker="P"),
 ]
 
 SPEEDS = [
-    dict(cond="<5 rad/s",      y=0.0, tick="<5",      color=PAL5[0], marker=MARK5[0]),
-    dict(cond="5-6 rad/s",     y=1.0, tick="5–6",     color=PAL5[1], marker=MARK5[1]),
-    dict(cond="6-7 rad/s",     y=2.0, tick="6–7",     color=PAL5[2], marker=MARK5[2]),
-    dict(cond="7-7.5 rad/s",   y=3.0, tick="7–7.5",   color=PAL5[3], marker=MARK5[3]),
-    dict(cond="7.5-8.5 rad/s", y=4.0, tick="7.5–8.5", color=PAL5[4], marker=MARK5[4]),
+    dict(cond="<5 rad/s",      y=4.084, tick="4.08 rad/s", color=PAL5[0], marker=MARK5[0]),
+    dict(cond="5-6 rad/s",     y=5.034, tick="5.03 rad/s", color=PAL5[1], marker=MARK5[1]),
+    dict(cond="6-7 rad/s",     y=5.964, tick="5.96 rad/s", color=PAL5[2], marker=MARK5[2]),
+    dict(cond="7-7.5 rad/s",   y=7.192, tick="7.19 rad/s", color=PAL5[3], marker=MARK5[3]),
+    dict(cond="7.5-8.5 rad/s", y=7.765, tick="7.77 rad/s", color=PAL5[4], marker=MARK5[4]),
 ]
 
 
@@ -154,6 +154,7 @@ def animate_ribbon_3d(
     zlim, zticks, zlabel,
     x_start, x_end,
     ylabelpad=12, ytick_size=9.5, ytick_ha="left", elev=22.0, azim0=-52.0,
+    legend_items=None,
 ):
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
@@ -162,7 +163,8 @@ def animate_ribbon_3d(
 
     fig = plt.figure(figsize=(185 / 25.4, 145 / 25.4), dpi=DPI, facecolor="white")
     ax = fig.add_subplot(111, projection="3d")
-    fig.subplots_adjust(left=0.04, right=0.92, bottom=0.05, top=0.90)
+    top_margin = 0.83 if legend_items else 0.90
+    fig.subplots_adjust(left=0.04, right=0.92, bottom=0.05, top=top_margin)
     style_3d_axes(ax)
 
     ax.set_xlim(*xlim)
@@ -176,7 +178,23 @@ def animate_ribbon_3d(
     ax.set_xlabel(xlabel, labelpad=8)
     ax.set_ylabel(ylabel, labelpad=ylabelpad)
     ax.set_zlabel(zlabel, labelpad=8)
-    fig.suptitle(title, y=0.955, fontsize=12.6)
+    if legend_items:
+        fig.suptitle(title, y=0.97, fontsize=12.6)
+        handles = [
+            mlines.Line2D(
+                [], [], color=it["color"], lw=2.1,
+                marker=it["marker"], mfc="white", mec=it["color"],
+                ms=4.8, mew=1.2, label=it["tick"],
+            )
+            for it in legend_items
+        ]
+        fig.legend(
+            handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.925),
+            ncol=3, columnspacing=1.0, handlelength=1.5,
+            fontsize=9.2, frameon=False,
+        )
+    else:
+        fig.suptitle(title, y=0.955, fontsize=12.6)
 
     frames, durations = [], []
     # Turn 0: simultaneous progressive sweep + 360-deg eased spin + hold
@@ -365,9 +383,9 @@ def main():
         "Linear Acceleration vs. Slip Ratio and Surface Condition",
         get_braking_series("surface", "Figure 1 (Surface)", SURFACES, fits, agg, s6_pts),
         (-0.02, 0.285), [0.00, 0.05, 0.10, 0.15, 0.20, 0.25], "Slip ratio",
-        (-0.4, 5.4), [it["y"] for it in SURFACES], [it["tick"] for it in SURFACES], r"Surface condition ($C_{rr}$)",
+        (0.002, 0.053), [0.01, 0.02, 0.03, 0.04, 0.05], ["0.01", "0.02", "0.03", "0.04", "0.05"], r"Rolling resistance ($C_{rr}$)",
         (0, 3.6), [0, 1, 2, 3], r"Acceleration ($m\,s^{-2}$)",
-        -0.015, 0.270, ylabelpad=22, ytick_size=8.6,
+        -0.015, 0.270, ylabelpad=10, ytick_size=9.5, ytick_ha="center", legend_items=SURFACES,
     )
 
     # 4. fig17 Speed 3D
@@ -376,9 +394,9 @@ def main():
         "Linear Acceleration vs. Slip Ratio and Initial Speed",
         get_braking_series("speed", "Figure 3 (Speed)", SPEEDS, fits, agg, s6_pts),
         (-0.015, 0.42), [0.0, 0.1, 0.2, 0.3, 0.4], "Slip ratio",
-        (-0.4, 4.4), [it["y"] for it in SPEEDS], [it["tick"] for it in SPEEDS], r"Initial speed ($rad\,s^{-1}$)",
+        (3.6, 8.3), [4, 5, 6, 7, 8], ["4", "5", "6", "7", "8"], r"Initial speed ($rad\,s^{-1}$)",
         (0, 4.4), [0, 1, 2, 3, 4], r"Acceleration ($m\,s^{-2}$)",
-        0.000, 0.405, ylabelpad=12, ytick_size=9.5,
+        0.000, 0.405, ylabelpad=10, ytick_size=9.5, ytick_ha="center", legend_items=SPEEDS,
     )
 
     # 5. SW1 Mass 3D
@@ -390,14 +408,14 @@ def main():
         m, f = d["mass_g"].to_numpy(dtype=float), d["base_freq_Hz"].to_numpy(dtype=float)
         k = float(np.sum(np.sqrt(m) * f) / np.sum(m))
         xg = np.linspace(float(m.min()), float(m.max()), 150)
-        s1.append(dict(y=float(i), color=PAL6[i], marker=MARK6[i], x_p=m, z_p=f, xg=xg, zg=k * np.sqrt(xg)))
+        s1.append(dict(y=float(i + 1), color=PAL6[i], marker=MARK6[i], x_p=m, z_p=f, xg=xg, zg=k * np.sqrt(xg)))
     animate_ribbon_3d(
         FIGS_SW / "sw1_mass_3d.gif",
         "Standing Waves: Base Frequency vs. Mass and Trial Set", s1,
         (16, 105), [20, 40, 60, 80, 100], r"Mass ($g$)",
-        (-0.4, 2.4), [0, 1, 2], sets, "Trial set",
+        (0.6, 3.4), [1, 2, 3], ["1", "2", "3"], "Trial set",
         (0, 18.5), [0, 5, 10, 15], "Base frequency (Hz)",
-        20.0, 102.0, ylabelpad=12, ytick_size=10.0,
+        20.0, 102.0, ylabelpad=10, ytick_size=10.0, ytick_ha="center",
     )
 
     # 6. SW3 Inverse Length 3D
@@ -409,32 +427,35 @@ def main():
         x, f = d["inv_length_m"].to_numpy(dtype=float), d["freq_Hz"].to_numpy(dtype=float)
         a, b = np.polyfit(x, f, 1)
         xg = np.linspace(float(x.min()), float(x.max()), 150)
-        s3.append(dict(y=float(i), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=f, xg=xg, zg=a * xg + b))
+        s3.append(dict(y=float(h), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=f, xg=xg, zg=a * xg + b))
     animate_ribbon_3d(
         FIGS_SW / "sw3_inv_length_3d.gif",
         "Standing Waves: Frequency vs. Inverse Length and Harmonic", s3,
         (0.54, 0.85), [0.55, 0.65, 0.75, 0.85], r"Inverse length ($m^{-1}$)",
-        (-0.4, 2.4), [0, 1, 2], [r"$n=2$", r"$n=3$", r"$n=4$"], "Harmonic",
+        (1.6, 4.4), [2, 3, 4], ["2", "3", "4"], r"Harmonic ($n$)",
         (0, 80), [0, 20, 40, 60, 80], "Frequency (Hz)",
-        0.55, 0.84, ylabelpad=12, ytick_size=10.5,
+        0.55, 0.84, ylabelpad=10, ytick_size=10.5, ytick_ha="center",
     )
 
     # 7. SW4 Guitar % Deviation 3D
     df4 = pd.read_csv(DATA_SW / "guitar_pct_dev.csv")
     labels = ["1st (E4)", "2nd (B3)", "3rd (G3)", "4th (D3)", "5th (A2)", "6th (E2)"]
+    open_freqs = [329.63, 246.94, 196.00, 146.83, 110.00, 82.41]
     s4 = []
-    for i, lab in enumerate(labels):
+    s4_leg = []
+    for i, (lab, f_open) in enumerate(zip(labels, open_freqs)):
         d = df4[df4["string_label"] == lab].sort_values("fret")
         x, z = d["fret"].to_numpy(dtype=float), d["pct_dev"].to_numpy(dtype=float)
         xg = np.linspace(float(x.min()), float(x.max()), 150)
-        s4.append(dict(y=float(i), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=z, xg=xg, zg=np.interp(xg, x, z)))
+        s4.append(dict(y=float(f_open), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=z, xg=xg, zg=np.interp(xg, x, z)))
+        s4_leg.append(dict(color=PAL6[i], marker=MARK6[i], tick=f"{lab.replace(' (', ' ').rstrip(')')} ({f_open:.0f} Hz)"))
     animate_ribbon_3d(
         FIGS_SW / "sw4_guitar_pct_dev_3d.gif",
         "Standing Waves: Pitch Deviation vs. Fret Number and String", s4,
         (0.6, 12.4), [1, 3, 5, 7, 9, 12], "Fret number",
-        (-0.4, 5.4), list(range(6)), labels, "Guitar string",
+        (65, 350), [100, 150, 200, 250, 300], ["100", "150", "200", "250", "300"], "Open-string freq. (Hz)",
         (-4.2, 4.2), [-4, -2, 0, 2, 4], r"Deviation ($\%$)",
-        1.0, 12.0, ylabelpad=18, ytick_size=9.2, elev=24.0,
+        1.0, 12.0, ylabelpad=10, ytick_size=9.2, ytick_ha="center", elev=24.0, legend_items=s4_leg,
     )
 
 

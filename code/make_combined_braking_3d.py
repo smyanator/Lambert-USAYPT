@@ -27,12 +27,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARK5 = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Concrete sidewalk (S2)", y=0.0, tick="Concrete",  crr="0.0080", color="#E69F00", marker="s"),
-    dict(cond="School hallway (S1)",    y=1.0, tick="Hallway",   crr="0.0098", color="#D55E00", marker="v"),
-    dict(cond="Classroom floor (S3)",   y=2.0, tick="Classroom", crr="0.0103", color="#CC79A7", marker="D"),
-    dict(cond="Grass (S4)",             y=3.0, tick="Grass",     crr="0.0327", color="#0072B2", marker="o"),
-    dict(cond="Turf (S5)",              y=4.0, tick="Turf",      crr="0.0416", color="#009E73", marker="^"),
-    dict(cond="Gravel/Asphalt (S6)",    y=5.0, tick="Gravel",    crr="0.0473", color="#000000", marker="P"),
+    dict(cond="Concrete sidewalk (S2)", y=0.00802, tick="Concrete",  crr="0.0080", color="#E69F00", marker="s"),
+    dict(cond="School hallway (S1)",    y=0.00982, tick="Hallway",   crr="0.0098", color="#D55E00", marker="v"),
+    dict(cond="Classroom floor (S3)",   y=0.01027, tick="Classroom", crr="0.0103", color="#CC79A7", marker="D"),
+    dict(cond="Grass (S4)",             y=0.03269, tick="Grass",     crr="0.0327", color="#0072B2", marker="o"),
+    dict(cond="Turf (S5)",              y=0.04155, tick="Turf",      crr="0.0416", color="#009E73", marker="^"),
+    dict(cond="Gravel/Asphalt (S6)",    y=0.04733, tick="Gravel",    crr="0.0473", color="#000000", marker="P"),
 ]
 
 PRESSURES = [
@@ -44,11 +44,11 @@ PRESSURES = [
 ]
 
 SPEEDS = [
-    dict(cond="<5 rad/s",      y=0.0, tick="<5",      color=PAL5[0], marker=MARK5[0]),
-    dict(cond="5-6 rad/s",     y=1.0, tick="5–6",     color=PAL5[1], marker=MARK5[1]),
-    dict(cond="6-7 rad/s",     y=2.0, tick="6–7",     color=PAL5[2], marker=MARK5[2]),
-    dict(cond="7-7.5 rad/s",   y=3.0, tick="7–7.5",   color=PAL5[3], marker=MARK5[3]),
-    dict(cond="7.5-8.5 rad/s", y=4.0, tick="7.5–8.5", color=PAL5[4], marker=MARK5[4]),
+    dict(cond="<5 rad/s",      y=4.084, tick="4.08", color=PAL5[0], marker=MARK5[0]),
+    dict(cond="5-6 rad/s",     y=5.034, tick="5.03", color=PAL5[1], marker=MARK5[1]),
+    dict(cond="6-7 rad/s",     y=5.964, tick="5.96", color=PAL5[2], marker=MARK5[2]),
+    dict(cond="7-7.5 rad/s",   y=7.192, tick="7.19", color=PAL5[3], marker=MARK5[3]),
+    dict(cond="7.5-8.5 rad/s", y=7.765, tick="7.77", color=PAL5[4], marker=MARK5[4]),
 ]
 
 DURATION_MS = 130
@@ -93,7 +93,9 @@ def prepare_panels():
     specs = [
         dict(
             tag="A", title="Speed", kind="speed", fig_key="Figure 3 (Speed)", items=SPEEDS,
-            xlim=(-0.015, 0.42), xticks=[0.0, 0.2, 0.4], ylim=(-0.4, 4.4),
+            xlim=(-0.015, 0.42), xticks=[0.0, 0.2, 0.4], ylim=(3.6, 8.3),
+            yticks=[4, 5, 6, 7, 8],
+            yticklabels=["4", "5", "6", "7", "8"],
             ylabel=r"Speed ($rad\,s^{-1}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
             s_start=0.000, s_end=0.405, ylabelpad=8, ytick_size=8.5,
         ),
@@ -105,9 +107,11 @@ def prepare_panels():
         ),
         dict(
             tag="C", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
-            xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(-0.4, 5.4),
-            ylabel=r"Surface ($C_{rr}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
-            s_start=-0.015, s_end=0.270, ylabelpad=10, ytick_size=8.0,
+            xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(0.002, 0.053),
+            yticks=[0.01, 0.02, 0.03, 0.04, 0.05],
+            yticklabels=["0.01", "0.02", "0.03", "0.04", "0.05"],
+            ylabel=r"Rolling resistance ($C_{rr}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            s_start=-0.015, s_end=0.270, ylabelpad=8, ytick_size=8.5,
         ),
     ]
 
@@ -144,8 +148,8 @@ def build_figure(specs, dpi):
         ax.set_xticks(sp["xticks"])
         ax.tick_params(axis="x", labelsize=9.0, pad=1)
         ax.set_ylim(*sp["ylim"])
-        ax.set_yticks([it["y"] for it in sp["items"]])
-        ax.set_yticklabels([it["tick"] for it in sp["items"]], fontsize=sp["ytick_size"], va="center")
+        ax.set_yticks(sp.get("yticks", [it["y"] for it in sp["items"]]))
+        ax.set_yticklabels(sp.get("yticklabels", [it["tick"] for it in sp["items"]]), fontsize=sp["ytick_size"], va="center")
         ax.tick_params(axis="y", pad=1)
         ax.set_zlim(*sp["zlim"])
         ax.set_zticks(sp["zticks"])
@@ -162,6 +166,8 @@ def build_figure(specs, dpi):
                 lbl = f"{it['tick']} psi"
             elif sp["kind"] == "surface":
                 lbl = f"{it['tick']} ({it['crr']})"
+            elif sp["kind"] == "speed":
+                lbl = f"{it['tick']} rad/s"
             else:
                 lbl = it["tick"]
             handles.append(mlines.Line2D(
@@ -176,6 +182,13 @@ def build_figure(specs, dpi):
                 loc="lower center", bbox_to_anchor=(0.5, 0.96),
                 ncol=2, columnspacing=0.8, handlelength=1.4,
                 fontsize=8.3, frameon=False,
+            )
+        elif sp["kind"] == "speed":
+            ax.legend(
+                handles=handles,
+                loc="lower center", bbox_to_anchor=(0.5, 0.99),
+                ncol=3, columnspacing=0.7, handlelength=1.3,
+                fontsize=8.2, frameon=False,
             )
         else:
             ax.legend(
