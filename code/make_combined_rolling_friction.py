@@ -156,7 +156,7 @@ def main():
             fmt=r["marker"], color=r["color"], ecolor=r["color"],
             mfc="white", mec=r["color"], ms=6.2, mew=1.5,
             elinewidth=1.4, capsize=3.2,
-            label=rf"$\mu_k={r['mu_k']:.3f}$ {r['name']}", zorder=3,
+            label=r["name"], zorder=3,
         )
     ax.set_xlim(0.38, 0.82)
     ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
@@ -166,7 +166,7 @@ def main():
     ax.legend(
         title="Surface",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=0.8, handlelength=1.4,
+        ncol=4, columnspacing=0.9, handlelength=1.3,
         fontsize=10.2, title_fontsize=12.0, frameon=False,
     )
 
