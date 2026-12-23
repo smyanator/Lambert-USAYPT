@@ -19,6 +19,7 @@ sys.path.insert(0, str(SKILL_SCRIPTS))
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines as mlines
 import numpy as np
 import openpyxl
 import pandas as pd
@@ -53,12 +54,12 @@ PRESSURE_MAP_PSI = {
 }
 
 SURFACE_MAP = {
-    1: dict(name="Classroom", mu_key="Classroom floor",   color="#CC79A7", marker="D"),
-    2: dict(name="Concrete",  mu_key="Concrete sidewalk", color="#E69F00", marker="s"),
-    3: dict(name="Hallway",   mu_key="School hallway",    color="#D55E00", marker="v"),
-    4: dict(name="Grass",     mu_key="Grass",             color="#0072B2", marker="o"),
-    5: dict(name="Turf",      mu_key="Turf",              color="#009E73", marker="^"),
-    6: dict(name="Gravel",    mu_key="Gravel/Asphalt",    color="#000000", marker="P"),
+    1: dict(name="Classroom", mu_key="Classroom floor",   color="#CC79A7", marker="D", regime="Rigid"),
+    2: dict(name="Concrete",  mu_key="Concrete sidewalk", color="#E69F00", marker="s", regime="Rigid"),
+    3: dict(name="Hallway",   mu_key="School hallway",    color="#D55E00", marker="v", regime="Rigid"),
+    4: dict(name="Grass",     mu_key="Grass",             color="#0072B2", marker="o", regime="Deformable"),
+    5: dict(name="Turf",      mu_key="Turf",              color="#009E73", marker="^", regime="Deformable"),
+    6: dict(name="Gravel",    mu_key="Gravel/Asphalt",    color="#000000", marker="P", regime="Deformable"),
 }
 
 
@@ -131,7 +132,7 @@ def main():
         fontsize=10.2, title_fontsize=12.0, frameon=False,
     )
 
-    # --- Panel B: Surface ---
+    # --- Panel B: Surface (Rigid vs. Deformable regimes) ---
     ax = axes[1]
     s_groups = parse_trials(wb["Surface Testing"], "SC")
     s_rows = []
@@ -140,16 +141,44 @@ def main():
         mu_k = float(mu_lookup.loc[meta["mu_key"], "mu_k_mean"])
         s_rows.append(dict(
             name=meta["name"], color=meta["color"], marker=meta["marker"],
-            mu_k=mu_k, mean=vals.mean(), sd=vals.std(ddof=1),
+            regime=meta["regime"], mu_k=mu_k, mean=vals.mean(), sd=vals.std(ddof=1),
         ))
     s_rows.sort(key=lambda r: r["mu_k"])
     xs = np.array([r["mu_k"] for r in s_rows], dtype=float)
     ys = np.array([r["mean"] for r in s_rows], dtype=float)
-    sl_s, int_s, r2_s, rmse_s = ols_line(xs, ys)
-    print(f"Surface OLS:  alpha = {sl_s:.4f} * mu_k + {int_s:.4f}, R^2 = {r2_s:.4f}, RMSE = {rmse_s:.4f}")
+    sl_all, int_all, r2_all, rmse_all = ols_line(xs, ys)
 
-    xg_s = np.linspace(xs.min() - 0.03, xs.max() + 0.03, 100)
-    ax.plot(xg_s, sl_s * xg_s + int_s, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
+    rigid_r = [r for r in s_rows if r["regime"] == "Rigid"]
+    deform_r = [r for r in s_rows if r["regime"] == "Deformable"]
+    rigid_mean = float(np.mean([r["mean"] for r in rigid_r]))
+    rigid_sd = float(np.std([r["mean"] for r in rigid_r], ddof=1))
+    deform_mean = float(np.mean([r["mean"] for r in deform_r]))
+    deform_sd = float(np.std([r["mean"] for r in deform_r], ddof=1))
+
+    y_pred_reg = np.array([rigid_mean if r["regime"] == "Rigid" else deform_mean for r in s_rows])
+    ss_res_reg = float(np.sum((ys - y_pred_reg) ** 2))
+    ss_tot_reg = float(np.sum((ys - ys.mean()) ** 2))
+    r2_reg = 1.0 - ss_res_reg / ss_tot_reg
+    rmse_reg = float(np.sqrt(ss_res_reg / len(ys)))
+
+    sl_rig, int_rig, r2_rig, rmse_rig = ols_line(
+        np.array([r["mu_k"] for r in rigid_r]), np.array([r["mean"] for r in rigid_r])
+    )
+    sl_def, int_def, r2_def, rmse_def = ols_line(
+        np.array([r["mu_k"] for r in deform_r]), np.array([r["mean"] for r in deform_r])
+    )
+
+    print(f"Surface (old single OLS): alpha = {sl_all:.4f} * mu_k + {int_all:.4f}, R^2 = {r2_all:.4f}, RMSE = {rmse_all:.4f}")
+    print(f"Surface (two-regime):     Rigid = {rigid_mean:.2f} ± {rigid_sd:.2f} | Deformable = {deform_mean:.2f} ± {deform_sd:.2f} deg/s^2")
+    print(f"Surface (two-regime fit): R^2 = {r2_reg:.4f}, RMSE = {rmse_reg:.4f} deg/s^2")
+    print(f"  Within Rigid OLS:       alpha = {sl_rig:.4f} * mu_k + {int_rig:.4f}, R^2 = {r2_rig:.4f}, RMSE = {rmse_rig:.4f}")
+    print(f"  Within Deformable OLS:  alpha = {sl_def:.4f} * mu_k + {int_def:.4f}, R^2 = {r2_def:.4f}, RMSE = {rmse_def:.4f}")
+
+    ax.axhspan(10.0, 21.5, color="#0072B2", alpha=0.09, zorder=0)
+    ax.axhline(rigid_mean, color="#0072B2", ls="--", lw=1.6, zorder=1)
+    ax.axhspan(49.5, 92.5, color="#D55E00", alpha=0.09, zorder=0)
+    ax.axhline(deform_mean, color="#D55E00", ls="--", lw=1.6, zorder=1)
+
     for r in s_rows:
         ax.errorbar(
             r["mu_k"], r["mean"], yerr=r["sd"],
@@ -163,11 +192,17 @@ def main():
     ax.set_ylim(0, 100)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
+    handles, _ = ax.get_legend_handles_labels()
+    handles.extend([
+        mlines.Line2D([], [], color="#0072B2", ls="--", lw=1.8, label=f"Rigid ({rigid_mean:.1f})"),
+        mlines.Line2D([], [], color="#D55E00", ls="--", lw=1.8, label=f"Deform. ({deform_mean:.1f})"),
+    ])
     ax.legend(
+        handles=handles,
         title="Surface",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=4, columnspacing=0.9, handlelength=1.3,
-        fontsize=10.2, title_fontsize=12.0, frameon=False,
+        ncol=4, columnspacing=0.8, handlelength=1.3,
+        fontsize=10.0, title_fontsize=12.0, frameon=False,
     )
 
     # --- Panel C: Pressure ---
