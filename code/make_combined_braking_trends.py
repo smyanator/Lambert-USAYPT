@@ -82,17 +82,17 @@ def main():
     panels = [
         dict(
             ax=axes[0], tag="A", kind="surface", fig_key="Figure 1 (Surface)",
-            items=SURFACES, title="Varying Surfaces",
+            items=SURFACES, title="Surface",
             xlim=(-0.02, 0.285), xticks=[0.00, 0.05, 0.10, 0.15, 0.20, 0.25], ncol=2,
         ),
         dict(
             ax=axes[1], tag="B", kind="pressure", fig_key="Figure 2 (Pressure)",
-            items=PRESSURES, title="Varying Tire Pressure",
+            items=PRESSURES, title="Pressure",
             xlim=(-0.035, 0.22), xticks=[0.00, 0.05, 0.10, 0.15, 0.20], ncol=2,
         ),
         dict(
             ax=axes[2], tag="C", kind="speed", fig_key="Figure 3 (Speed)",
-            items=SPEEDS, title="Varying Initial Speed",
+            items=SPEEDS, title="Speed",
             xlim=(-0.015, 0.42), xticks=[0.0, 0.1, 0.2, 0.3, 0.4], ncol=2,
         ),
     ]
