@@ -32,12 +32,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARK5 = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Grass (S4)",             label=r"$\mu_k = 0.770$ Grass",             color="#0072B2", marker="o"),
-    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_k = 0.766$ Concrete sidewalk", color="#E69F00", marker="s"),
-    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_k = 0.665$ Gravel/Asphalt",    color="#000000", marker="P"),
-    dict(cond="Turf (S5)",              label=r"$\mu_k = 0.636$ Turf",              color="#009E73", marker="^"),
-    dict(cond="Classroom floor (S3)",   label=r"$\mu_k = 0.584$ Classroom floor",   color="#CC79A7", marker="D"),
-    dict(cond="School hallway (S1)",    label=r"$\mu_k = 0.446$ School hallway",    color="#D55E00", marker="v"),
+    dict(cond="Gravel/Asphalt (S6)",    label=r"$C_{rr} = 0.0473$ Gravel/Asphalt",    color="#000000", marker="P"),
+    dict(cond="Turf (S5)",              label=r"$C_{rr} = 0.0416$ Turf",              color="#009E73", marker="^"),
+    dict(cond="Grass (S4)",             label=r"$C_{rr} = 0.0327$ Grass",             color="#0072B2", marker="o"),
+    dict(cond="Classroom floor (S3)",   label=r"$C_{rr} = 0.0103$ Classroom floor",   color="#CC79A7", marker="D"),
+    dict(cond="School hallway (S1)",    label=r"$C_{rr} = 0.0098$ School hallway",    color="#D55E00", marker="v"),
+    dict(cond="Concrete sidewalk (S2)", label=r"$C_{rr} = 0.0080$ Concrete sidewalk", color="#E69F00", marker="s"),
 ]
 
 PRESSURES = [

@@ -27,12 +27,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARK5 = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="School hallway (S1)",    y=0.0, tick="Hallway",   color="#D55E00", marker="v"),
-    dict(cond="Classroom floor (S3)",   y=1.0, tick="Classroom", color="#CC79A7", marker="D"),
-    dict(cond="Turf (S5)",              y=2.0, tick="Turf",      color="#009E73", marker="^"),
-    dict(cond="Gravel/Asphalt (S6)",    y=3.0, tick="Gravel",    color="#000000", marker="P"),
-    dict(cond="Concrete sidewalk (S2)", y=4.0, tick="Concrete",  color="#E69F00", marker="s"),
-    dict(cond="Grass (S4)",             y=5.0, tick="Grass",     color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", y=0.0, tick="Concrete",  color="#E69F00", marker="s"),
+    dict(cond="School hallway (S1)",    y=1.0, tick="Hallway",   color="#D55E00", marker="v"),
+    dict(cond="Classroom floor (S3)",   y=2.0, tick="Classroom", color="#CC79A7", marker="D"),
+    dict(cond="Grass (S4)",             y=3.0, tick="Grass",     color="#0072B2", marker="o"),
+    dict(cond="Turf (S5)",              y=4.0, tick="Turf",      color="#009E73", marker="^"),
+    dict(cond="Gravel/Asphalt (S6)",    y=5.0, tick="Gravel",    color="#000000", marker="P"),
 ]
 
 PRESSURES = [
@@ -106,7 +106,7 @@ def prepare_panels():
         dict(
             tag="C", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
             xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(-0.4, 5.4),
-            ylabel="Surface", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            ylabel=r"Surface ($C_{rr}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
             s_start=-0.015, s_end=0.270, ylabelpad=10, ytick_size=8.0,
         ),
     ]

@@ -61,12 +61,12 @@ PRESSURES = [
 ]
 
 SURFACES = [
-    dict(cond="School hallway (S1)",    y=0.0, tick="Hallway (0.446)",   color="#D55E00", marker="v"),
-    dict(cond="Classroom floor (S3)",   y=1.0, tick="Classroom (0.584)", color="#CC79A7", marker="D"),
-    dict(cond="Turf (S5)",              y=2.0, tick="Turf (0.636)",      color="#009E73", marker="^"),
-    dict(cond="Gravel/Asphalt (S6)",    y=3.0, tick="Gravel (0.665)",    color="#000000", marker="P"),
-    dict(cond="Concrete sidewalk (S2)", y=4.0, tick="Concrete (0.766)",  color="#E69F00", marker="s"),
-    dict(cond="Grass (S4)",             y=5.0, tick="Grass (0.770)",     color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", y=0.0, tick="Concrete (0.0080)",  color="#E69F00", marker="s"),
+    dict(cond="School hallway (S1)",    y=1.0, tick="Hallway (0.0098)",   color="#D55E00", marker="v"),
+    dict(cond="Classroom floor (S3)",   y=2.0, tick="Classroom (0.0103)", color="#CC79A7", marker="D"),
+    dict(cond="Grass (S4)",             y=3.0, tick="Grass (0.0327)",     color="#0072B2", marker="o"),
+    dict(cond="Turf (S5)",              y=4.0, tick="Turf (0.0416)",      color="#009E73", marker="^"),
+    dict(cond="Gravel/Asphalt (S6)",    y=5.0, tick="Gravel (0.0473)",    color="#000000", marker="P"),
 ]
 
 SPEEDS = [
@@ -365,7 +365,7 @@ def main():
         "Linear Acceleration vs. Slip Ratio and Surface Condition",
         get_braking_series("surface", "Figure 1 (Surface)", SURFACES, fits, agg, s6_pts),
         (-0.02, 0.285), [0.00, 0.05, 0.10, 0.15, 0.20, 0.25], "Slip ratio",
-        (-0.4, 5.4), [it["y"] for it in SURFACES], [it["tick"] for it in SURFACES], r"Surface condition ($\mu_k$)",
+        (-0.4, 5.4), [it["y"] for it in SURFACES], [it["tick"] for it in SURFACES], r"Surface condition ($C_{rr}$)",
         (0, 3.6), [0, 1, 2, 3], r"Acceleration ($m\,s^{-2}$)",
         -0.015, 0.270, ylabelpad=22, ytick_size=8.6,
     )
