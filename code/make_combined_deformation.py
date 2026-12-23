@@ -203,7 +203,7 @@ def make_3d(df, popt, slope, intercept):
     ax.set_zlabel(r"Angular acceleration ($rad\,s^{-2}$)", labelpad=8)
 
     handles = [
-        mlines.Line2D([], [], color="#D55E00", lw=2.4, label="Coupled fit"),
+        mlines.Line2D([], [], color="#D55E00", lw=2.4, label="Fit"),
         mlines.Line2D([], [], color="#0072B2", marker="o", mfc="white", mec="#0072B2",
                       ms=6.0, mew=1.5, ls="none", label=r"Measured (Mean $\pm$ SD)"),
     ]
