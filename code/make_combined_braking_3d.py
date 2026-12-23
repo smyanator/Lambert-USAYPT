@@ -1,7 +1,6 @@
 """
-Combined 1x3 3D Braking Friction figure (Surface | Pressure | Speed):
-  figures/friction_on_a_roll/fig11_combined_braking_3d.png  (300 dpi static PNG)
-  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (play-once simultaneous sweep + 1x360° spin)
+Combined 1x3 3D Braking Friction figure (Speed | Pressure | Surface):
+  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (continuous 360° rotate-and-stop loop)
 """
 import sys
 from pathlib import Path
@@ -53,7 +52,7 @@ SPEEDS = [
 
 DURATION_MS = 83
 N_FRAMES = 150
-FINAL_HOLD_MS = 2000
+FINAL_HOLD_MS = 2500
 
 
 def burckhardt(s, A, B, C, s0):
@@ -89,10 +88,10 @@ def prepare_panels():
 
     specs = [
         dict(
-            tag="A", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
-            xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(-0.4, 5.4),
-            ylabel="Surface", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
-            s_start=-0.015, s_end=0.270, ylabelpad=10, ytick_size=8.0,
+            tag="A", title="Speed", kind="speed", fig_key="Figure 3 (Speed)", items=SPEEDS,
+            xlim=(-0.015, 0.42), xticks=[0.0, 0.2, 0.4], ylim=(-0.4, 4.4),
+            ylabel=r"Speed ($rad\,s^{-1}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            s_start=0.000, s_end=0.405, ylabelpad=8, ytick_size=8.5,
         ),
         dict(
             tag="B", title="Pressure", kind="pressure", fig_key="Figure 2 (Pressure)", items=PRESSURES,
@@ -101,10 +100,10 @@ def prepare_panels():
             s_start=-0.025, s_end=0.210, ylabelpad=6, ytick_size=9.0,
         ),
         dict(
-            tag="C", title="Speed", kind="speed", fig_key="Figure 3 (Speed)", items=SPEEDS,
-            xlim=(-0.015, 0.42), xticks=[0.0, 0.2, 0.4], ylim=(-0.4, 4.4),
-            ylabel=r"Speed ($rad\,s^{-1}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
-            s_start=0.000, s_end=0.405, ylabelpad=8, ytick_size=8.5,
+            tag="C", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
+            xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(-0.4, 5.4),
+            ylabel="Surface", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            s_start=-0.015, s_end=0.270, ylabelpad=10, ytick_size=8.0,
         ),
     ]
 
@@ -131,7 +130,7 @@ def build_figure(specs, dpi):
     matplotlib.rcParams["mathtext.default"] = "it"
 
     fig = plt.figure(figsize=(340 / 25.4, 145 / 25.4), dpi=dpi, facecolor="white")
-    fig.subplots_adjust(left=0.01, right=0.985, bottom=0.06, top=0.88, wspace=0.05)
+    fig.subplots_adjust(left=0.015, right=0.945, bottom=0.06, top=0.88, wspace=0.06)
 
     axes = []
     for idx, sp in enumerate(specs):
@@ -203,39 +202,27 @@ def capture_frame(fig):
 def main():
     specs = prepare_panels()
 
-    # 1. Static 300 dpi PNG
-    fig, axes = build_figure(specs, dpi=300)
-    for ax, sp in zip(axes, specs):
-        ax.view_init(elev=22.0, azim=-52.0)
-        draw_panel(ax, sp["series"], s_cutoff=None)
-    png_out = FIGS / "fig11_combined_braking_3d.png"
-    fig.savefig(png_out, dpi=300, facecolor="white")
-    plt.close(fig)
-    print(f"wrote {png_out.name}")
-
-    # 2. Simultaneous sweep + 1 full 360-deg eased revolution GIF (play-once)
+    # Continuous 360-deg eased rotate-and-stop loop (infinite loop, no PNG output)
     fig, axes = build_figure(specs, dpi=110)
+    for ax, sp in zip(axes, specs):
+        draw_panel(ax, sp["series"], s_cutoff=None)
+
     frames = []
     durations = []
     for i in range(N_FRAMES):
         t = i / (N_FRAMES - 1)
         ease = 0.5 * (1.0 - np.cos(np.pi * t))
         azim = -52.0 + 360.0 * ease
-        temps = []
-        for ax, sp in zip(axes, specs):
+        for ax in axes:
             ax.view_init(elev=22.0, azim=azim)
-            s_curr = None if i == N_FRAMES - 1 else sp["s_start"] + (sp["s_end"] - sp["s_start"]) * t
-            temps.extend(draw_panel(ax, sp["series"], s_cutoff=s_curr))
         frames.append(capture_frame(fig))
         durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
-        for art in temps:
-            art.remove()
     plt.close(fig)
 
     gif_out = FIGS / "fig11_combined_braking_3d.gif"
     frames[0].save(
         gif_out, save_all=True, append_images=frames[1:],
-        duration=durations, optimize=True,
+        duration=durations, loop=0, optimize=True,
     )
     sz = gif_out.stat().st_size / (1024 * 1024)
     print(f"wrote {gif_out.name} | frames={len(frames)}, dur={sum(durations)/1000:.2f} s, size={sz:.2f} MB")
