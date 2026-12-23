@@ -1,14 +1,14 @@
 """
 Unified 3-panel rolling friction figure (with ±1 SD error bars):
-  figures/friction_on_a_roll/fig12_combined_rolling_friction.png
+  figures/friction_on_a_roll/fig12_combined_rolling_friction.gif
 
-Matches the layout and style of fig11_combined_braking_trends.png:
-  - Panel A: Height
-  - Panel B: Surface (all 6 surfaces vs. kinetic friction coefficient mu_k)
-  - Panel C: Pressure (linear + inverse a + b/p fits)
+Matches the layout and style of fig11:
+  - Panel A: Height (angular acceleration vs. ramp height)
+  - Panel B: Surface (rolling resistance coefficient C_rr, r = 0.33 m, vs. kinetic friction coefficient mu_k)
+  - Panel C: Pressure (angular acceleration vs. tire pressure, inverse a + b/p fit)
 
 Reuses data loading and fits from data/friction_on_a_roll/Linear Regression.xlsx
-and data/friction_on_a_roll/measured_surface_mu.csv.
+and data/friction_on_a_roll/measured_surface_mu.csv. Outputs GIF only (0 PNGs).
 """
 import re
 import sys
@@ -32,6 +32,10 @@ FIGS.mkdir(parents=True, exist_ok=True)
 
 XLSX = DATA / "Linear Regression.xlsx"
 MU_CSV = DATA / "measured_surface_mu.csv"
+
+WHEEL_RADIUS_M = 0.33
+G_ACCEL = 9.81
+DEG_TO_CRR = (np.pi / 180.0) * WHEEL_RADIUS_M / G_ACCEL
 
 HEIGHT_MAP_M = {
     1: 0.399,
@@ -132,16 +136,17 @@ def main():
         fontsize=10.2, title_fontsize=12.0, frameon=False,
     )
 
-    # --- Panel B: Surface (Rigid vs. Deformable regimes) ---
+    # --- Panel B: Surface (C_rr vs. mu_k, Rigid vs. Deformable regimes) ---
     ax = axes[1]
     s_groups = parse_trials(wb["Surface Testing"], "SC")
     s_rows = []
     for gid, meta in SURFACE_MAP.items():
         vals = np.array(s_groups[gid], dtype=float)
+        crr_vals = vals * DEG_TO_CRR
         mu_k = float(mu_lookup.loc[meta["mu_key"], "mu_k_mean"])
         s_rows.append(dict(
             name=meta["name"], color=meta["color"], marker=meta["marker"],
-            regime=meta["regime"], mu_k=mu_k, mean=vals.mean(), sd=vals.std(ddof=1),
+            regime=meta["regime"], mu_k=mu_k, mean=crr_vals.mean(), sd=crr_vals.std(ddof=1),
         ))
     s_rows.sort(key=lambda r: r["mu_k"])
     xs = np.array([r["mu_k"] for r in s_rows], dtype=float)
@@ -168,11 +173,14 @@ def main():
         np.array([r["mu_k"] for r in deform_r]), np.array([r["mean"] for r in deform_r])
     )
 
-    print(f"Surface (old single OLS): alpha = {sl_all:.4f} * mu_k + {int_all:.4f}, R^2 = {r2_all:.4f}, RMSE = {rmse_all:.4f}")
-    print(f"Surface (two-regime):     Rigid = {rigid_mean:.2f} ± {rigid_sd:.2f} | Deformable = {deform_mean:.2f} ± {deform_sd:.2f} deg/s^2")
-    print(f"Surface (two-regime fit): R^2 = {r2_reg:.4f}, RMSE = {rmse_reg:.4f} deg/s^2")
-    print(f"  Within Rigid OLS:       alpha = {sl_rig:.4f} * mu_k + {int_rig:.4f}, R^2 = {r2_rig:.4f}, RMSE = {rmse_rig:.4f}")
-    print(f"  Within Deformable OLS:  alpha = {sl_def:.4f} * mu_k + {int_def:.4f}, R^2 = {r2_def:.4f}, RMSE = {rmse_def:.4f}")
+    print(f"Surface C_rr (r={WHEEL_RADIUS_M} m, g={G_ACCEL} m/s^2):")
+    for r in s_rows:
+        print(f"  {r['name']:10s} [{r['regime']:10s}] mu_k={r['mu_k']:.3f} | C_rr = {r['mean']:.5f} ± {r['sd']:.5f}")
+    print(f"Surface (single OLS):     C_rr = {sl_all:.5f} * mu_k + {int_all:.5f}, R^2 = {r2_all:.4f}, RMSE = {rmse_all:.5f}")
+    print(f"Surface (two-regime):     Rigid = {rigid_mean:.5f} ± {rigid_sd:.5f} | Deformable = {deform_mean:.5f} ± {deform_sd:.5f}")
+    print(f"Surface (two-regime fit): R^2 = {r2_reg:.4f}, RMSE = {rmse_reg:.5f}")
+    print(f"  Within Rigid OLS:       C_rr = {sl_rig:.5f} * mu_k + {int_rig:.5f}, R^2 = {r2_rig:.4f}, RMSE = {rmse_rig:.5f}")
+    print(f"  Within Deformable OLS:  C_rr = {sl_def:.5f} * mu_k + {int_def:.5f}, R^2 = {r2_def:.4f}, RMSE = {rmse_def:.5f}")
 
     x_rig = np.array([r["mu_k"] for r in rigid_r], dtype=float)
     x_def = np.array([r["mu_k"] for r in deform_r], dtype=float)
@@ -191,9 +199,10 @@ def main():
         )
     ax.set_xlim(0.38, 0.82)
     ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.set_ylim(0.0, 0.060)
+    ax.set_yticks([0.00, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06])
     ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
+    ax.set_ylabel(r"Rolling resistance ($C_{rr}$)")
     handles, _ = ax.get_legend_handles_labels()
     handles.extend([
         mlines.Line2D([], [], color="#0072B2", ls="--", lw=1.9, label="Rigid fit"),
@@ -249,11 +258,18 @@ def main():
 
     problems = ps.audit(fig)
     paths = ps.save(fig, FIGS / "fig12_combined_rolling_friction", formats=("png",))
-    print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
+    png_path = paths[0]
+    print(f"wrote {png_path.name} (temp) | audit issues: {len(problems)}")
     for prob in problems:
         print("  AUDIT:", prob)
     if problems:
+        png_path.unlink(missing_ok=True)
         sys.exit(1)
+
+    sys.path.insert(0, str(HERE))
+    from animate_all_2d import make_2d_sweep_gif
+    make_2d_sweep_gif(png_path)
+    png_path.unlink()
 
 
 if __name__ == "__main__":
