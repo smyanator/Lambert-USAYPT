@@ -4,7 +4,7 @@ Unified 3-panel rolling friction figure (with ±1 SD error bars):
 
 Matches the layout and style of fig11:
   - Panel A: Height (angular acceleration vs. ramp height)
-  - Panel B: Surface (rolling resistance coefficient C_rr, r = 0.33 m, vs. kinetic friction coefficient mu_k)
+  - Panel B: Surface (angular acceleration vs. rolling resistance coefficient C_rr, r = 0.33 m)
   - Panel C: Pressure (angular acceleration vs. tire pressure, inverse a + b/p fit)
 
 Reuses data loading and fits from data/friction_on_a_roll/Linear Regression.xlsx
@@ -136,80 +136,46 @@ def main():
         fontsize=10.2, title_fontsize=12.0, frameon=False,
     )
 
-    # --- Panel B: Surface (C_rr vs. mu_k, Rigid vs. Deformable regimes) ---
+    # --- Panel B: Surface (angular acceleration vs. C_rr) ---
     ax = axes[1]
     s_groups = parse_trials(wb["Surface Testing"], "SC")
     s_rows = []
     for gid, meta in SURFACE_MAP.items():
         vals = np.array(s_groups[gid], dtype=float)
-        crr_vals = vals * DEG_TO_CRR
-        mu_k = float(mu_lookup.loc[meta["mu_key"], "mu_k_mean"])
+        mean_aa = float(vals.mean())
+        sd_aa = float(vals.std(ddof=1))
+        crr = mean_aa * DEG_TO_CRR
         s_rows.append(dict(
             name=meta["name"], color=meta["color"], marker=meta["marker"],
-            regime=meta["regime"], mu_k=mu_k, mean=crr_vals.mean(), sd=crr_vals.std(ddof=1),
+            regime=meta["regime"], crr=crr, mean=mean_aa, sd=sd_aa,
         ))
-    s_rows.sort(key=lambda r: r["mu_k"])
-    xs = np.array([r["mu_k"] for r in s_rows], dtype=float)
+    s_rows.sort(key=lambda r: r["crr"])
+    xs = np.array([r["crr"] for r in s_rows], dtype=float)
     ys = np.array([r["mean"] for r in s_rows], dtype=float)
-    sl_all, int_all, r2_all, rmse_all = ols_line(xs, ys)
+    sl_crr, int_crr, r2_crr, rmse_crr = ols_line(xs, ys)
 
-    rigid_r = [r for r in s_rows if r["regime"] == "Rigid"]
-    deform_r = [r for r in s_rows if r["regime"] == "Deformable"]
-    rigid_mean = float(np.mean([r["mean"] for r in rigid_r]))
-    rigid_sd = float(np.std([r["mean"] for r in rigid_r], ddof=1))
-    deform_mean = float(np.mean([r["mean"] for r in deform_r]))
-    deform_sd = float(np.std([r["mean"] for r in deform_r], ddof=1))
-
-    y_pred_reg = np.array([rigid_mean if r["regime"] == "Rigid" else deform_mean for r in s_rows])
-    ss_res_reg = float(np.sum((ys - y_pred_reg) ** 2))
-    ss_tot_reg = float(np.sum((ys - ys.mean()) ** 2))
-    r2_reg = 1.0 - ss_res_reg / ss_tot_reg
-    rmse_reg = float(np.sqrt(ss_res_reg / len(ys)))
-
-    sl_rig, int_rig, r2_rig, rmse_rig = ols_line(
-        np.array([r["mu_k"] for r in rigid_r]), np.array([r["mean"] for r in rigid_r])
-    )
-    sl_def, int_def, r2_def, rmse_def = ols_line(
-        np.array([r["mu_k"] for r in deform_r]), np.array([r["mean"] for r in deform_r])
-    )
-
-    print(f"Surface C_rr (r={WHEEL_RADIUS_M} m, g={G_ACCEL} m/s^2):")
+    print(f"Surface (alpha vs C_rr, r={WHEEL_RADIUS_M} m, g={G_ACCEL} m/s^2):")
     for r in s_rows:
-        print(f"  {r['name']:10s} [{r['regime']:10s}] mu_k={r['mu_k']:.3f} | C_rr = {r['mean']:.5f} ± {r['sd']:.5f}")
-    print(f"Surface (single OLS):     C_rr = {sl_all:.5f} * mu_k + {int_all:.5f}, R^2 = {r2_all:.4f}, RMSE = {rmse_all:.5f}")
-    print(f"Surface (two-regime):     Rigid = {rigid_mean:.5f} ± {rigid_sd:.5f} | Deformable = {deform_mean:.5f} ± {deform_sd:.5f}")
-    print(f"Surface (two-regime fit): R^2 = {r2_reg:.4f}, RMSE = {rmse_reg:.5f}")
-    print(f"  Within Rigid OLS:       C_rr = {sl_rig:.5f} * mu_k + {int_rig:.5f}, R^2 = {r2_rig:.4f}, RMSE = {rmse_rig:.5f}")
-    print(f"  Within Deformable OLS:  C_rr = {sl_def:.5f} * mu_k + {int_def:.5f}, R^2 = {r2_def:.4f}, RMSE = {rmse_def:.5f}")
+        print(f"  {r['name']:10s} [{r['regime']:10s}] C_rr = {r['crr']:.5f} | alpha = {r['mean']:.2f} ± {r['sd']:.2f} deg/s^2")
+    print(f"Surface OLS (alpha vs C_rr): alpha = {sl_crr:.2f} * C_rr + {int_crr:.4f}, R^2 = {r2_crr:.4f}, RMSE = {rmse_crr:.4f}")
 
-    x_rig = np.array([r["mu_k"] for r in rigid_r], dtype=float)
-    x_def = np.array([r["mu_k"] for r in deform_r], dtype=float)
-    xg_rig = np.linspace(x_rig.min() - 0.025, x_rig.max() + 0.025, 100)
-    xg_def = np.linspace(x_def.min() - 0.025, x_def.max() + 0.025, 100)
-    ax.plot(xg_rig, sl_rig * xg_rig + int_rig, color="#0072B2", ls="--", lw=1.9, zorder=2)
-    ax.plot(xg_def, sl_def * xg_def + int_def, color="#D55E00", ls="--", lw=1.9, zorder=2)
+    xg_s = np.linspace(xs.min() - 0.003, xs.max() + 0.003, 100)
+    ax.plot(xg_s, sl_crr * xg_s + int_crr, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
 
     for r in s_rows:
         ax.errorbar(
-            r["mu_k"], r["mean"], yerr=r["sd"],
+            r["crr"], r["mean"], yerr=r["sd"],
             fmt=r["marker"], color=r["color"], ecolor=r["color"],
             mfc="white", mec=r["color"], ms=6.2, mew=1.5,
             elinewidth=1.4, capsize=3.2,
             label=r["name"], zorder=3,
         )
-    ax.set_xlim(0.38, 0.82)
-    ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
-    ax.set_ylim(0.0, 0.060)
-    ax.set_yticks([0.00, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06])
-    ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
-    ax.set_ylabel(r"Rolling resistance ($C_{rr}$)")
-    handles, _ = ax.get_legend_handles_labels()
-    handles.extend([
-        mlines.Line2D([], [], color="#0072B2", ls="--", lw=1.9, label="Rigid fit"),
-        mlines.Line2D([], [], color="#D55E00", ls="--", lw=1.9, label="Deform. fit"),
-    ])
+    ax.set_xlim(0.002, 0.053)
+    ax.set_xticks([0.01, 0.02, 0.03, 0.04, 0.05])
+    ax.set_ylim(0, 100)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.set_xlabel(r"Rolling resistance ($C_{rr}$)")
     ax.legend(
-        handles=handles,
         title="Surface",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=4, columnspacing=0.8, handlelength=1.3,
