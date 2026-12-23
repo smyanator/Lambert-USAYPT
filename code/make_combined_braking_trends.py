@@ -116,7 +116,6 @@ def main():
         ax.set_xticks(p["xticks"])
         ax.set_ylim(0, 4.2)
         ax.set_yticks([0, 1, 2, 3, 4])
-        ax.set_xlabel("Slip ratio")
         ax.legend(
             title=p["title"],
             loc="lower center", bbox_to_anchor=(0.5, 1.03),
@@ -125,6 +124,7 @@ def main():
         )
 
     axes[0].set_ylabel(r"Acceleration ($m\,s^{-2}$)")
+    axes[1].set_xlabel("Slip ratio")
     for ax, tag in zip(axes, ["A", "B", "C"]):
         ax.text(
             -0.02, 1.04, tag, transform=ax.transAxes,
