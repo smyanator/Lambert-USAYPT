@@ -1,6 +1,6 @@
 """
-Unified play-once simultaneous progressive-sweep + 1x360° eased turntable GIF
-generator for all 7 individual 3D figures (zero duplicates — outputs <stem>.gif):
+Unified looping 3D GIF generator (1 sweep+spin intro + 10 pure turntable-and-stop
+turns, ~131 s loop) for all 7 individual 3D figures (zero duplicates — outputs <stem>.gif):
 
   Friction On a Roll:
     figures/friction_on_a_roll/fig13_pressure_3d.gif
@@ -40,10 +40,12 @@ DATA_SW = ROOT / "data" / "standing_waves"
 FIGS_FR = ROOT / "figures" / "friction_on_a_roll"
 FIGS_SW = ROOT / "figures" / "standing_waves"
 
-DURATION_MS = 83
-N_FRAMES = 150
-FINAL_HOLD_MS = 2000
-DPI = 140
+DURATION_MS = 120
+N_FRAMES_TURN = 80
+FINAL_HOLD_MS = 2500
+N_EXTRA_TURNS = 10
+DPI = 105
+GIF_COLORS = 128
 
 PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARK5 = ["o", "s", "^", "D", "v"]
@@ -99,13 +101,13 @@ def capture_frame(fig):
     w, h = fig.canvas.get_width_height()
     buf = fig.canvas.buffer_rgba()
     img = Image.frombuffer("RGBA", (w, h), buf, "raw", "RGBA", 0, 1).convert("RGB")
-    return img.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+    return img.quantize(colors=GIF_COLORS, method=Image.Quantize.MEDIANCUT)
 
 
-def save_once_gif(frames, durations, out_path):
+def save_loop_gif(frames, durations, out_path):
     frames[0].save(
         out_path, save_all=True, append_images=frames[1:],
-        duration=durations, optimize=True,
+        duration=durations, loop=0, optimize=True,
     )
     sz = out_path.stat().st_size / (1024 * 1024)
     print(f"wrote {out_path.name:30s} | frames={len(frames)}, dur={sum(durations)/1000:.2f} s, size={sz:.2f} MB")
@@ -177,18 +179,33 @@ def animate_ribbon_3d(
     fig.suptitle(title, y=0.955, fontsize=12.6)
 
     frames, durations = [], []
-    for i in range(N_FRAMES):
-        t = i / (N_FRAMES - 1)
+    # Turn 0: simultaneous progressive sweep + 360-deg eased spin + hold
+    for i in range(N_FRAMES_TURN):
+        t = i / (N_FRAMES_TURN - 1)
         ease = 0.5 * (1.0 - np.cos(np.pi * t))
         ax.view_init(elev=elev, azim=azim0 + 360.0 * ease)
-        xc = None if i == N_FRAMES - 1 else x_start + (x_end - x_start) * t
+        xc = None if i == N_FRAMES_TURN - 1 else x_start + (x_end - x_start) * t
         arts = draw_ribbons(ax, series, x_cutoff=xc)
         frames.append(capture_frame(fig))
-        durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
+        durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
         for a in arts:
             a.remove()
+
+    # Pure turntable turn (rendered once, appended N_EXTRA_TURNS times)
+    draw_ribbons(ax, series, x_cutoff=None)
+    spin_frames, spin_durations = [], []
+    for i in range(1, N_FRAMES_TURN):
+        t = i / (N_FRAMES_TURN - 1)
+        ease = 0.5 * (1.0 - np.cos(np.pi * t))
+        ax.view_init(elev=elev, azim=azim0 + 360.0 * ease)
+        spin_frames.append(capture_frame(fig))
+        spin_durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
     plt.close(fig)
-    save_once_gif(frames, durations, out_path)
+
+    for _ in range(N_EXTRA_TURNS):
+        frames.extend(spin_frames)
+        durations.extend(spin_durations)
+    save_loop_gif(frames, durations, out_path)
 
 
 def animate_deformation_3d():
@@ -254,11 +271,12 @@ def animate_deformation_3d():
     )
 
     frames, durations = [], []
-    for i in range(N_FRAMES):
-        t = i / (N_FRAMES - 1)
+    # Turn 0: simultaneous progressive pressure sweep + 360-deg eased spin + hold
+    for i in range(N_FRAMES_TURN):
+        t = i / (N_FRAMES_TURN - 1)
         ease = 0.5 * (1.0 - np.cos(np.pi * t))
         ax.view_init(elev=26.0, azim=-55.0 + 360.0 * ease)
-        p_curr = 24.5 if i == N_FRAMES - 1 else 24.5 * t
+        p_curr = 24.5 if i == N_FRAMES_TURN - 1 else 24.5 * t
 
         arts = []
         m_c = pg <= p_curr
@@ -273,11 +291,31 @@ def animate_deformation_3d():
                 pt, = ax.plot([p_i], [d_i], [z_i], linestyle="none", marker="o", mfc="white", mec="#0072B2", ms=6.0, mew=1.6, zorder=5)
                 arts.extend([dl, eb, fl, pt])
         frames.append(capture_frame(fig))
-        durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
+        durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
         for a in arts:
             a.remove()
+
+    # Pure turntable turn (rendered once, appended N_EXTRA_TURNS times)
+    ax.plot(pg, dg, ag, color="#D55E00", lw=2.4, zorder=3)
+    for p_i, d_i, z_i, sd_i in zip(xp, yd, za, zsd):
+        ax.plot([p_i, p_i], [d_i, d_i], [0.0, max(0.0, z_i - sd_i)], color="#999999", ls=":", lw=1.0, zorder=1)
+        ax.plot([p_i, p_i], [d_i, d_i], [z_i - sd_i, z_i + sd_i], color="#0072B2", lw=1.5, zorder=4)
+        ax.plot([p_i], [d_i], [0.0], marker=".", color="#999999", ms=4.0, zorder=1)
+        ax.plot([p_i], [d_i], [z_i], linestyle="none", marker="o", mfc="white", mec="#0072B2", ms=6.0, mew=1.6, zorder=5)
+
+    spin_frames, spin_durations = [], []
+    for i in range(1, N_FRAMES_TURN):
+        t = i / (N_FRAMES_TURN - 1)
+        ease = 0.5 * (1.0 - np.cos(np.pi * t))
+        ax.view_init(elev=26.0, azim=-55.0 + 360.0 * ease)
+        spin_frames.append(capture_frame(fig))
+        spin_durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
     plt.close(fig)
-    save_once_gif(frames, durations, FIGS_FR / "fig15_deformation_3d.gif")
+
+    for _ in range(N_EXTRA_TURNS):
+        frames.extend(spin_frames)
+        durations.extend(spin_durations)
+    save_loop_gif(frames, durations, FIGS_FR / "fig15_deformation_3d.gif")
 
 
 def get_braking_series(kind, fig_key, items, fits, agg, s6_pts):
