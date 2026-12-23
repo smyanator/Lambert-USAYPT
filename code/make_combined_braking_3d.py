@@ -1,0 +1,245 @@
+"""
+Combined 1x3 3D Braking Friction figure (Surface | Pressure | Speed):
+  figures/friction_on_a_roll/fig11_combined_braking_3d.png  (300 dpi static PNG)
+  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (play-once simultaneous sweep + 1x360° spin)
+"""
+import sys
+from pathlib import Path
+
+SKILL_SCRIPTS = Path("/Users/smyan/.gemini/config/skills/pro-figures/scripts")
+sys.path.insert(0, str(SKILL_SCRIPTS))
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+import numpy as np
+import pandas as pd
+from PIL import Image
+import pubstyle as ps
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "data" / "friction_on_a_roll"
+FIGS = HERE.parent / "figures" / "friction_on_a_roll"
+FIGS.mkdir(parents=True, exist_ok=True)
+
+PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
+MARK5 = ["o", "s", "^", "D", "v"]
+
+SURFACES = [
+    dict(cond="School hallway (S1)",    y=0.0, tick="Hallway",   color="#D55E00", marker="v"),
+    dict(cond="Classroom floor (S3)",   y=1.0, tick="Classroom", color="#CC79A7", marker="D"),
+    dict(cond="Turf (S5)",              y=2.0, tick="Turf",      color="#009E73", marker="^"),
+    dict(cond="Gravel/Asphalt (S6)",    y=3.0, tick="Gravel",    color="#000000", marker="P"),
+    dict(cond="Concrete sidewalk (S2)", y=4.0, tick="Concrete",  color="#E69F00", marker="s"),
+    dict(cond="Grass (S4)",             y=5.0, tick="Grass",     color="#0072B2", marker="o"),
+]
+
+PRESSURES = [
+    dict(cond="5 PSI",  y=5.0,  tick="5",  color=PAL5[0], marker=MARK5[0]),
+    dict(cond="10 PSI", y=10.0, tick="10", color=PAL5[1], marker=MARK5[1]),
+    dict(cond="15 PSI", y=15.0, tick="15", color=PAL5[2], marker=MARK5[2]),
+    dict(cond="20 PSI", y=20.0, tick="20", color=PAL5[3], marker=MARK5[3]),
+    dict(cond="25 PSI", y=25.0, tick="25", color=PAL5[4], marker=MARK5[4]),
+]
+
+SPEEDS = [
+    dict(cond="<5 rad/s",      y=0.0, tick="<5",      color=PAL5[0], marker=MARK5[0]),
+    dict(cond="5-6 rad/s",     y=1.0, tick="5–6",     color=PAL5[1], marker=MARK5[1]),
+    dict(cond="6-7 rad/s",     y=2.0, tick="6–7",     color=PAL5[2], marker=MARK5[2]),
+    dict(cond="7-7.5 rad/s",   y=3.0, tick="7–7.5",   color=PAL5[3], marker=MARK5[3]),
+    dict(cond="7.5-8.5 rad/s", y=4.0, tick="7.5–8.5", color=PAL5[4], marker=MARK5[4]),
+]
+
+DURATION_MS = 83
+N_FRAMES = 150
+FINAL_HOLD_MS = 2000
+
+
+def burckhardt(s, A, B, C, s0):
+    u = s - s0
+    return A * (1.0 - np.exp(-B * u)) - C * u
+
+
+def get_bins(kind, cond, agg, s6_pts):
+    if kind == "surface" and cond == "Gravel/Asphalt (S6)":
+        bins = np.arange(-0.02, 0.12, 0.010)
+        d = s6_pts.groupby(pd.cut(s6_pts["slip"], bins, include_lowest=True), observed=True)[["slip", "accel"]].mean().dropna()
+        return d["slip"].to_numpy(), d["accel"].to_numpy()
+    sub = agg[(agg["kind"] == kind) & (agg["condition"] == cond)].sort_values("slip")
+    min_runs = min(2, int(sub["n_total_runs"].iloc[0])) if kind == "speed" else 2
+    sub = sub[sub["n_runs_in_bin"] >= min_runs]
+    return sub["slip"].to_numpy(), sub["accel"].to_numpy()
+
+
+def style_3d_axes(ax):
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.pane.fill = True
+        axis.pane.set_facecolor((1.0, 1.0, 1.0, 1.0))
+        axis.pane.set_edgecolor("#CCCCCC")
+        axis._axinfo["grid"]["color"] = (0.85, 0.85, 0.85, 1.0)
+        axis._axinfo["grid"]["linewidth"] = 0.6
+
+
+def prepare_panels():
+    fits = pd.read_csv(DATA / "burckhardt_fits_fig1_2_3.csv")
+    agg = pd.read_csv(DATA / "raw_aggregated_means.csv")
+    dig = pd.read_csv(DATA / "digitized_braking_points.csv")
+    s6_pts = dig[dig["condition"] == "Surface 6"].copy()
+
+    specs = [
+        dict(
+            tag="A", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
+            xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(-0.4, 5.4),
+            ylabel="Surface", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            s_start=-0.015, s_end=0.270, ylabelpad=10, ytick_size=8.0,
+        ),
+        dict(
+            tag="B", title="Pressure", kind="pressure", fig_key="Figure 2 (Pressure)", items=PRESSURES,
+            xlim=(-0.035, 0.22), xticks=[0.00, 0.10, 0.20], ylim=(3.0, 27.0),
+            ylabel="Pressure (psi)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            s_start=-0.025, s_end=0.210, ylabelpad=6, ytick_size=9.0,
+        ),
+        dict(
+            tag="C", title="Speed", kind="speed", fig_key="Figure 3 (Speed)", items=SPEEDS,
+            xlim=(-0.015, 0.42), xticks=[0.0, 0.2, 0.4], ylim=(-0.4, 4.4),
+            ylabel=r"Speed ($rad\,s^{-1}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            s_start=0.000, s_end=0.405, ylabelpad=8, ytick_size=8.5,
+        ),
+    ]
+
+    for sp in specs:
+        sub_fits = fits[fits["figure"] == sp["fig_key"]].set_index("condition")
+        series = []
+        for it in sp["items"]:
+            s_b, a_b = get_bins(sp["kind"], it["cond"], agg, s6_pts)
+            row = sub_fits.loc[it["cond"]]
+            sg = np.linspace(float(s_b.min()), float(s_b.max()), 150)
+            zg = burckhardt(sg, float(row["A"]), float(row["B"]), float(row["C"]), float(row["s0"]))
+            series.append(dict(
+                y=float(it["y"]), color=it["color"], marker=it["marker"],
+                s_b=s_b, a_b=a_b, sg=sg, zg=zg,
+            ))
+        sp["series"] = series
+    return specs
+
+
+def build_figure(specs, dpi):
+    ps.apply_style("poster")
+    matplotlib.rcParams["figure.constrained_layout.use"] = False
+    matplotlib.rcParams["mathtext.fontset"] = "cm"
+    matplotlib.rcParams["mathtext.default"] = "it"
+
+    fig = plt.figure(figsize=(340 / 25.4, 145 / 25.4), dpi=dpi, facecolor="white")
+    fig.subplots_adjust(left=0.01, right=0.985, bottom=0.06, top=0.88, wspace=0.05)
+
+    axes = []
+    for idx, sp in enumerate(specs):
+        ax = fig.add_subplot(1, 3, idx + 1, projection="3d")
+        style_3d_axes(ax)
+        ax.set_xlim(*sp["xlim"])
+        ax.set_xticks(sp["xticks"])
+        ax.tick_params(axis="x", labelsize=9.0, pad=1)
+        ax.set_ylim(*sp["ylim"])
+        ax.set_yticks([it["y"] for it in sp["items"]])
+        ax.set_yticklabels([it["tick"] for it in sp["items"]], fontsize=sp["ytick_size"], va="center")
+        ax.tick_params(axis="y", pad=1)
+        ax.set_zlim(*sp["zlim"])
+        ax.set_zticks(sp["zticks"])
+        ax.tick_params(axis="z", labelsize=9.0, pad=2)
+
+        ax.set_xlabel("Slip ratio", labelpad=4, fontsize=10.5)
+        ax.set_ylabel(sp["ylabel"], labelpad=sp["ylabelpad"], fontsize=10.5)
+        if idx == 2:
+            ax.set_zlabel(r"Acceleration ($m\,s^{-2}$)", labelpad=4, fontsize=10.5)
+        ax.set_title(sp["title"], fontsize=12.5, fontweight="bold", pad=2)
+        ax.text2D(0.06, 0.96, sp["tag"], transform=ax.transAxes, fontsize=14, fontweight="bold", va="top", ha="left")
+        axes.append(ax)
+    return fig, axes
+
+
+def draw_panel(ax, series, s_cutoff=None):
+    artists = []
+    for sr in series:
+        sg, zg, yv, col = sr["sg"], sr["zg"], sr["y"], sr["color"]
+        if s_cutoff is not None:
+            m_c = sg <= s_cutoff
+            if np.count_nonzero(m_c) < 2:
+                continue
+            sg_d, zg_d = sg[m_c], zg[m_c]
+            m_b = sr["s_b"] <= s_cutoff
+            sb_d, ab_d = sr["s_b"][m_b], sr["a_b"][m_b]
+        else:
+            sg_d, zg_d = sg, zg
+            sb_d, ab_d = sr["s_b"], sr["a_b"]
+
+        yg_d = np.full_like(sg_d, yv)
+        verts = [(sg_d[0], yv, 0.0)] + list(zip(sg_d, yg_d, zg_d)) + [(sg_d[-1], yv, 0.0)]
+        poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.14)
+        ax.add_collection3d(poly)
+        artists.append(poly)
+
+        ln, = ax.plot(sg_d, yg_d, zg_d, color=col, lw=2.0, zorder=4)
+        artists.append(ln)
+
+        if len(sb_d) > 0:
+            pt, = ax.plot(
+                sb_d, np.full_like(sb_d, yv), ab_d,
+                linestyle="none", marker=sr["marker"],
+                mfc="white", mec=col, ms=3.8, mew=1.0, zorder=5,
+            )
+            artists.append(pt)
+    return artists
+
+
+def capture_frame(fig):
+    fig.canvas.draw()
+    w, h = fig.canvas.get_width_height()
+    buf = fig.canvas.buffer_rgba()
+    img = Image.frombuffer("RGBA", (w, h), buf, "raw", "RGBA", 0, 1).convert("RGB")
+    return img.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+
+
+def main():
+    specs = prepare_panels()
+
+    # 1. Static 300 dpi PNG
+    fig, axes = build_figure(specs, dpi=300)
+    for ax, sp in zip(axes, specs):
+        ax.view_init(elev=22.0, azim=-52.0)
+        draw_panel(ax, sp["series"], s_cutoff=None)
+    png_out = FIGS / "fig11_combined_braking_3d.png"
+    fig.savefig(png_out, dpi=300, facecolor="white")
+    plt.close(fig)
+    print(f"wrote {png_out.name}")
+
+    # 2. Simultaneous sweep + 1 full 360-deg eased revolution GIF (play-once)
+    fig, axes = build_figure(specs, dpi=110)
+    frames = []
+    durations = []
+    for i in range(N_FRAMES):
+        t = i / (N_FRAMES - 1)
+        ease = 0.5 * (1.0 - np.cos(np.pi * t))
+        azim = -52.0 + 360.0 * ease
+        temps = []
+        for ax, sp in zip(axes, specs):
+            ax.view_init(elev=22.0, azim=azim)
+            s_curr = None if i == N_FRAMES - 1 else sp["s_start"] + (sp["s_end"] - sp["s_start"]) * t
+            temps.extend(draw_panel(ax, sp["series"], s_cutoff=s_curr))
+        frames.append(capture_frame(fig))
+        durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
+        for art in temps:
+            art.remove()
+    plt.close(fig)
+
+    gif_out = FIGS / "fig11_combined_braking_3d.gif"
+    frames[0].save(
+        gif_out, save_all=True, append_images=frames[1:],
+        duration=durations, optimize=True,
+    )
+    sz = gif_out.stat().st_size / (1024 * 1024)
+    print(f"wrote {gif_out.name} | frames={len(frames)}, dur={sum(durations)/1000:.2f} s, size={sz:.2f} MB")
+
+
+if __name__ == "__main__":
+    main()
