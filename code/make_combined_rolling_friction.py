@@ -33,6 +33,8 @@ FIGS.mkdir(parents=True, exist_ok=True)
 XLSX = DATA / "Linear Regression.xlsx"
 MU_CSV = DATA / "measured_surface_mu.csv"
 
+INCLUDE_SURFACE = False
+
 WHEEL_RADIUS_M = 0.33
 G_ACCEL = 9.81
 DEG_TO_CRR = (np.pi / 180.0) * WHEEL_RADIUS_M / G_ACCEL
@@ -101,7 +103,9 @@ def main():
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig, axes = ps.subplots(1, 3, width_mm=340, height_mm=135, sharey=False)
+    n_cols = 3 if INCLUDE_SURFACE else 2
+    width_mm = 340 if INCLUDE_SURFACE else 240
+    fig, axes = ps.subplots(1, n_cols, width_mm=width_mm, height_mm=135, sharey=False)
 
     # --- Panel A: Height ---
     ax = axes[0]
@@ -136,54 +140,55 @@ def main():
         fontsize=10.2, title_fontsize=12.0, frameon=False,
     )
 
-    # --- Panel B: Surface (angular acceleration vs. C_rr) ---
-    ax = axes[1]
-    s_groups = parse_trials(wb["Surface Testing"], "SC")
-    s_rows = []
-    for gid, meta in SURFACE_MAP.items():
-        vals = np.array(s_groups[gid], dtype=float)
-        mean_aa = float(vals.mean())
-        sd_aa = float(vals.std(ddof=1))
-        crr = mean_aa * DEG_TO_CRR
-        s_rows.append(dict(
-            name=meta["name"], color=meta["color"], marker=meta["marker"],
-            regime=meta["regime"], crr=crr, mean=mean_aa, sd=sd_aa,
-        ))
-    s_rows.sort(key=lambda r: r["crr"])
-    xs = np.array([r["crr"] for r in s_rows], dtype=float)
-    ys = np.array([r["mean"] for r in s_rows], dtype=float)
-    sl_crr, int_crr, r2_crr, rmse_crr = ols_line(xs, ys)
+    if INCLUDE_SURFACE:
+        # --- Panel B: Surface (angular acceleration vs. C_rr) ---
+        ax = axes[1]
+        s_groups = parse_trials(wb["Surface Testing"], "SC")
+        s_rows = []
+        for gid, meta in SURFACE_MAP.items():
+            vals = np.array(s_groups[gid], dtype=float)
+            mean_aa = float(vals.mean())
+            sd_aa = float(vals.std(ddof=1))
+            crr = mean_aa * DEG_TO_CRR
+            s_rows.append(dict(
+                name=meta["name"], color=meta["color"], marker=meta["marker"],
+                regime=meta["regime"], crr=crr, mean=mean_aa, sd=sd_aa,
+            ))
+        s_rows.sort(key=lambda r: r["crr"])
+        xs = np.array([r["crr"] for r in s_rows], dtype=float)
+        ys = np.array([r["mean"] for r in s_rows], dtype=float)
+        sl_crr, int_crr, r2_crr, rmse_crr = ols_line(xs, ys)
 
-    print(f"Surface (alpha vs C_rr, r={WHEEL_RADIUS_M} m, g={G_ACCEL} m/s^2):")
-    for r in s_rows:
-        print(f"  {r['name']:10s} [{r['regime']:10s}] C_rr = {r['crr']:.5f} | alpha = {r['mean']:.2f} ± {r['sd']:.2f} deg/s^2")
-    print(f"Surface OLS (alpha vs C_rr): alpha = {sl_crr:.2f} * C_rr + {int_crr:.4f}, R^2 = {r2_crr:.4f}, RMSE = {rmse_crr:.4f}")
+        print(f"Surface (alpha vs C_rr, r={WHEEL_RADIUS_M} m, g={G_ACCEL} m/s^2):")
+        for r in s_rows:
+            print(f"  {r['name']:10s} [{r['regime']:10s}] C_rr = {r['crr']:.5f} | alpha = {r['mean']:.2f} ± {r['sd']:.2f} deg/s^2")
+        print(f"Surface OLS (alpha vs C_rr): alpha = {sl_crr:.2f} * C_rr + {int_crr:.4f}, R^2 = {r2_crr:.4f}, RMSE = {rmse_crr:.4f}")
 
-    xg_s = np.linspace(xs.min() - 0.003, xs.max() + 0.003, 100)
-    ax.plot(xg_s, sl_crr * xg_s + int_crr, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
+        xg_s = np.linspace(xs.min() - 0.003, xs.max() + 0.003, 100)
+        ax.plot(xg_s, sl_crr * xg_s + int_crr, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
 
-    for r in s_rows:
-        ax.errorbar(
-            r["crr"], r["mean"], yerr=r["sd"],
-            fmt=r["marker"], color=r["color"], ecolor=r["color"],
-            mfc="white", mec=r["color"], ms=6.2, mew=1.5,
-            elinewidth=1.4, capsize=3.2,
-            label=r["name"], zorder=3,
+        for r in s_rows:
+            ax.errorbar(
+                r["crr"], r["mean"], yerr=r["sd"],
+                fmt=r["marker"], color=r["color"], ecolor=r["color"],
+                mfc="white", mec=r["color"], ms=6.2, mew=1.5,
+                elinewidth=1.4, capsize=3.2,
+                label=r["name"], zorder=3,
+            )
+        ax.set_xlim(0.002, 0.053)
+        ax.set_xticks([0.01, 0.02, 0.03, 0.04, 0.05])
+        ax.set_ylim(0, 100)
+        ax.set_yticks([0, 20, 40, 60, 80, 100])
+        ax.set_xlabel(r"Rolling resistance ($C_{rr}$)")
+        ax.legend(
+            title="Surface",
+            loc="lower center", bbox_to_anchor=(0.5, 1.03),
+            ncol=4, columnspacing=0.8, handlelength=1.3,
+            fontsize=10.0, title_fontsize=12.0, frameon=False,
         )
-    ax.set_xlim(0.002, 0.053)
-    ax.set_xticks([0.01, 0.02, 0.03, 0.04, 0.05])
-    ax.set_ylim(0, 100)
-    ax.set_yticks([0, 20, 40, 60, 80, 100])
-    ax.set_xlabel(r"Rolling resistance ($C_{rr}$)")
-    ax.legend(
-        title="Surface",
-        loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=4, columnspacing=0.8, handlelength=1.3,
-        fontsize=10.0, title_fontsize=12.0, frameon=False,
-    )
 
-    # --- Panel C: Pressure ---
-    ax = axes[2]
+    # --- Panel C (or B when Surface omitted): Pressure ---
+    ax = axes[2] if INCLUDE_SURFACE else axes[1]
     p_groups = parse_trials(wb["Pressure Testing"], "P")
     p_rows = []
     for gid, psi in PRESSURE_MAP_PSI.items():

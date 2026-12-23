@@ -51,6 +51,8 @@ SPEEDS = [
     dict(cond="7.5-8.5 rad/s", y=7.765, tick="7.77", color=PAL5[4], marker=MARK5[4]),
 ]
 
+INCLUDE_SURFACE = False
+
 DURATION_MS = 130
 N_FRAMES_TURN = 160
 FINAL_HOLD_MS = 2500
@@ -105,15 +107,16 @@ def prepare_panels():
             ylabel="Pressure (psi)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
             s_start=-0.025, s_end=0.210, ylabelpad=6, ytick_size=9.0,
         ),
-        dict(
+    ]
+    if INCLUDE_SURFACE:
+        specs.append(dict(
             tag="C", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
             xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(0.002, 0.053),
             yticks=[0.01, 0.02, 0.03, 0.04, 0.05],
             yticklabels=["0.01", "0.02", "0.03", "0.04", "0.05"],
             ylabel=r"Rolling resistance ($C_{rr}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
             s_start=-0.015, s_end=0.270, ylabelpad=8, ytick_size=8.5,
-        ),
-    ]
+        ))
 
     for sp in specs:
         sub_fits = fits[fits["figure"] == sp["fig_key"]].set_index("condition")
@@ -137,12 +140,17 @@ def build_figure(specs, dpi):
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig = plt.figure(figsize=(340 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
-    fig.subplots_adjust(left=0.015, right=0.945, bottom=0.04, top=0.80, wspace=0.06)
+    n_panels = len(specs)
+    if n_panels == 2:
+        fig = plt.figure(figsize=(245 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
+        fig.subplots_adjust(left=0.02, right=0.92, bottom=0.04, top=0.82, wspace=0.08)
+    else:
+        fig = plt.figure(figsize=(340 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
+        fig.subplots_adjust(left=0.015, right=0.945, bottom=0.04, top=0.80, wspace=0.06)
 
     axes = []
     for idx, sp in enumerate(specs):
-        ax = fig.add_subplot(1, 3, idx + 1, projection="3d")
+        ax = fig.add_subplot(1, n_panels, idx + 1, projection="3d")
         style_3d_axes(ax)
         ax.set_xlim(*sp["xlim"])
         ax.set_xticks(sp["xticks"])
@@ -157,7 +165,7 @@ def build_figure(specs, dpi):
 
         ax.set_xlabel("Slip ratio", labelpad=4, fontsize=10.5)
         ax.set_ylabel(sp["ylabel"], labelpad=sp["ylabelpad"], fontsize=10.5)
-        if idx == 2:
+        if idx == n_panels - 1:
             ax.set_zlabel(r"Acceleration ($m\,s^{-2}$)", labelpad=4, fontsize=10.5)
 
         handles = []
@@ -175,7 +183,7 @@ def build_figure(specs, dpi):
                 marker=it["marker"], mfc="white", mec=it["color"],
                 ms=4.5, mew=1.1, label=lbl,
             ))
-        ax.set_title(sp["title"], fontsize=12.5, fontweight="bold", y=1.24, pad=2)
+        ax.set_title(sp["title"], fontsize=12.5, fontweight="bold", y=1.20 if n_panels == 2 else 1.24, pad=2)
         if sp["kind"] == "surface":
             ax.legend(
                 handles=handles,
