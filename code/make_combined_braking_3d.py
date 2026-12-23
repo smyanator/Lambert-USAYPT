@@ -133,8 +133,8 @@ def build_figure(specs, dpi):
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig = plt.figure(figsize=(340 / 25.4, 158 / 25.4), dpi=dpi, facecolor="white")
-    fig.subplots_adjust(left=0.015, right=0.945, bottom=0.05, top=0.77, wspace=0.06)
+    fig = plt.figure(figsize=(340 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
+    fig.subplots_adjust(left=0.015, right=0.945, bottom=0.04, top=0.82, wspace=0.06)
 
     axes = []
     for idx, sp in enumerate(specs):
@@ -164,21 +164,15 @@ def build_figure(specs, dpi):
                 marker=it["marker"], mfc="white", mec=it["color"],
                 ms=4.5, mew=1.1, label=lbl,
             ))
-        leg = ax.legend(
-            handles=handles, title=sp["title"],
-            loc="lower center", bbox_to_anchor=(0.5, 1.00),
+        ax.set_title(sp["title"], fontsize=12.5, fontweight="bold", y=1.20, pad=2)
+        ax.legend(
+            handles=handles,
+            loc="lower center", bbox_to_anchor=(0.5, 0.96),
             ncol=3, columnspacing=0.9, handlelength=1.4,
-            fontsize=8.8, title_fontsize=12.0, frameon=False,
+            fontsize=8.8, frameon=False,
         )
-        leg.get_title().set_fontweight("bold")
-        ax.text2D(0.04, 1.07, sp["tag"], transform=ax.transAxes, fontsize=14, fontweight="bold", va="bottom", ha="left")
         axes.append(ax)
 
-    fig.text(
-        0.49, 0.012,
-        "Solid curves: Burckhardt fits   |   Open markers: binned trial means",
-        ha="center", va="bottom", fontsize=9.0, color="#444444",
-    )
     return fig, axes
 
 

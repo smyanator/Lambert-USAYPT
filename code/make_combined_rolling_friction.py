@@ -216,12 +216,6 @@ def main():
         fontsize=10.2, title_fontsize=12.0, frameon=False,
     )
 
-    for ax, tag in zip(axes, ["A", "B", "C"]):
-        ax.text(
-            -0.02, 1.04, tag, transform=ax.transAxes,
-            fontweight="bold", fontsize=14, va="bottom", ha="left",
-        )
-
     problems = ps.audit(fig)
     paths = ps.save(fig, FIGS / "fig12_combined_rolling_friction", formats=("png",))
     png_path = paths[0]
