@@ -1,5 +1,5 @@
 """
-Unified 3-panel braking friction trendline figure (trendlines only, no points or SD bars):
+Unified 3-panel braking friction figure (binned points + trendlines, no SD bars):
   figures/friction_on_a_roll/fig11_combined_braking_trends.png
 
 Panels share the same Acceleration (m s^-2) y-axis so Surface, Pressure, and Speed
@@ -24,30 +24,31 @@ FIGS = HERE.parent / "figures" / "friction_on_a_roll"
 FIGS.mkdir(parents=True, exist_ok=True)
 
 PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
+MARK5 = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Grass (S4)",             label=r"$\mu_k=0.770$ Grass",     color="#0072B2"),
-    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_k=0.766$ Concrete",  color="#E69F00"),
-    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_k=0.665$ Gravel",    color="#000000"),
-    dict(cond="Turf (S5)",              label=r"$\mu_k=0.636$ Turf",      color="#009E73"),
-    dict(cond="Classroom floor (S3)",   label=r"$\mu_k=0.584$ Classroom", color="#CC79A7"),
-    dict(cond="School hallway (S1)",    label=r"$\mu_k=0.446$ Hallway",   color="#D55E00"),
+    dict(cond="Grass (S4)",             label=r"$\mu_k=0.770$ Grass",     color="#0072B2", marker="o"),
+    dict(cond="Concrete sidewalk (S2)", label=r"$\mu_k=0.766$ Concrete",  color="#E69F00", marker="s"),
+    dict(cond="Gravel/Asphalt (S6)",    label=r"$\mu_k=0.665$ Gravel",    color="#000000", marker="P"),
+    dict(cond="Turf (S5)",              label=r"$\mu_k=0.636$ Turf",      color="#009E73", marker="^"),
+    dict(cond="Classroom floor (S3)",   label=r"$\mu_k=0.584$ Classroom", color="#CC79A7", marker="D"),
+    dict(cond="School hallway (S1)",    label=r"$\mu_k=0.446$ Hallway",   color="#D55E00", marker="v"),
 ]
 
 PRESSURES = [
-    dict(cond="5 PSI",  label=r"$p_1$ 5 psi",  color=PAL5[0]),
-    dict(cond="10 PSI", label=r"$p_2$ 10 psi", color=PAL5[1]),
-    dict(cond="15 PSI", label=r"$p_3$ 15 psi", color=PAL5[2]),
-    dict(cond="20 PSI", label=r"$p_4$ 20 psi", color=PAL5[3]),
-    dict(cond="25 PSI", label=r"$p_5$ 25 psi", color=PAL5[4]),
+    dict(cond="5 PSI",  label=r"$p_1$ 5 psi",  color=PAL5[0], marker=MARK5[0]),
+    dict(cond="10 PSI", label=r"$p_2$ 10 psi", color=PAL5[1], marker=MARK5[1]),
+    dict(cond="15 PSI", label=r"$p_3$ 15 psi", color=PAL5[2], marker=MARK5[2]),
+    dict(cond="20 PSI", label=r"$p_4$ 20 psi", color=PAL5[3], marker=MARK5[3]),
+    dict(cond="25 PSI", label=r"$p_5$ 25 psi", color=PAL5[4], marker=MARK5[4]),
 ]
 
 SPEEDS = [
-    dict(cond="<5 rad/s",      label=r"$v_1$ <5 $rad\,s^{-1}$",      color=PAL5[0]),
-    dict(cond="5-6 rad/s",     label=r"$v_2$ 5–6 $rad\,s^{-1}$",     color=PAL5[1]),
-    dict(cond="6-7 rad/s",     label=r"$v_3$ 6–7 $rad\,s^{-1}$",     color=PAL5[2]),
-    dict(cond="7-7.5 rad/s",   label=r"$v_4$ 7–7.5 $rad\,s^{-1}$",   color=PAL5[3]),
-    dict(cond="7.5-8.5 rad/s", label=r"$v_5$ 7.5–8.5 $rad\,s^{-1}$", color=PAL5[4]),
+    dict(cond="<5 rad/s",      label=r"$v_1$ <5 $rad\,s^{-1}$",      color=PAL5[0], marker=MARK5[0]),
+    dict(cond="5-6 rad/s",     label=r"$v_2$ 5–6 $rad\,s^{-1}$",     color=PAL5[1], marker=MARK5[1]),
+    dict(cond="6-7 rad/s",     label=r"$v_3$ 6–7 $rad\,s^{-1}$",     color=PAL5[2], marker=MARK5[2]),
+    dict(cond="7-7.5 rad/s",   label=r"$v_4$ 7–7.5 $rad\,s^{-1}$",   color=PAL5[3], marker=MARK5[3]),
+    dict(cond="7.5-8.5 rad/s", label=r"$v_5$ 7.5–8.5 $rad\,s^{-1}$", color=PAL5[4], marker=MARK5[4]),
 ]
 
 
@@ -62,15 +63,15 @@ def main():
     dig = pd.read_csv(DATA / "digitized_braking_points.csv")
     s6_pts = dig[dig["condition"] == "Surface 6"].copy()
 
-    def get_slip_range(kind, cond):
+    def get_bins(kind, cond):
         if kind == "surface" and cond == "Gravel/Asphalt (S6)":
             bins = np.arange(-0.02, 0.12, 0.010)
             d = s6_pts.groupby(pd.cut(s6_pts["slip"], bins, include_lowest=True), observed=True)[["slip", "accel"]].mean().dropna()
-            return float(d["slip"].min()), float(d["slip"].max())
+            return d["slip"].to_numpy(), d["accel"].to_numpy()
         sub = agg[(agg["kind"] == kind) & (agg["condition"] == cond)].sort_values("slip")
         min_runs = min(2, int(sub["n_total_runs"].iloc[0])) if kind == "speed" else 2
         sub = sub[sub["n_runs_in_bin"] >= min_runs]
-        return float(sub["slip"].min()), float(sub["slip"].max())
+        return sub["slip"].to_numpy(), sub["accel"].to_numpy()
 
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
@@ -101,10 +102,15 @@ def main():
         sub_fits = fits[fits["figure"] == p["fig_key"]].set_index("condition")
         for it in p["items"]:
             row = sub_fits.loc[it["cond"]]
-            s_min, s_max = get_slip_range(p["kind"], it["cond"])
-            sg = np.linspace(s_min, s_max, 180)
+            s_b, a_b = get_bins(p["kind"], it["cond"])
+            ax.plot(
+                s_b, a_b,
+                marker=it["marker"], linestyle="none",
+                mfc="white", mec=it["color"], ms=4.2, mew=1.1, zorder=2,
+            )
+            sg = np.linspace(float(s_b.min()), float(s_b.max()), 180)
             y = burckhardt(sg, float(row["A"]), float(row["B"]), float(row["C"]), float(row["s0"]))
-            ax.plot(sg, y, color=it["color"], lw=2.2, ls="-", label=it["label"])
+            ax.plot(sg, y, color=it["color"], lw=2.2, ls="-", label=it["label"], zorder=3)
 
         ax.set_xlim(*p["xlim"])
         ax.set_xticks(p["xticks"])
