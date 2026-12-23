@@ -1,6 +1,6 @@
 """
 Combined 1x3 3D Braking Friction figure (Speed | Pressure | Surface):
-  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (continuous 360° rotate-and-stop loop)
+  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (continuous simultaneous sweep + 360° rotate-and-stop loop)
 """
 import sys
 from pathlib import Path
@@ -202,10 +202,8 @@ def capture_frame(fig):
 def main():
     specs = prepare_panels()
 
-    # Continuous 360-deg eased rotate-and-stop loop (infinite loop, no PNG output)
+    # Continuous simultaneous sweep + 360-deg eased rotate-and-stop loop (infinite loop, no PNG output)
     fig, axes = build_figure(specs, dpi=110)
-    for ax, sp in zip(axes, specs):
-        draw_panel(ax, sp["series"], s_cutoff=None)
 
     frames = []
     durations = []
@@ -213,10 +211,15 @@ def main():
         t = i / (N_FRAMES - 1)
         ease = 0.5 * (1.0 - np.cos(np.pi * t))
         azim = -52.0 + 360.0 * ease
-        for ax in axes:
+        temps = []
+        for ax, sp in zip(axes, specs):
             ax.view_init(elev=22.0, azim=azim)
+            s_curr = None if i == N_FRAMES - 1 else sp["s_start"] + (sp["s_end"] - sp["s_start"]) * t
+            temps.extend(draw_panel(ax, sp["series"], s_cutoff=s_curr))
         frames.append(capture_frame(fig))
         durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
+        for art in temps:
+            art.remove()
     plt.close(fig)
 
     gif_out = FIGS / "fig11_combined_braking_3d.gif"
