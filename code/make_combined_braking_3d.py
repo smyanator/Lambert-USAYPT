@@ -51,7 +51,7 @@ SPEEDS = [
     dict(cond="7.5-8.5 rad/s", y=7.765, tick="7.77", color=PAL5[4], marker=MARK5[4]),
 ]
 
-INCLUDE_SURFACE = False
+INCLUDE_SURFACE = True
 
 DURATION_MS = 130
 N_FRAMES_TURN = 160
