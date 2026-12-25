@@ -27,12 +27,12 @@ PAL5 = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00"]
 MARK5 = ["o", "s", "^", "D", "v"]
 
 SURFACES = [
-    dict(cond="Concrete sidewalk (S2)", y=0.00802, tick="Concrete",  crr="0.0080", color="#E69F00", marker="s"),
-    dict(cond="School hallway (S1)",    y=0.00982, tick="Hallway",   crr="0.0098", color="#D55E00", marker="v"),
-    dict(cond="Classroom floor (S3)",   y=0.01027, tick="Classroom", crr="0.0103", color="#CC79A7", marker="D"),
-    dict(cond="Grass (S4)",             y=0.03269, tick="Grass",     crr="0.0327", color="#0072B2", marker="o"),
-    dict(cond="Turf (S5)",              y=0.04155, tick="Turf",      crr="0.0416", color="#009E73", marker="^"),
-    dict(cond="Gravel/Asphalt (S6)",    y=0.04733, tick="Gravel",    crr="0.0473", color="#000000", marker="P"),
+    dict(cond="School hallway (S1)",    y=0.446, tick="Hallway",   mu="0.446", color="#D55E00", marker="v"),
+    dict(cond="Classroom floor (S3)",   y=0.584, tick="Classroom", mu="0.584", color="#CC79A7", marker="D"),
+    dict(cond="Turf (S5)",              y=0.636, tick="Turf",      mu="0.636", color="#009E73", marker="^"),
+    dict(cond="Gravel/Asphalt (S6)",    y=0.665, tick="Gravel",    mu="0.665", color="#000000", marker="P"),
+    dict(cond="Concrete sidewalk (S2)", y=0.766, tick="Concrete",  mu="0.766", color="#E69F00", marker="s"),
+    dict(cond="Grass (S4)",             y=0.770, tick="Grass",     mu="0.770", color="#0072B2", marker="o"),
 ]
 
 PRESSURES = [
@@ -111,10 +111,10 @@ def prepare_panels():
     if INCLUDE_SURFACE:
         specs.append(dict(
             tag="C", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
-            xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(0.002, 0.053),
-            yticks=[0.01, 0.02, 0.03, 0.04, 0.05],
-            yticklabels=["0.01", "0.02", "0.03", "0.04", "0.05"],
-            ylabel=r"Rolling resistance ($C_{rr}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+            xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(0.40, 0.82),
+            yticks=[0.4, 0.5, 0.6, 0.7, 0.8],
+            yticklabels=["0.4", "0.5", "0.6", "0.7", "0.8"],
+            ylabel=r"Friction coefficient ($\mu_k$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
             s_start=-0.015, s_end=0.270, ylabelpad=8, ytick_size=8.5,
         ))
 
@@ -145,8 +145,10 @@ def build_figure(specs, dpi):
         fig = plt.figure(figsize=(245 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
         fig.subplots_adjust(left=0.02, right=0.92, bottom=0.04, top=0.82, wspace=0.08)
     else:
-        fig = plt.figure(figsize=(340 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
-        fig.subplots_adjust(left=0.015, right=0.945, bottom=0.04, top=0.80, wspace=0.06)
+        fig = plt.figure(figsize=(340 / 25.4, 160 / 25.4), dpi=dpi, facecolor="white")
+        fig.subplots_adjust(left=0.015, right=0.945, bottom=0.06, top=0.74, wspace=0.06)
+        fig.suptitle("B.F: Linear Acceleration vs. Slip Ratio", fontsize=15.0, fontweight="bold", y=0.975)
+        fig.text(0.012, 0.012, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
 
     axes = []
     for idx, sp in enumerate(specs):
@@ -173,7 +175,7 @@ def build_figure(specs, dpi):
             if sp["kind"] == "pressure":
                 lbl = f"{it['tick']} psi"
             elif sp["kind"] == "surface":
-                lbl = f"{it['tick']} ({it['crr']})"
+                lbl = f"{it['tick']} ({it['mu']})"
             elif sp["kind"] == "speed":
                 lbl = f"{it['tick']} rad/s"
             else:
@@ -303,6 +305,10 @@ def main():
     )
     sz = gif_out.stat().st_size / (1024 * 1024)
     print(f"wrote {gif_out.name} | frames={len(frames)}, dur={sum(durations)/1000:.2f} s, size={sz:.2f} MB")
+
+    sys.path.insert(0, str(HERE))
+    from trim_gif_whitespace import trim_gif
+    trim_gif(gif_out)
 
 
 if __name__ == "__main__":

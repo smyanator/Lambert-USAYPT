@@ -4,7 +4,7 @@ Unified 3-panel rolling friction figure (with ±1 SD error bars):
 
 Matches the layout and style of fig11:
   - Panel A: Height (angular acceleration vs. ramp height)
-  - Panel B: Surface (angular acceleration vs. rolling resistance coefficient C_rr, r = 0.33 m)
+  - Panel B: Surface (angular acceleration vs. kinetic friction coefficient mu_k, 2 regime trendlines)
   - Panel C: Pressure (angular acceleration vs. tire pressure, inverse a + b/p fit)
 
 Reuses data loading and fits from data/friction_on_a_roll/Linear Regression.xlsx
@@ -33,7 +33,7 @@ FIGS.mkdir(parents=True, exist_ok=True)
 XLSX = DATA / "Linear Regression.xlsx"
 MU_CSV = DATA / "measured_surface_mu.csv"
 
-INCLUDE_SURFACE = False
+INCLUDE_SURFACE = True
 
 WHEEL_RADIUS_M = 0.33
 G_ACCEL = 9.81
@@ -100,12 +100,16 @@ def main():
     mu_lookup = pd.read_csv(MU_CSV).set_index("surface")
 
     ps.apply_style("poster")
+    matplotlib.rcParams["figure.constrained_layout.use"] = False
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
     n_cols = 3 if INCLUDE_SURFACE else 2
     width_mm = 340 if INCLUDE_SURFACE else 240
-    fig, axes = ps.subplots(1, n_cols, width_mm=width_mm, height_mm=135, sharey=False)
+    fig, axes = ps.subplots(1, n_cols, width_mm=width_mm, height_mm=148, sharey=False)
+    fig.subplots_adjust(left=0.06, right=0.985, bottom=0.17, top=0.73, wspace=0.18)
+    fig.suptitle("R.F: Angular Acceleration vs. Each Variable", fontsize=15.0, fontweight="bold", y=0.97)
+    fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
 
     # --- Panel A: Height ---
     ax = axes[0]
@@ -141,46 +145,63 @@ def main():
     )
 
     if INCLUDE_SURFACE:
-        # --- Panel B: Surface (angular acceleration vs. C_rr) ---
+        # --- Panel B: Surface (angular acceleration vs. mu_k, Rigid vs. Deformable regimes) ---
         ax = axes[1]
         s_groups = parse_trials(wb["Surface Testing"], "SC")
         s_rows = []
         for gid, meta in SURFACE_MAP.items():
             vals = np.array(s_groups[gid], dtype=float)
-            mean_aa = float(vals.mean())
-            sd_aa = float(vals.std(ddof=1))
-            crr = mean_aa * DEG_TO_CRR
+            mu_k = float(mu_lookup.loc[meta["mu_key"], "mu_k_mean"])
             s_rows.append(dict(
                 name=meta["name"], color=meta["color"], marker=meta["marker"],
-                regime=meta["regime"], crr=crr, mean=mean_aa, sd=sd_aa,
+                regime=meta["regime"], mu_k=mu_k, mean=float(vals.mean()), sd=float(vals.std(ddof=1)),
             ))
-        s_rows.sort(key=lambda r: r["crr"])
-        xs = np.array([r["crr"] for r in s_rows], dtype=float)
+        s_rows.sort(key=lambda r: r["mu_k"])
+        xs = np.array([r["mu_k"] for r in s_rows], dtype=float)
         ys = np.array([r["mean"] for r in s_rows], dtype=float)
-        sl_crr, int_crr, r2_crr, rmse_crr = ols_line(xs, ys)
 
-        print(f"Surface (alpha vs C_rr, r={WHEEL_RADIUS_M} m, g={G_ACCEL} m/s^2):")
+        rigid_r = [r for r in s_rows if r["regime"] == "Rigid"]
+        deform_r = [r for r in s_rows if r["regime"] == "Deformable"]
+        sl_rig, int_rig, r2_rig, rmse_rig = ols_line(
+            np.array([r["mu_k"] for r in rigid_r]), np.array([r["mean"] for r in rigid_r])
+        )
+        sl_def, int_def, r2_def, rmse_def = ols_line(
+            np.array([r["mu_k"] for r in deform_r]), np.array([r["mean"] for r in deform_r])
+        )
+
+        print("Surface (alpha vs mu_k, two-regime):")
         for r in s_rows:
-            print(f"  {r['name']:10s} [{r['regime']:10s}] C_rr = {r['crr']:.5f} | alpha = {r['mean']:.2f} ± {r['sd']:.2f} deg/s^2")
-        print(f"Surface OLS (alpha vs C_rr): alpha = {sl_crr:.2f} * C_rr + {int_crr:.4f}, R^2 = {r2_crr:.4f}, RMSE = {rmse_crr:.4f}")
+            print(f"  {r['name']:10s} [{r['regime']:10s}] mu_k = {r['mu_k']:.3f} | alpha = {r['mean']:.2f} ± {r['sd']:.2f} deg/s^2")
+        print(f"  Within Rigid OLS:      alpha = {sl_rig:.4f} * mu_k + {int_rig:.4f}, R^2 = {r2_rig:.4f}, RMSE = {rmse_rig:.4f}")
+        print(f"  Within Deformable OLS: alpha = {sl_def:.4f} * mu_k + {int_def:.4f}, R^2 = {r2_def:.4f}, RMSE = {rmse_def:.4f}")
 
-        xg_s = np.linspace(xs.min() - 0.003, xs.max() + 0.003, 100)
-        ax.plot(xg_s, sl_crr * xg_s + int_crr, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
+        x_rig = np.array([r["mu_k"] for r in rigid_r], dtype=float)
+        x_def = np.array([r["mu_k"] for r in deform_r], dtype=float)
+        xg_rig = np.linspace(x_rig.min() - 0.025, x_rig.max() + 0.025, 100)
+        xg_def = np.linspace(x_def.min() - 0.025, x_def.max() + 0.025, 100)
+        ax.plot(xg_rig, sl_rig * xg_rig + int_rig, color="#0072B2", ls="--", lw=1.9, zorder=2)
+        ax.plot(xg_def, sl_def * xg_def + int_def, color="#D55E00", ls="--", lw=1.9, zorder=2)
 
         for r in s_rows:
             ax.errorbar(
-                r["crr"], r["mean"], yerr=r["sd"],
+                r["mu_k"], r["mean"], yerr=r["sd"],
                 fmt=r["marker"], color=r["color"], ecolor=r["color"],
                 mfc="white", mec=r["color"], ms=6.2, mew=1.5,
                 elinewidth=1.4, capsize=3.2,
                 label=r["name"], zorder=3,
             )
-        ax.set_xlim(0.002, 0.053)
-        ax.set_xticks([0.01, 0.02, 0.03, 0.04, 0.05])
+        ax.set_xlim(0.38, 0.82)
+        ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
         ax.set_ylim(0, 100)
         ax.set_yticks([0, 20, 40, 60, 80, 100])
-        ax.set_xlabel(r"Rolling resistance ($C_{rr}$)")
+        ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
+        handles, _ = ax.get_legend_handles_labels()
+        handles.extend([
+            mlines.Line2D([], [], color="#0072B2", ls="--", lw=1.9, label="Rigid fit"),
+            mlines.Line2D([], [], color="#D55E00", ls="--", lw=1.9, label="Deform. fit"),
+        ])
         ax.legend(
+            handles=handles,
             title="Surface",
             loc="lower center", bbox_to_anchor=(0.5, 1.03),
             ncol=4, columnspacing=0.8, handlelength=1.3,
