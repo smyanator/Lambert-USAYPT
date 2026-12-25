@@ -146,7 +146,7 @@ def build_figure(specs, dpi):
     else:
         fig = plt.figure(figsize=(12.8, 7.2), dpi=dpi, facecolor="white")
         fig.subplots_adjust(left=0.01, right=0.945, bottom=0.055, top=0.77, wspace=0.07)
-        fig.suptitle("B.F: Linear Acceleration vs. Slip Ratio", fontsize=22.0, fontweight="bold", y=0.95)
+        fig.suptitle("B.F: Linear Acceleration vs. Slip Ratio", fontsize=28.0, fontweight="bold", y=0.915)
         fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 
     axes = []
