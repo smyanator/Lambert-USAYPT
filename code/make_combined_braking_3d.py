@@ -1,5 +1,5 @@
 """
-Combined 1x3 3D Braking Friction figure (Speed | Pressure | Surface):
+Combined 1x3 3D Braking Friction figure (Speed | Surface | Pressure):
   figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (1 sweep+spin intro + 4 slow turntable-and-stop turns, ~115 s loop)
 """
 import sys
@@ -101,22 +101,22 @@ def prepare_panels():
             ylabel=r"Speed ($rad\,s^{-1}$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
             s_start=0.000, s_end=0.405, ylabelpad=8, ytick_size=8.5,
         ),
-        dict(
-            tag="B", title="Pressure", kind="pressure", fig_key="Figure 2 (Pressure)", items=PRESSURES,
-            xlim=(-0.035, 0.22), xticks=[0.00, 0.10, 0.20], ylim=(3.0, 27.0),
-            ylabel="Pressure (psi)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
-            s_start=-0.025, s_end=0.210, ylabelpad=6, ytick_size=9.0,
-        ),
     ]
     if INCLUDE_SURFACE:
         specs.append(dict(
-            tag="C", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
+            tag="B", title="Surface", kind="surface", fig_key="Figure 1 (Surface)", items=SURFACES,
             xlim=(-0.02, 0.285), xticks=[0.00, 0.10, 0.20], ylim=(0.40, 0.82),
             yticks=[0.4, 0.5, 0.6, 0.7, 0.8],
             yticklabels=["0.4", "0.5", "0.6", "0.7", "0.8"],
             ylabel=r"Friction coefficient ($\mu_k$)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
             s_start=-0.015, s_end=0.270, ylabelpad=8, ytick_size=8.5,
         ))
+    specs.append(dict(
+        tag="C" if INCLUDE_SURFACE else "B", title="Pressure", kind="pressure", fig_key="Figure 2 (Pressure)", items=PRESSURES,
+        xlim=(-0.035, 0.22), xticks=[0.00, 0.10, 0.20], ylim=(3.0, 27.0),
+        ylabel="Pressure (psi)", zlim=(0, 4.2), zticks=[0, 1, 2, 3, 4],
+        s_start=-0.025, s_end=0.210, ylabelpad=6, ytick_size=9.0,
+    ))
 
     for sp in specs:
         sub_fits = fits[fits["figure"] == sp["fig_key"]].set_index("condition")
