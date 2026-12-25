@@ -110,7 +110,7 @@ def main():
     fig, axes = ps.subplots(1, n_cols, width_mm=width_mm, height_mm=height_mm, sharey=False)
     fig.patch.set_facecolor("white")
     fig.subplots_adjust(left=0.068, right=0.985, bottom=0.135, top=0.78, wspace=0.16)
-    fig.suptitle("R.F: Angular Acceleration vs. Each Variable", fontsize=17.5, fontweight="bold", y=0.965)
+    fig.suptitle("R.F: Angular Acceleration vs. Each Variable", fontsize=22.0, fontweight="bold", y=0.97)
     fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 
     # --- Panel A: Height ---

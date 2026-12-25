@@ -243,7 +243,7 @@ def build_dual_axis_fig22(data):
 
     fig = plt.figure(figsize=(12.8, 7.2), dpi=GIF_DPI, facecolor="white")
     ax1 = fig.add_subplot(111, projection="3d")
-    fig.subplots_adjust(left=0.055, right=0.925, bottom=0.04, top=0.86)
+    fig.subplots_adjust(left=0.055, right=0.925, bottom=0.04, top=0.83)
     style_3d_axes(ax1)
     ax1.set_box_aspect((1.48, 1.15, 0.88), zoom=1.18)
 
@@ -290,12 +290,12 @@ def build_dual_axis_fig22(data):
         mlines.Line2D([], [], color=COLOR_W, lw=2.6, marker="s", mfc="white", mec=COLOR_W,
                       ms=6.2, mew=1.6, label=r"Work against motion (Fit, Mean $\pm$ SD)"),
     ]
+    fig.suptitle("Angular Acceleration & Work vs. Deformation & Pressure", fontsize=22.0, fontweight="bold", y=0.95)
     fig.legend(
         handles=handles,
-        title="Angular Acceleration and Work Against Motion vs. Deformation & Pressure",
-        loc="upper center", bbox_to_anchor=(0.5, 0.985),
+        loc="upper center", bbox_to_anchor=(0.5, 0.89),
         ncol=2, columnspacing=1.5, handlelength=2.0,
-        fontsize=11.5, title_fontsize=14.0, frameon=False,
+        fontsize=11.5, frameon=False,
     )
     fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 

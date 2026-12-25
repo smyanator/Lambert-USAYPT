@@ -145,8 +145,8 @@ def build_figure(specs, dpi):
         fig.subplots_adjust(left=0.02, right=0.92, bottom=0.04, top=0.82, wspace=0.08)
     else:
         fig = plt.figure(figsize=(12.8, 7.2), dpi=dpi, facecolor="white")
-        fig.subplots_adjust(left=0.01, right=0.945, bottom=0.055, top=0.73, wspace=0.07)
-        fig.suptitle("B.F: Linear Acceleration vs. Slip Ratio", fontsize=17.5, fontweight="bold", y=0.965)
+        fig.subplots_adjust(left=0.01, right=0.945, bottom=0.055, top=0.77, wspace=0.07)
+        fig.suptitle("B.F: Linear Acceleration vs. Slip Ratio", fontsize=22.0, fontweight="bold", y=0.95)
         fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 
     axes = []
@@ -170,43 +170,24 @@ def build_figure(specs, dpi):
         if idx == n_panels - 1:
             ax.set_zlabel(r"Acceleration ($m\,s^{-2}$)", labelpad=5, fontsize=11.5)
 
-        handles = []
-        for it in sp["items"]:
-            if sp["kind"] == "pressure":
-                lbl = f"{it['tick']} psi"
-            elif sp["kind"] == "surface":
-                lbl = f"{it['tick']} ({it['mu']})"
-            elif sp["kind"] == "speed":
-                lbl = f"{it['tick']} rad/s"
-            else:
-                lbl = it["tick"]
-            handles.append(mlines.Line2D(
-                [], [], color=it["color"], lw=2.2,
-                marker=it["marker"], mfc="white", mec=it["color"],
-                ms=5.0, mew=1.2, label=lbl,
-            ))
         if sp["kind"] == "surface":
+            handles = [
+                mlines.Line2D(
+                    [], [], color=it["color"], lw=2.2,
+                    marker=it["marker"], mfc="white", mec=it["color"],
+                    ms=5.0, mew=1.2, label=it["tick"],
+                )
+                for it in sp["items"]
+            ]
             leg = ax.legend(
-                handles=handles, title=sp["title"], title_fontsize=14.0,
-                loc="lower center", bbox_to_anchor=(0.5, 0.98),
-                ncol=2, columnspacing=0.9, handlelength=1.4,
-                fontsize=9.4, frameon=False,
-            )
-        elif sp["kind"] == "speed":
-            leg = ax.legend(
-                handles=handles, title=sp["title"], title_fontsize=14.0,
-                loc="lower center", bbox_to_anchor=(0.5, 0.98),
-                ncol=3, columnspacing=0.7, handlelength=1.3,
-                fontsize=9.4, frameon=False,
-            )
-        else:
-            leg = ax.legend(
-                handles=handles, title=sp["title"], title_fontsize=14.0,
-                loc="lower center", bbox_to_anchor=(0.5, 0.98),
+                handles=handles, title=sp["title"], title_fontsize=14.5,
+                loc="lower center", bbox_to_anchor=(0.5, 0.99),
                 ncol=3, columnspacing=0.9, handlelength=1.4,
                 fontsize=9.8, frameon=False,
             )
-        leg.get_title().set_fontweight("bold")
+            leg.get_title().set_fontweight("bold")
+        else:
+            ax.set_title(sp["title"], fontsize=14.5, fontweight="bold", y=1.06, pad=2)
         axes.append(ax)
 
     return fig, axes
