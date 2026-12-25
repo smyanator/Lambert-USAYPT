@@ -132,7 +132,7 @@ def make_fig7(df):
     y = d["ln_pressure"].to_numpy()
 
     setup_style()
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(4.0, 25.0, 200)
@@ -179,7 +179,7 @@ def make_fig8(df):
     print(f"  Exp decay: y = {a:.5f} + {b:.5f} * exp(-{c:.4f} * p), R^2 = {r2:.4f}, RMSE = {rmse:.5f} m")
 
     setup_style()
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(0.0, 25.0, 200)
@@ -215,7 +215,7 @@ def make_fig9(df):
     print(f"  OLS: alpha = {slope:.4f} * vdef + {intercept:.4f}, R^2 = {r2:.4f}, RMSE = {rmse:.4f} rad s^-2")
 
     setup_style()
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(x.min() - 0.0015, x.max() + 0.0015, 100)
@@ -252,7 +252,7 @@ def make_fig10(df):
     print(f"  OLS: alpha = {slope:.4f} * def2 + {intercept:.4f}, R^2 = {r2:.4f}, RMSE = {rmse:.4f} rad s^-2")
 
     setup_style()
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(x.min() - 0.004, x.max() + 0.004, 100)

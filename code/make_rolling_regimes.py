@@ -72,7 +72,7 @@ def main():
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     ax.axhspan(10.0, 21.5, color="#0072B2", alpha=0.09, zorder=0)

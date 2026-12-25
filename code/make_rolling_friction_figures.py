@@ -129,7 +129,7 @@ def make_height_fig(ws):
     print(f"Height OLS (on means, n={len(x)}): alpha = {slope:.4f} * h + {intercept:.4f}, R^2 = {r2:.4f}, RMSE = {rmse:.4f}")
 
     setup_style()
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(x.min() - 0.01, x.max() + 0.01, 100)
@@ -193,7 +193,7 @@ def make_pressure_fig(ws):
     print(f"Pressure OLS inverse (on means, n={len(x)}): alpha = {inv_a:.4f} + {inv_b:.4f} / p, R^2 = {r2_inv:.4f}, RMSE = {rmse_inv:.4f}")
 
     setup_style()
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(x.min() - 1.5, x.max() + 1.5, 150)
@@ -252,7 +252,7 @@ def make_surface_fig(ws, mu_df):
     print(f"Surface OLS (mu_k, n={len(rows)}): alpha = {sl_k:.4f} * mu_k + {int_k:.4f}, R^2 = {r2_k:.4f}, RMSE = {rmse_k:.4f}")
 
     setup_style()
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(mu_k_arr.min() - 0.03, mu_k_arr.max() + 0.03, 100)

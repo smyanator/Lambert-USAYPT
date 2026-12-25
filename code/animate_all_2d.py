@@ -1,8 +1,10 @@
 """
-Unified play-once left-to-right progressive sweep GIF generator for ALL 2D PNGs
-in figures/friction_on_a_roll/ and figures/standing_waves/ (excluding *_3d.png).
+Unified play-once left-to-right progressive sweep GIF generator for 2D figures
+in exact HD 16:9 widescreen (1280x720) for PowerPoint:
+  - 100 frames, 83 ms/frame (~8.3 s progressive reveal), 2500 ms final hold
+  - 256-color shared adaptive palette (crisp, tiny file size, play-once)
 
-Automatically detects the exact inner axis rectangle(s) inside the black spines
+Automatically detects the exact inner axis rectangle(s) inside the dark spines
 of every 1-panel, 1x2, and 1x3 figure so titles, legends, spines, and axis labels
 stay crisp and static while data, error bars, and trendlines reveal smoothly.
 """
@@ -17,10 +19,12 @@ FIG_DIRS = [
     ROOT / "figures" / "standing_waves",
 ]
 
+TARGET_WIDTH = 1280
+TARGET_HEIGHT = 720
 N_SWEEP = 100
-DURATION_MS = 83       # ~12 fps (~8.3 s sweep)
-FINAL_HOLD_MS = 2000   # 2.0 s hold on completed graph
-TARGET_WIDTH = 1080    # Crisp PowerPoint size, fast rendering
+DURATION_MS = 83
+FINAL_HOLD_MS = 2500
+GIF_COLORS = 256
 
 
 def detect_plot_boxes(arr_rgb):
@@ -28,13 +32,11 @@ def detect_plot_boxes(arr_rgb):
     h, w, _ = arr_rgb.shape
     dark = (arr_rgb[:, :, 0] < 110) & (arr_rgb[:, :, 1] < 110) & (arr_rgb[:, :, 2] < 110)
 
-    # Vertical runs >= 35% of image height identify left/right panel spines
     col_frac = dark.mean(axis=0)
     v_cols = np.where(col_frac > 0.35)[0]
     if len(v_cols) < 2:
         raise RuntimeError(f"Could not detect vertical spines (found {len(v_cols)} cols)")
 
-    # Group contiguous spine columns into spine bands
     v_groups = []
     for c in v_cols:
         if not v_groups or c > v_groups[-1][-1] + 8:
@@ -65,43 +67,58 @@ def detect_plot_boxes(arr_rgb):
     return boxes
 
 
-def make_2d_sweep_gif(png_path):
-    im = Image.open(png_path).convert("RGB")
+def _fit_to_16x9(im, orig_boxes):
+    """Fit input PNG into exact 1280x720 centered on white; map plot boxes."""
     w0, h0 = im.size
-    # Detect spines at full resolution before downsampling so thin spines never soften out
-    orig_boxes = detect_plot_boxes(np.asarray(im))
+    scale = min(TARGET_WIDTH / float(w0), TARGET_HEIGHT / float(h0))
+    rw = int(round(w0 * scale))
+    rh = int(round(h0 * scale))
+    im_r = im.resize((rw, rh), Image.Resampling.LANCZOS)
 
-    scale = TARGET_WIDTH / float(w0)
-    new_w = TARGET_WIDTH
-    new_h = int(round(h0 * scale))
-    im_r = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    ox = (TARGET_WIDTH - rw) // 2
+    oy = (TARGET_HEIGHT - rh) // 2
+    canvas = Image.new("RGB", (TARGET_WIDTH, TARGET_HEIGHT), (255, 255, 255))
+    canvas.paste(im_r, (ox, oy))
+
     boxes = [
-        (int(np.ceil(x0 * scale)) + 1, int(np.ceil(y0 * scale)) + 1,
-         int(np.floor(x1 * scale)) - 1, int(np.floor(y1 * scale)) - 1)
+        (
+            ox + int(np.ceil(x0 * scale)) + 1,
+            oy + int(np.ceil(y0 * scale)) + 1,
+            ox + int(np.floor(x1 * scale)) - 1,
+            oy + int(np.floor(y1 * scale)) - 1,
+        )
         for (x0, y0, x1, y1) in orig_boxes
     ]
-    arr = np.asarray(im_r)
+    return canvas, boxes
 
-    # Blank base image: keep spines, ticks/labels/titles/legends untouched, fill inner box(es) white
+
+def make_2d_sweep_gif(png_path):
+    png_path = Path(png_path)
+    im = Image.open(png_path).convert("RGB")
+    orig_boxes = detect_plot_boxes(np.asarray(im))
+    full_img, boxes = _fit_to_16x9(im, orig_boxes)
+    arr = np.asarray(full_img)
+
     blank = arr.copy()
     for (x0, y0, x1, y1) in boxes:
         blank[y0:y1 + 1, x0:x1 + 1] = 255
 
-    # Build shared adaptive palette from the final frame so colours never shift
-    pal_ref = im_r.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+    pal_ref = full_img.quantize(colors=GIF_COLORS, method=Image.Quantize.MEDIANCUT)
 
-    frames = []
-    durations = []
-    for f in range(N_SWEEP):
-        t = f / float(N_SWEEP - 1)
-        frame_arr = blank.copy()
-        for (x0, y0, x1, y1) in boxes:
-            x_end = int(round(x0 + (x1 - x0) * t))
-            if x_end >= x0:
-                frame_arr[y0:y1 + 1, x0:x_end + 1] = arr[y0:y1 + 1, x0:x_end + 1]
-        fr_img = Image.fromarray(frame_arr).quantize(palette=pal_ref, dither=Image.Dither.NONE)
-        frames.append(fr_img)
-        durations.append(DURATION_MS if f < N_SWEEP - 1 else FINAL_HOLD_MS)
+    frames, durations = [], []
+    for i in range(N_SWEEP):
+        t = i / float(N_SWEEP - 1)
+        if i == N_SWEEP - 1:
+            sw_img = full_img
+        else:
+            frame_arr = blank.copy()
+            for (x0, y0, x1, y1) in boxes:
+                x_end = int(round(x0 + (x1 - x0) * t))
+                if x_end >= x0:
+                    frame_arr[y0:y1 + 1, x0:x_end + 1] = arr[y0:y1 + 1, x0:x_end + 1]
+            sw_img = Image.fromarray(frame_arr)
+        frames.append(sw_img.quantize(palette=pal_ref, dither=Image.Dither.NONE))
+        durations.append(DURATION_MS if i < N_SWEEP - 1 else FINAL_HOLD_MS)
 
     out_path = png_path.with_suffix(".gif")
     frames[0].save(
@@ -109,7 +126,7 @@ def make_2d_sweep_gif(png_path):
         duration=durations, optimize=True,
     )
     sz = out_path.stat().st_size / (1024 * 1024)
-    print(f"wrote {out_path.name:40s} | panels={len(boxes)} | frames={len(frames)} | size={sz:.2f} MB")
+    print(f"wrote {out_path.name:40s} | {TARGET_WIDTH}x{TARGET_HEIGHT} | panels={len(boxes)} | frames={len(frames)} | dur={sum(durations)/1000:.2f} s | size={sz:.2f} MB")
 
 
 def main():
@@ -118,7 +135,7 @@ def main():
         for p in sorted(d.glob("*.png")):
             if not p.stem.endswith("_3d"):
                 pngs.append(p)
-    print(f"Animating {len(pngs)} 2D figures...")
+    print(f"Animating {len(pngs)} 2D figures ({TARGET_WIDTH}x{TARGET_HEIGHT}, sweep-only)...")
     for p in pngs:
         make_2d_sweep_gif(p)
 

@@ -69,7 +69,7 @@ def main():
     se = np.sqrt(np.diag(cov))
 
     ps.apply_style("poster")
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
     mg = np.linspace(18, 104, 200)
     ax.plot(mg, a_fit * mg ** b_fit, color=ps.GREY55, ls="--", lw=1.8,
@@ -112,7 +112,7 @@ def main():
     rmse_2 = float(np.sqrt(np.mean((y_m - (lr_m.intercept + lr_m.slope * x_m)) ** 2)))
 
     ps.apply_style("poster")
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
     xg = np.linspace(25, 200, 200)
     ax.plot(xg, lr_m.intercept + lr_m.slope * xg, color=ps.GREY55, ls="--", lw=1.8,
@@ -155,7 +155,7 @@ def main():
     rmse_3 = float(np.sqrt(np.mean((y_l - (lr_l.intercept + lr_l.slope * x_l)) ** 2)))
 
     ps.apply_style("poster")
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
     xg_l = np.linspace(0.54, 0.85, 120)
     ax.plot(xg_l, lr_l.intercept + lr_l.slope * xg_l, color=ps.GREY55, ls="--", lw=1.8,

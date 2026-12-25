@@ -58,7 +58,7 @@ DURATION_MS = 130
 N_FRAMES_TURN = 160
 FINAL_HOLD_MS = 2500
 N_EXTRA_TURNS = 4
-DPI = 105
+DPI = 80
 GIF_COLORS = 128
 
 
@@ -209,10 +209,11 @@ def main():
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig = plt.figure(figsize=(185 / 25.4, 145 / 25.4), dpi=DPI, facecolor="white")
+    fig = plt.figure(figsize=(12.8, 7.2), dpi=DPI, facecolor="white")
     ax = fig.add_subplot(111, projection="3d")
-    fig.subplots_adjust(left=0.04, right=0.92, bottom=0.05, top=0.87)
+    fig.subplots_adjust(left=0.03, right=0.93, bottom=0.04, top=0.86)
     style_3d_axes(ax)
+    ax.set_box_aspect((1.48, 1.15, 0.88), zoom=1.18)
 
     ax.set_xlim(-0.5, 25.5)
     ax.set_xticks([0, 5, 10, 15, 20, 25])
@@ -220,21 +221,23 @@ def main():
     ax.set_yticks([0.01, 0.02, 0.03, 0.04])
     ax.set_zlim(0.0, 320.0)
     ax.set_zticks([0, 100, 200, 300])
-    ax.set_xlabel("Tire pressure (psi)", labelpad=8)
-    ax.set_ylabel(r"Deformation ($m$)", labelpad=10)
-    ax.set_zlabel("Work against motion (J)", labelpad=8)
+    ax.tick_params(axis="both", labelsize=11.0, pad=3)
+    ax.tick_params(axis="z", labelsize=11.0, pad=4)
+    ax.set_xlabel("Tire pressure (psi)", labelpad=9, fontsize=13.0)
+    ax.set_ylabel(r"Deformation ($m$)", labelpad=11, fontsize=13.0)
+    ax.set_zlabel("Work against motion (J)", labelpad=10, fontsize=13.0)
 
     handles = [
-        mlines.Line2D([], [], color="#D55E00", lw=2.4, label="Fit"),
+        mlines.Line2D([], [], color="#D55E00", lw=2.6, label="Fit"),
         mlines.Line2D([], [], color="#0072B2", marker="o", mfc="white", mec="#0072B2",
-                      ms=6.0, mew=1.5, ls="none", label=r"Measured (Mean $\pm$ SD)"),
+                      ms=6.8, mew=1.7, ls="none", label=r"Measured (Mean $\pm$ SD)"),
     ]
     fig.legend(
         handles=handles,
         title="Work Against Motion vs. Deformation and Tire Pressure",
         loc="upper center", bbox_to_anchor=(0.5, 0.98),
-        ncol=2, columnspacing=1.4, handlelength=1.8,
-        fontsize=10.2, title_fontsize=12.0, frameon=False,
+        ncol=2, columnspacing=1.5, handlelength=2.0,
+        fontsize=11.5, title_fontsize=14.5, frameon=False,
     )
 
     frames, durations = [], []
@@ -290,10 +293,11 @@ def main():
     )
     sz = out_path.stat().st_size / (1024 * 1024)
     print(f"wrote {out_path.name} | frames={len(frames)}, dur={sum(durations)/1000:.2f} s, size={sz:.2f} MB")
-
-    sys.path.insert(0, str(HERE))
-    from trim_gif_whitespace import trim_gif
-    trim_gif(out_path)
+    if sz > 48.0:
+        q96 = [f.convert("RGB").quantize(colors=96, method=Image.Quantize.MEDIANCUT) for f in frames]
+        q96[0].save(out_path, save_all=True, append_images=q96[1:], duration=durations, loop=0, optimize=True)
+        sz = out_path.stat().st_size / (1024 * 1024)
+        print(f"re-quantized {out_path.name} (96 colors) | size={sz:.2f} MB")
 
 
 if __name__ == "__main__":

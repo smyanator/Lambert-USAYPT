@@ -31,10 +31,10 @@ import pubstyle as ps
 from make_deformation_work_3d import DATA, FIGS, exp_decay, load_data
 from trim_gif_whitespace import trim_gif
 
-DURATION_MS = 130
-N_FRAMES_TURN = 160
+N_FRAMES = 100
+DURATION_MS = 83
 FINAL_HOLD_MS = 2500
-N_EXTRA_TURNS = 4
+GIF_DPI = 100
 GIF_COLORS = 128
 
 COLOR_AA = "#0072B2"
@@ -124,11 +124,10 @@ def load_combined_data():
 def save_animation(frames, durations, out_path):
     frames[0].save(
         out_path, save_all=True, append_images=frames[1:],
-        duration=durations, loop=0, optimize=True,
+        duration=durations, optimize=True,
     )
     sz = out_path.stat().st_size / (1024 * 1024)
     print(f"wrote {out_path.name} | frames={len(frames)}, dur={sum(durations)/1000:.2f} s, size={sz:.2f} MB")
-    trim_gif(out_path)
 
 
 def build_combined_fig21(data):
@@ -137,40 +136,43 @@ def build_combined_fig21(data):
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig = plt.figure(figsize=(245 / 25.4, 145 / 25.4), dpi=95, facecolor="white")
-    fig.subplots_adjust(left=0.03, right=0.91, bottom=0.05, top=0.83, wspace=0.14)
+    fig = plt.figure(figsize=(12.8, 7.2), dpi=GIF_DPI, facecolor="white")
+    fig.subplots_adjust(left=0.015, right=0.935, bottom=0.04, top=0.84, wspace=0.09)
 
     ax1 = fig.add_subplot(121, projection="3d")
     ax2 = fig.add_subplot(122, projection="3d")
     for ax in (ax1, ax2):
         style_3d_axes(ax)
+        ax.set_box_aspect((1.12, 1.05, 0.96), zoom=1.12)
         ax.set_xlim(-0.5, 25.5)
         ax.set_xticks([0, 5, 10, 15, 20, 25])
         ax.set_ylim(0.010, 0.042)
         ax.set_yticks([0.01, 0.02, 0.03, 0.04])
-        ax.set_xlabel("Tire pressure (psi)", labelpad=7)
-        ax.set_ylabel(r"Deformation ($m$)", labelpad=9)
+        ax.tick_params(axis="both", labelsize=10.5, pad=2)
+        ax.tick_params(axis="z", labelsize=10.5, pad=3)
+        ax.set_xlabel("Tire pressure (psi)", labelpad=8, fontsize=12.5)
+        ax.set_ylabel(r"Deformation ($m$)", labelpad=10, fontsize=12.5)
 
     ax1.set_zlim(0.0, 1.55)
     ax1.set_zticks([0.0, 0.5, 1.0, 1.5])
-    ax1.set_zlabel(r"Angular acceleration ($rad\,s^{-2}$)", labelpad=8)
-    ax1.set_title("Angular Acceleration", fontsize=12.5, fontweight="bold", y=1.08, pad=2)
+    ax1.set_zlabel(r"Angular acceleration ($rad\,s^{-2}$)", labelpad=8, fontsize=12.5)
+    ax1.set_title("Angular Acceleration", fontsize=14.5, fontweight="bold", y=1.08, pad=2)
 
     ax2.set_zlim(0.0, 320.0)
     ax2.set_zticks([0, 100, 200, 300])
-    ax2.set_zlabel("Work against motion (J)", labelpad=8)
-    ax2.set_title("Work Against Motion", fontsize=12.5, fontweight="bold", y=1.08, pad=2)
+    ax2.set_zlabel("Work against motion (J)", labelpad=8, fontsize=12.5)
+    ax2.set_title("Work Against Motion", fontsize=14.5, fontweight="bold", y=1.08, pad=2)
 
     handles = [
-        mlines.Line2D([], [], color=COLOR_W, lw=2.4, label="Fit"),
+        mlines.Line2D([], [], color=COLOR_W, lw=2.6, label="Fit"),
         mlines.Line2D([], [], color=COLOR_AA, marker="o", mfc="white", mec=COLOR_AA,
-                      ms=6.0, mew=1.5, ls="none", label=r"Measured (Mean $\pm$ SD)"),
+                      ms=6.6, mew=1.6, ls="none", label=r"Measured (Mean $\pm$ SD)"),
     ]
     fig.legend(
         handles=handles,
-        loc="upper center", bbox_to_anchor=(0.5, 0.985),
-        ncol=2, columnspacing=1.6, handlelength=1.8,
-        fontsize=10.5, frameon=False,
+        loc="upper center", bbox_to_anchor=(0.5, 0.98),
+        ncol=2, columnspacing=1.8, handlelength=2.0,
+        fontsize=12.0, frameon=False,
     )
 
     xp, yd = data["xp"], data["yd"]
@@ -239,10 +241,11 @@ def build_dual_axis_fig22(data):
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig = plt.figure(figsize=(195 / 25.4, 148 / 25.4), dpi=105, facecolor="white")
+    fig = plt.figure(figsize=(12.8, 7.2), dpi=GIF_DPI, facecolor="white")
     ax1 = fig.add_subplot(111, projection="3d")
-    fig.subplots_adjust(left=0.10, right=0.88, bottom=0.05, top=0.86)
+    fig.subplots_adjust(left=0.055, right=0.925, bottom=0.04, top=0.86)
     style_3d_axes(ax1)
+    ax1.set_box_aspect((1.48, 1.15, 0.88), zoom=1.18)
 
     ax1.set_xlim(-0.5, 25.5)
     ax1.set_xticks([0, 5, 10, 15, 20, 25])
@@ -250,16 +253,18 @@ def build_dual_axis_fig22(data):
     ax1.set_yticks([0.01, 0.02, 0.03, 0.04])
     ax1.set_zlim(0.0, 1.60)
     ax1.set_zticks([0.0, 0.5, 1.0, 1.5])
-    ax1.set_xlabel("Tire pressure (psi)", labelpad=8)
-    ax1.set_ylabel(r"Deformation ($m$)", labelpad=10)
+    ax1.tick_params(axis="both", labelsize=11.0, pad=3)
+    ax1.tick_params(axis="z", labelsize=11.0, pad=4, colors=COLOR_AA)
+    ax1.set_xlabel("Tire pressure (psi)", labelpad=9, fontsize=13.0)
+    ax1.set_ylabel(r"Deformation ($m$)", labelpad=11, fontsize=13.0)
 
     ax1.zaxis.set_ticks_position("lower")
     ax1.zaxis.set_label_position("lower")
-    ax1.set_zlabel(r"Angular acceleration ($rad\,s^{-2}$)", labelpad=8, color=COLOR_AA)
-    ax1.tick_params(axis="z", colors=COLOR_AA)
+    ax1.set_zlabel(r"Angular acceleration ($rad\,s^{-2}$)", labelpad=10, fontsize=13.0, color=COLOR_AA)
     ax1.zaxis.line.set_color(COLOR_AA)
 
     ax2 = fig.add_axes(ax1.get_position(), projection="3d")
+    ax2.set_box_aspect((1.48, 1.15, 0.88), zoom=1.18)
     ax2.patch.set_alpha(0.0)
     for axis in (ax2.xaxis, ax2.yaxis, ax2.zaxis):
         axis.pane.fill = False
@@ -275,23 +280,24 @@ def build_dual_axis_fig22(data):
     ax2.set_zticks([0, 100, 200, 300])
     ax2.zaxis.set_ticks_position("upper")
     ax2.zaxis.set_label_position("upper")
-    ax2.set_zlabel("Work against motion (J)", labelpad=8, color=COLOR_W)
-    ax2.tick_params(axis="z", colors=COLOR_W)
+    ax2.set_zlabel("Work against motion (J)", labelpad=10, fontsize=13.0, color=COLOR_W)
+    ax2.tick_params(axis="z", labelsize=11.0, pad=4, colors=COLOR_W)
     ax2.zaxis.line.set_color(COLOR_W)
 
     handles = [
-        mlines.Line2D([], [], color=COLOR_AA, lw=2.4, marker="o", mfc="white", mec=COLOR_AA,
-                      ms=5.8, mew=1.5, label=r"Angular acceleration (Fit, Mean $\pm$ SD)"),
-        mlines.Line2D([], [], color=COLOR_W, lw=2.4, marker="s", mfc="white", mec=COLOR_W,
-                      ms=5.6, mew=1.5, label=r"Work against motion (Fit, Mean $\pm$ SD)"),
+        mlines.Line2D([], [], color=COLOR_AA, lw=2.6, marker="o", mfc="white", mec=COLOR_AA,
+                      ms=6.4, mew=1.6, label=r"Angular acceleration (Fit, Mean $\pm$ SD)"),
+        mlines.Line2D([], [], color=COLOR_W, lw=2.6, marker="s", mfc="white", mec=COLOR_W,
+                      ms=6.2, mew=1.6, label=r"Work against motion (Fit, Mean $\pm$ SD)"),
     ]
     fig.legend(
         handles=handles,
         title="Angular Acceleration and Work Against Motion vs. Deformation & Pressure",
-        loc="upper center", bbox_to_anchor=(0.5, 0.98),
-        ncol=2, columnspacing=1.2, handlelength=1.8,
-        fontsize=9.3, title_fontsize=11.0, frameon=False,
+        loc="upper center", bbox_to_anchor=(0.5, 0.985),
+        ncol=2, columnspacing=1.5, handlelength=2.0,
+        fontsize=11.5, title_fontsize=14.0, frameon=False,
     )
+    fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 
     xp, yd = data["xp"], data["yd"]
     za, zasd = data["za"], data["zasd"]
@@ -323,44 +329,25 @@ def build_dual_axis_fig22(data):
                 arts.extend([dl, fl, eb_a, pt_a, eb_w, pt_w])
         return arts
 
+    # Play-once progressive pressure sweep at locked viewing angle (1280x720 HD 16:9, no turntable)
+    ax1.view_init(elev=26.0, azim=-55.0)
+    ax2.view_init(elev=26.0, azim=-55.0)
     frames, durations = [], []
-    # Turn 0: simultaneous sweep + spin
-    for i in range(N_FRAMES_TURN):
-        t = i / (N_FRAMES_TURN - 1)
-        ease = 0.5 * (1.0 - np.cos(np.pi * t))
-        az = -55.0 + 360.0 * ease
-        ax1.view_init(elev=26.0, azim=az)
-        ax2.view_init(elev=26.0, azim=az)
-        p_curr = 24.5 if i == N_FRAMES_TURN - 1 else 24.5 * t
+    for i in range(N_FRAMES):
+        t = i / float(N_FRAMES - 1)
+        p_curr = None if i == N_FRAMES - 1 else 24.5 * t
         arts = draw_dual(p_curr)
         frames.append(capture_frame(fig))
-        durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
+        durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
         for a in arts:
             a.remove()
-
-    # Pure turntable turn
-    draw_dual(None)
-    spin_frames, spin_durations = [], []
-    for i in range(1, N_FRAMES_TURN):
-        t = i / (N_FRAMES_TURN - 1)
-        ease = 0.5 * (1.0 - np.cos(np.pi * t))
-        az = -55.0 + 360.0 * ease
-        ax1.view_init(elev=26.0, azim=az)
-        ax2.view_init(elev=26.0, azim=az)
-        spin_frames.append(capture_frame(fig))
-        spin_durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
     plt.close(fig)
 
-    for _ in range(N_EXTRA_TURNS):
-        frames.extend(spin_frames)
-        durations.extend(spin_durations)
-
-    save_animation(frames, durations, FIGS / "fig22_deformation_dual_axis_3d.gif")
+    save_animation(frames, durations, FIGS / "fig3_deformation_dual_axis_3d.gif")
 
 
 def main():
     data = load_combined_data()
-    build_combined_fig21(data)
     build_dual_axis_fig22(data)
 
 

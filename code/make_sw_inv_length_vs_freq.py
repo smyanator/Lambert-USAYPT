@@ -54,7 +54,7 @@ def load():
 def main():
     df = load()
     ps.apply_style("poster")
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(0.54, 0.85, 120)

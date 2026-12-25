@@ -58,7 +58,7 @@ def main():
     mu_vals = sorted(df["mass_density_kg_m"].unique(), reverse=True)
 
     ps.apply_style("poster")
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     xg = np.linspace(25, 200, 200)

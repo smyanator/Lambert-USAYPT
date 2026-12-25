@@ -85,7 +85,7 @@ def make_combined_2d(df, popt, slope, intercept):
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
-    fig, axes = ps.subplots(1, 2, width_mm=240, height_mm=125)
+    fig, axes = ps.subplots(1, 2, width_mm=240, height_mm=135)
 
     # Panel A: Deformation vs. Tire Pressure
     ax = axes[0]

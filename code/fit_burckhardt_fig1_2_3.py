@@ -113,7 +113,7 @@ def build_panel(fig_name, stem, items, get_bins, get_raw, xlim, xticks, ylim, yt
     ps.apply_style("poster")
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     rows = []

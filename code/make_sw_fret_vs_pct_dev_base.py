@@ -58,7 +58,7 @@ def main():
     )
 
     ps.apply_style("poster")
-    fig, axes = ps.subplots(1, 1, width_mm=180, height_mm=130)
+    fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
 
     ax.axhline(0.0, color=ps.GREY55, ls="--", lw=1.4, label="0% deviation", zorder=1)

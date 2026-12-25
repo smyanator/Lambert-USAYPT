@@ -1,6 +1,6 @@
 """
 Combined 1x3 3D Braking Friction figure (Speed | Surface | Pressure):
-  figures/friction_on_a_roll/fig11_combined_braking_3d.gif  (1 sweep+spin intro + 4 slow turntable-and-stop turns, ~115 s loop)
+  figures/friction_on_a_roll/fig2_braking_friction_3d.gif  (1280x720 HD 16:9, play-once slip-ratio sweep)
 """
 import sys
 from pathlib import Path
@@ -53,11 +53,10 @@ SPEEDS = [
 
 INCLUDE_SURFACE = True
 
-DURATION_MS = 130
-N_FRAMES_TURN = 160
+N_FRAMES = 100
+DURATION_MS = 83
 FINAL_HOLD_MS = 2500
-N_EXTRA_TURNS = 4
-GIF_DPI = 80
+GIF_DPI = 100
 GIF_COLORS = 128
 
 
@@ -145,30 +144,31 @@ def build_figure(specs, dpi):
         fig = plt.figure(figsize=(245 / 25.4, 150 / 25.4), dpi=dpi, facecolor="white")
         fig.subplots_adjust(left=0.02, right=0.92, bottom=0.04, top=0.82, wspace=0.08)
     else:
-        fig = plt.figure(figsize=(340 / 25.4, 160 / 25.4), dpi=dpi, facecolor="white")
-        fig.subplots_adjust(left=0.015, right=0.945, bottom=0.06, top=0.74, wspace=0.06)
-        fig.suptitle("B.F: Linear Acceleration vs. Slip Ratio", fontsize=15.0, fontweight="bold", y=0.975)
-        fig.text(0.012, 0.012, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
+        fig = plt.figure(figsize=(12.8, 7.2), dpi=dpi, facecolor="white")
+        fig.subplots_adjust(left=0.01, right=0.945, bottom=0.055, top=0.73, wspace=0.07)
+        fig.suptitle("B.F: Linear Acceleration vs. Slip Ratio", fontsize=17.5, fontweight="bold", y=0.965)
+        fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 
     axes = []
     for idx, sp in enumerate(specs):
         ax = fig.add_subplot(1, n_panels, idx + 1, projection="3d")
         style_3d_axes(ax)
+        ax.set_box_aspect((1.02, 1.02, 1.02), zoom=1.02)
         ax.set_xlim(*sp["xlim"])
         ax.set_xticks(sp["xticks"])
-        ax.tick_params(axis="x", labelsize=9.0, pad=1)
+        ax.tick_params(axis="x", labelsize=9.8, pad=1)
         ax.set_ylim(*sp["ylim"])
         ax.set_yticks(sp.get("yticks", [it["y"] for it in sp["items"]]))
-        ax.set_yticklabels(sp.get("yticklabels", [it["tick"] for it in sp["items"]]), fontsize=sp["ytick_size"], va="center")
+        ax.set_yticklabels(sp.get("yticklabels", [it["tick"] for it in sp["items"]]), fontsize=9.8, va="center")
         ax.tick_params(axis="y", pad=1)
         ax.set_zlim(*sp["zlim"])
         ax.set_zticks(sp["zticks"])
-        ax.tick_params(axis="z", labelsize=9.0, pad=2)
+        ax.tick_params(axis="z", labelsize=9.8, pad=2)
 
-        ax.set_xlabel("Slip ratio", labelpad=4, fontsize=10.5)
-        ax.set_ylabel(sp["ylabel"], labelpad=sp["ylabelpad"], fontsize=10.5)
+        ax.set_xlabel("Slip ratio", labelpad=5, fontsize=11.5)
+        ax.set_ylabel(sp["ylabel"], labelpad=sp["ylabelpad"] + 1, fontsize=11.5)
         if idx == n_panels - 1:
-            ax.set_zlabel(r"Acceleration ($m\,s^{-2}$)", labelpad=4, fontsize=10.5)
+            ax.set_zlabel(r"Acceleration ($m\,s^{-2}$)", labelpad=5, fontsize=11.5)
 
         handles = []
         for it in sp["items"]:
@@ -181,32 +181,32 @@ def build_figure(specs, dpi):
             else:
                 lbl = it["tick"]
             handles.append(mlines.Line2D(
-                [], [], color=it["color"], lw=2.0,
+                [], [], color=it["color"], lw=2.2,
                 marker=it["marker"], mfc="white", mec=it["color"],
-                ms=4.5, mew=1.1, label=lbl,
+                ms=5.0, mew=1.2, label=lbl,
             ))
-        ax.set_title(sp["title"], fontsize=12.5, fontweight="bold", y=1.20 if n_panels == 2 else 1.24, pad=2)
         if sp["kind"] == "surface":
-            ax.legend(
-                handles=handles,
-                loc="lower center", bbox_to_anchor=(0.5, 0.96),
-                ncol=2, columnspacing=0.8, handlelength=1.4,
-                fontsize=8.3, frameon=False,
+            leg = ax.legend(
+                handles=handles, title=sp["title"], title_fontsize=14.0,
+                loc="lower center", bbox_to_anchor=(0.5, 0.98),
+                ncol=2, columnspacing=0.9, handlelength=1.4,
+                fontsize=9.4, frameon=False,
             )
         elif sp["kind"] == "speed":
-            ax.legend(
-                handles=handles,
-                loc="lower center", bbox_to_anchor=(0.5, 0.99),
+            leg = ax.legend(
+                handles=handles, title=sp["title"], title_fontsize=14.0,
+                loc="lower center", bbox_to_anchor=(0.5, 0.98),
                 ncol=3, columnspacing=0.7, handlelength=1.3,
-                fontsize=8.2, frameon=False,
+                fontsize=9.4, frameon=False,
             )
         else:
-            ax.legend(
-                handles=handles,
-                loc="lower center", bbox_to_anchor=(0.5, 0.99),
+            leg = ax.legend(
+                handles=handles, title=sp["title"], title_fontsize=14.0,
+                loc="lower center", bbox_to_anchor=(0.5, 0.98),
                 ncol=3, columnspacing=0.9, handlelength=1.4,
-                fontsize=8.8, frameon=False,
+                fontsize=9.8, frameon=False,
             )
+        leg.get_title().set_fontweight("bold")
         axes.append(ax)
 
     return fig, axes
@@ -257,58 +257,32 @@ def capture_frame(fig):
 def main():
     specs = prepare_panels()
 
-    # 1 sweep+spin intro turn + N_EXTRA_TURNS pure turntable-and-stop turns (no PNG output)
+    # Play-once progressive slip-ratio sweep at locked viewing angle (1280x720 HD 16:9, no turntable)
     fig, axes = build_figure(specs, dpi=GIF_DPI)
+    for ax in axes:
+        ax.view_init(elev=22.0, azim=-52.0)
 
     frames = []
     durations = []
-
-    # Turn 0: simultaneous progressive slip-ratio sweep + 360-deg eased spin + hold
-    for i in range(N_FRAMES_TURN):
-        t = i / (N_FRAMES_TURN - 1)
-        ease = 0.5 * (1.0 - np.cos(np.pi * t))
-        azim = -52.0 + 360.0 * ease
+    for i in range(N_FRAMES):
+        t = i / float(N_FRAMES - 1)
         temps = []
         for ax, sp in zip(axes, specs):
-            ax.view_init(elev=22.0, azim=azim)
-            s_curr = None if i == N_FRAMES_TURN - 1 else sp["s_start"] + (sp["s_end"] - sp["s_start"]) * t
+            s_curr = None if i == N_FRAMES - 1 else sp["s_start"] + (sp["s_end"] - sp["s_start"]) * t
             temps.extend(draw_panel(ax, sp["series"], s_cutoff=s_curr))
         frames.append(capture_frame(fig))
-        durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
+        durations.append(DURATION_MS if i < N_FRAMES - 1 else FINAL_HOLD_MS)
         for art in temps:
             art.remove()
-
-    # Pure turntable turn (rendered once, appended N_EXTRA_TURNS times)
-    for ax, sp in zip(axes, specs):
-        draw_panel(ax, sp["series"], s_cutoff=None)
-
-    spin_frames = []
-    spin_durations = []
-    for i in range(1, N_FRAMES_TURN):
-        t = i / (N_FRAMES_TURN - 1)
-        ease = 0.5 * (1.0 - np.cos(np.pi * t))
-        azim = -52.0 + 360.0 * ease
-        for ax in axes:
-            ax.view_init(elev=22.0, azim=azim)
-        spin_frames.append(capture_frame(fig))
-        spin_durations.append(DURATION_MS if i < N_FRAMES_TURN - 1 else FINAL_HOLD_MS)
     plt.close(fig)
 
-    for _ in range(N_EXTRA_TURNS):
-        frames.extend(spin_frames)
-        durations.extend(spin_durations)
-
-    gif_out = FIGS / "fig11_combined_braking_3d.gif"
+    gif_out = FIGS / "fig2_braking_friction_3d.gif"
     frames[0].save(
         gif_out, save_all=True, append_images=frames[1:],
-        duration=durations, loop=0, optimize=True,
+        duration=durations, optimize=True,
     )
     sz = gif_out.stat().st_size / (1024 * 1024)
     print(f"wrote {gif_out.name} | frames={len(frames)}, dur={sum(durations)/1000:.2f} s, size={sz:.2f} MB")
-
-    sys.path.insert(0, str(HERE))
-    from trim_gif_whitespace import trim_gif
-    trim_gif(gif_out)
 
 
 if __name__ == "__main__":

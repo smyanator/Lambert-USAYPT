@@ -1,6 +1,6 @@
 """
 Unified 3-panel rolling friction figure (with ±1 SD error bars):
-  figures/friction_on_a_roll/fig12_combined_rolling_friction.gif
+  figures/friction_on_a_roll/fig1_rolling_friction.gif
 
 Matches the layout and style of fig11:
   - Panel A: Height (angular acceleration vs. ramp height)
@@ -105,11 +105,13 @@ def main():
     matplotlib.rcParams["mathtext.default"] = "it"
 
     n_cols = 3 if INCLUDE_SURFACE else 2
-    width_mm = 340 if INCLUDE_SURFACE else 240
-    fig, axes = ps.subplots(1, n_cols, width_mm=width_mm, height_mm=148, sharey=False)
-    fig.subplots_adjust(left=0.06, right=0.985, bottom=0.17, top=0.73, wspace=0.18)
-    fig.suptitle("R.F: Angular Acceleration vs. Each Variable", fontsize=15.0, fontweight="bold", y=0.97)
-    fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
+    width_mm = 320 if INCLUDE_SURFACE else 240
+    height_mm = 180 if INCLUDE_SURFACE else 135
+    fig, axes = ps.subplots(1, n_cols, width_mm=width_mm, height_mm=height_mm, sharey=False)
+    fig.patch.set_facecolor("white")
+    fig.subplots_adjust(left=0.068, right=0.985, bottom=0.135, top=0.78, wspace=0.16)
+    fig.suptitle("R.F: Angular Acceleration vs. Each Variable", fontsize=17.5, fontweight="bold", y=0.965)
+    fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 
     # --- Panel A: Height ---
     ax = axes[0]
@@ -124,24 +126,25 @@ def main():
     print(f"Height OLS:   alpha = {sl_h:.4f} * h + {int_h:.4f}, R^2 = {r2_h:.4f}, RMSE = {rmse_h:.4f}")
 
     xg_h = np.linspace(xh.min() - 0.01, xh.max() + 0.01, 100)
-    ax.plot(xg_h, sl_h * xg_h + int_h, color="#000000", ls="--", lw=1.8, label="Linear fit", zorder=2)
+    ax.plot(xg_h, sl_h * xg_h + int_h, color="#000000", ls="--", lw=2.1, label="Linear fit", zorder=2)
     ax.errorbar(
         xh, yh, yerr=yerr_h,
         fmt="o", color="#0072B2", ecolor="#0072B2",
-        mfc="white", mec="#0072B2", ms=6.0, mew=1.5, elinewidth=1.4, capsize=3,
+        mfc="white", mec="#0072B2", ms=6.8, mew=1.6, elinewidth=1.5, capsize=3.2,
         label=r"Mean $\pm$ SD", zorder=3,
     )
     ax.set_xlim(0.275, 0.525)
     ax.set_xticks([0.30, 0.35, 0.40, 0.45, 0.50])
     ax.set_ylim(19.5, 28.5)
     ax.set_yticks([20, 22, 24, 26, 28])
-    ax.set_xlabel(r"Ramp height ($m$)")
-    ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)")
+    ax.tick_params(axis="both", labelsize=11.5)
+    ax.set_xlabel(r"Ramp height ($m$)", fontsize=13.0)
+    ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)", fontsize=13.0)
     ax.legend(
         title="Height",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=2, columnspacing=1.2, handlelength=1.6,
-        fontsize=10.2, title_fontsize=12.0, frameon=False,
+        fontsize=11.2, title_fontsize=13.5, frameon=False,
     )
 
     if INCLUDE_SURFACE:
@@ -179,33 +182,34 @@ def main():
         x_def = np.array([r["mu_k"] for r in deform_r], dtype=float)
         xg_rig = np.linspace(x_rig.min() - 0.025, x_rig.max() + 0.025, 100)
         xg_def = np.linspace(x_def.min() - 0.025, x_def.max() + 0.025, 100)
-        ax.plot(xg_rig, sl_rig * xg_rig + int_rig, color="#0072B2", ls="--", lw=1.9, zorder=2)
-        ax.plot(xg_def, sl_def * xg_def + int_def, color="#D55E00", ls="--", lw=1.9, zorder=2)
+        ax.plot(xg_rig, sl_rig * xg_rig + int_rig, color="#0072B2", ls="--", lw=2.1, zorder=2)
+        ax.plot(xg_def, sl_def * xg_def + int_def, color="#D55E00", ls="--", lw=2.1, zorder=2)
 
         for r in s_rows:
             ax.errorbar(
                 r["mu_k"], r["mean"], yerr=r["sd"],
                 fmt=r["marker"], color=r["color"], ecolor=r["color"],
-                mfc="white", mec=r["color"], ms=6.2, mew=1.5,
-                elinewidth=1.4, capsize=3.2,
+                mfc="white", mec=r["color"], ms=6.8, mew=1.6,
+                elinewidth=1.5, capsize=3.4,
                 label=r["name"], zorder=3,
             )
         ax.set_xlim(0.38, 0.82)
         ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8])
         ax.set_ylim(0, 100)
         ax.set_yticks([0, 20, 40, 60, 80, 100])
-        ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)")
+        ax.tick_params(axis="both", labelsize=11.5)
+        ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)", fontsize=13.0)
         handles, _ = ax.get_legend_handles_labels()
         handles.extend([
-            mlines.Line2D([], [], color="#0072B2", ls="--", lw=1.9, label="Rigid fit"),
-            mlines.Line2D([], [], color="#D55E00", ls="--", lw=1.9, label="Deform. fit"),
+            mlines.Line2D([], [], color="#0072B2", ls="--", lw=2.1, label="Rigid fit"),
+            mlines.Line2D([], [], color="#D55E00", ls="--", lw=2.1, label="Deform. fit"),
         ])
         ax.legend(
             handles=handles,
             title="Surface",
             loc="lower center", bbox_to_anchor=(0.5, 1.03),
-            ncol=4, columnspacing=0.8, handlelength=1.3,
-            fontsize=10.0, title_fontsize=12.0, frameon=False,
+            ncol=4, columnspacing=0.75, handlelength=1.25,
+            fontsize=10.8, title_fontsize=13.5, frameon=False,
         )
 
     # --- Panel C (or B when Surface omitted): Pressure ---
@@ -223,28 +227,29 @@ def main():
     print(f"Pressure inv: alpha = {inv_a:.4f} + {inv_b:.4f} / p, R^2 = {r2_pi:.4f}, RMSE = {rmse_pi:.4f}")
 
     xg_p = np.linspace(xp.min() - 1.5, xp.max() + 1.5, 150)
-    ax.plot(xg_p, inv_a + inv_b / xg_p, color="#000000", ls="--", lw=1.8, label=r"Inverse fit ($a+b/p$)", zorder=2)
+    ax.plot(xg_p, inv_a + inv_b / xg_p, color="#000000", ls="--", lw=2.1, label=r"Inverse fit ($a+b/p$)", zorder=2)
     ax.errorbar(
         xp, yp, yerr=yerr_p,
         fmt="o", color="#0072B2", ecolor="#0072B2",
-        mfc="white", mec="#0072B2", ms=6.0, mew=1.5, elinewidth=1.4, capsize=3,
+        mfc="white", mec="#0072B2", ms=6.8, mew=1.6, elinewidth=1.5, capsize=3.2,
         label=r"Mean $\pm$ SD", zorder=3,
     )
     ax.set_xlim(2.5, 32.5)
     ax.set_xticks([5, 10, 15, 20, 25, 30])
     ax.set_ylim(15.0, 24.0)
     ax.set_yticks([16, 18, 20, 22, 24])
-    ax.set_xlabel("Tire pressure (psi)")
+    ax.tick_params(axis="both", labelsize=11.5)
+    ax.set_xlabel("Tire pressure (psi)", fontsize=13.0)
     ax.legend(
         title="Pressure",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
         ncol=2, columnspacing=1.0, handlelength=1.6,
-        fontsize=10.2, title_fontsize=12.0, frameon=False,
+        fontsize=11.2, title_fontsize=13.5, frameon=False,
     )
 
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / "fig12_combined_rolling_friction", formats=("png",))
-    png_path = paths[0]
+    png_path = FIGS / "fig1_rolling_friction.png"
+    fig.savefig(png_path, dpi=200, facecolor="white")
     print(f"wrote {png_path.name} (temp) | audit issues: {len(problems)}")
     for prob in problems:
         print("  AUDIT:", prob)
