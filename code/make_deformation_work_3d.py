@@ -211,7 +211,7 @@ def main():
     ax.set_zticks([0, 10, 20, 30])
     ax.set_xlabel("Tire pressure (psi)", labelpad=8)
     ax.set_ylabel(r"Deformation ($m$)", labelpad=10)
-    ax.set_zlabel(r"Specific work, $|\alpha|\,\Delta\theta$ ($rad^2\,s^{-2}$)", labelpad=8)
+    ax.set_zlabel(r"Work against motion ($rad^2\,s^{-2}$)", labelpad=8)
 
     handles = [
         mlines.Line2D([], [], color="#D55E00", lw=2.4, label="Fit"),
