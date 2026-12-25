@@ -8,8 +8,13 @@ Reads:
 
 Detects every clean linear coast-down trial (> 5.0 rad/s down to < 2.0 rad/s,
 monotonic descent R^2 >= 0.94, rejecting carrying/reset noise spikes),
-computes area under omega(t) (delta_theta = int w dt), and multiplies by the
-sheet's mean |alpha| to obtain specific work W / I_eff = |alpha| * delta_theta.
+computes area under omega(t) (delta_theta = int w dt), converts angular
+acceleration and displacement to linear quantities using each trial's exact
+loaded radius r_loaded from Tire Deflections.xlsx (Retest, col 3), and
+computes work against motion in Joules:
+  W = F * d = (m * |alpha| * r_loaded) * (delta_theta * r_loaded)
+    = m * r_loaded^2 * |alpha| * delta_theta
+with bike + rider mass m = 84.69 kg.
 
 Standard repo 3D animation: 1 sweep+spin intro + 4 slow turntable-and-stop turns
 (~115.3 s loop, 796 frames, loop=0, tight 8 px trim, 0 PNGs).
@@ -48,6 +53,7 @@ CSV_MAP = [
     (8, "trial8_24psi.csv"),
 ]
 
+MASS_KG = 84.69
 DURATION_MS = 130
 N_FRAMES_TURN = 160
 FINAL_HOLD_MS = 2500
@@ -117,6 +123,7 @@ def load_data():
     for tid, fname in CSV_MAP:
         row_idx = tid + 1
         p_raw = ws.cell(row_idx, 1).value
+        r_loaded = float(ws.cell(row_idx, 3).value)
         vdef = float(ws.cell(row_idx, 5).value)
         p_num = float(p_raw) if isinstance(p_raw, (int, float)) and np.isfinite(p_raw) else np.nan
         alpha_sh = float(np.mean(aa_groups[tid]))
@@ -128,17 +135,21 @@ def load_data():
 
         areas = np.array([r["area"] for r in runs], dtype=float)
         fit_as = np.array([r["alpha"] for r in runs], dtype=float)
-        works = alpha_sh * areas
+        a_lin = alpha_sh * r_loaded
+        force = MASS_KG * a_lin
+        dists = areas * r_loaded
+        works = force * dists
         print(
-            f"  T{tid} ({str(p_raw):>6s}, def={vdef:.3f} m): n={len(runs)} "
+            f"  T{tid} ({str(p_raw):>6s}, def={vdef:.3f} m, r={r_loaded:.3f} m): n={len(runs)} "
             f"| fit_a={fit_as.mean():.3f} vs sheet_a={alpha_sh:.3f} "
-            f"| area={areas.mean():.2f} +/- {areas.std(ddof=1):.2f} rad "
-            f"| W/I={works.mean():.2f} +/- {works.std(ddof=1):.2f} rad^2/s^2"
+            f"| F={force:.2f} N | d={dists.mean():.2f} +/- {dists.std(ddof=1):.2f} m "
+            f"| W={works.mean():.2f} +/- {works.std(ddof=1):.2f} J"
         )
         rows.append(dict(
             tid=tid, p_str=str(p_raw), pressure=p_num, vdef=vdef,
-            alpha=alpha_sh, n=len(runs),
+            r_loaded=r_loaded, alpha=alpha_sh, a_lin=a_lin, force=force, n=len(runs),
             area_mean=float(areas.mean()), area_sd=float(areas.std(ddof=1)),
+            dist_mean=float(dists.mean()), dist_sd=float(dists.std(ddof=1)),
             w_mean=float(works.mean()), w_sd=float(works.std(ddof=1)),
         ))
     return pd.DataFrame(rows)
@@ -181,8 +192,8 @@ def main():
 
     print(f"\n=== 3D Coupled Fits ===")
     print(f"delta(p) = {popt[0]:.5f} + {popt[1]:.5f} * exp(-{popt[2]:.4f} * p), R^2 = {r2_d:.4f}")
-    print(f"W/I(delta) = {slope:.2f} * delta + {intercept:.2f}, R^2 = {r2_w:.4f}")
-    print(f"W/I(p) = {slope * popt[0] + intercept:.2f} + {slope * popt[1]:.2f} * exp(-{popt[2]:.4f} * p)")
+    print(f"W(delta) = {slope:.2f} * delta + {intercept:.2f} [J], R^2 = {r2_w:.4f}")
+    print(f"W(p) = {slope * popt[0] + intercept:.2f} + {slope * popt[1]:.2f} * exp(-{popt[2]:.4f} * p) [J]")
 
     xp = dp["pressure"].to_numpy()
     yd = dp["vdef"].to_numpy()
@@ -207,11 +218,11 @@ def main():
     ax.set_xticks([0, 5, 10, 15, 20, 25])
     ax.set_ylim(0.010, 0.042)
     ax.set_yticks([0.01, 0.02, 0.03, 0.04])
-    ax.set_zlim(0.0, 36.0)
-    ax.set_zticks([0, 10, 20, 30])
+    ax.set_zlim(0.0, 320.0)
+    ax.set_zticks([0, 100, 200, 300])
     ax.set_xlabel("Tire pressure (psi)", labelpad=8)
     ax.set_ylabel(r"Deformation ($m$)", labelpad=10)
-    ax.set_zlabel(r"Work against motion ($rad^2\,s^{-2}$)", labelpad=8)
+    ax.set_zlabel("Work against motion (J)", labelpad=8)
 
     handles = [
         mlines.Line2D([], [], color="#D55E00", lw=2.4, label="Fit"),
