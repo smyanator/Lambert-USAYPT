@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE))
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines as mlines
 import numpy as np
 import pandas as pd
 import pubstyle as ps
@@ -47,11 +48,11 @@ PRESSURE_NUM = {
 }
 
 SURFACE_META = {
-    "School hallway (S1)":    dict(name="Hallway",   mu_key="School hallway",    color="#D55E00", marker="v"),
-    "Classroom floor (S3)":   dict(name="Classroom", mu_key="Classroom floor",   color="#CC79A7", marker="D"),
-    "Turf (S5)":              dict(name="Turf",      mu_key="Turf",              color="#009E73", marker="^"),
-    "Concrete sidewalk (S2)": dict(name="Concrete",  mu_key="Concrete sidewalk", color="#E69F00", marker="s"),
-    "Grass (S4)":             dict(name="Grass",     mu_key="Grass",             color="#0072B2", marker="o"),
+    "School hallway (S1)":    dict(name="Hallway",   mu_key="School hallway",    color="#D55E00", marker="v", regime="Rigid"),
+    "Classroom floor (S3)":   dict(name="Classroom", mu_key="Classroom floor",   color="#CC79A7", marker="D", regime="Rigid"),
+    "Turf (S5)":              dict(name="Turf",      mu_key="Turf",              color="#009E73", marker="^", regime="Deformable"),
+    "Concrete sidewalk (S2)": dict(name="Concrete",  mu_key="Concrete sidewalk", color="#E69F00", marker="s", regime="Rigid"),
+    "Grass (S4)":             dict(name="Grass",     mu_key="Grass",             color="#0072B2", marker="o", regime="Deformable"),
 }
 
 
@@ -136,14 +137,24 @@ def main():
         meta = SURFACE_META[r["condition"]]
         mu_k = float(mu_lookup.loc[meta["mu_key"], "mu_k_mean"])
         sf_rows.append(dict(
-            name=meta["name"], color=meta["color"], marker=meta["marker"],
+            name=meta["name"], color=meta["color"], marker=meta["marker"], regime=meta["regime"],
             mu_k=mu_k, n=int(r["n"]), d_slip=float(r["d_slip"]),
             e_mean=float(r["e_mean"]), e_sd=float(r["e_sd"]) if np.isfinite(r["e_sd"]) else 0.0,
         ))
     sf_rows.sort(key=lambda d: d["mu_k"])
-    print("\nSurface (alpha-integrated E_slip vs mu_k):")
+    rigid_r = [r for r in sf_rows if r["regime"] == "Rigid"]
+    deform_r = [r for r in sf_rows if r["regime"] == "Deformable"]
+    x_rig = np.array([r["mu_k"] for r in rigid_r], dtype=float)
+    y_rig = np.array([r["e_mean"] for r in rigid_r], dtype=float)
+    x_def = np.array([r["mu_k"] for r in deform_r], dtype=float)
+    y_def = np.array([r["e_mean"] for r in deform_r], dtype=float)
+    sl_rig, int_rig, r2_rig, rmse_rig = ols_line(x_rig, y_rig)
+    sl_def, int_def, r2_def, rmse_def = ols_line(x_def, y_def)
+    print("\nSurface (alpha-integrated E_slip vs mu_k, two-regime):")
     for r in sf_rows:
-        print(f"  {r['name']:10s} (mu_k={r['mu_k']:.3f}, n={r['n']}): d={r['d_slip']:.3f} m | E={r['e_mean']:.2f} +/- {r['e_sd']:.2f} J")
+        print(f"  {r['name']:10s} [{r['regime']:10s}] (mu_k={r['mu_k']:.3f}, n={r['n']}): d={r['d_slip']:.3f} m | E={r['e_mean']:.2f} +/- {r['e_sd']:.2f} J")
+    print(f"  Within Rigid OLS:      E_slip = {sl_rig:.2f} * mu_k + ({int_rig:.2f}) [J], R^2 = {r2_rig:.4f}, RMSE = {rmse_rig:.2f} J")
+    print(f"  Within Deformable OLS: E_slip = {sl_def:.2f} * mu_k + ({int_def:.2f}) [J], R^2 = {r2_def:.4f}, RMSE = {rmse_def:.2f} J")
 
     # --- Pressure ---
     pr_df = res[res["kind"] == "pressure"].groupby("condition").agg(
@@ -198,8 +209,12 @@ def main():
         fontsize=11.2, title_fontsize=13.5, frameon=False,
     )
 
-    # Panel 2: Surface
+    # Panel 2: Surface (Rigid vs. Deformable fits, matching fig1)
     ax = axes[1]
+    xg_rig = np.linspace(x_rig.min() - 0.025, x_rig.max() + 0.025, 100)
+    xg_def = np.linspace(x_def.min() - 0.025, x_def.max() + 0.025, 100)
+    ax.plot(xg_rig, sl_rig * xg_rig + int_rig, color="#0072B2", ls="--", lw=2.1, zorder=2)
+    ax.plot(xg_def, sl_def * xg_def + int_def, color="#D55E00", ls="--", lw=2.1, zorder=2)
     for r in sf_rows:
         ax.errorbar(
             r["mu_k"], r["e_mean"], yerr=r["e_sd"],
@@ -214,10 +229,16 @@ def main():
     ax.set_yticks([0, 5, 10, 15, 20])
     ax.tick_params(axis="both", labelsize=11.5)
     ax.set_xlabel(r"Kinetic friction coefficient ($\mu_k$)", fontsize=13.0)
+    handles, _ = ax.get_legend_handles_labels()
+    handles.extend([
+        mlines.Line2D([], [], color="#0072B2", ls="--", lw=2.1, label="Rigid fit"),
+        mlines.Line2D([], [], color="#D55E00", ls="--", lw=2.1, label="Deform. fit"),
+    ])
     ax.legend(
+        handles=handles,
         title="Surface",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=0.9, handlelength=1.3,
+        ncol=4, columnspacing=0.75, handlelength=1.25,
         fontsize=10.8, title_fontsize=13.5, frameon=False,
     )
 
