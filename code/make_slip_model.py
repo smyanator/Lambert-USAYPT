@@ -93,7 +93,7 @@ def main():
         ("speed",    "Speed (n=13)",    "#D55E00", "^"),
     ]
 
-    xg_all = np.linspace(0.0, 0.145, 100)
+    xg_all = np.linspace(0.0, 0.162, 100)
     xg_pr = np.linspace(0.0, float(pr["s_mean"].max()) + 0.005, 100)
     xg_sf = np.linspace(0.0, float(sf["s_mean"].max()) + 0.005, 100)
     xg_sp = np.linspace(float(sp["s_mean"].min()) - 0.005, float(sp["s_mean"].max()) + 0.005, 100)
@@ -107,9 +107,9 @@ def main():
         sub = res[res["kind"] == kind]
         ax.scatter(sub["s_mean"], sub["E"], s=52, marker=mk, facecolors="white", edgecolors=col, linewidths=1.6, zorder=3, label=lbl)
 
-    ax.set_xlim(-0.005, 0.155)
-    ax.set_xticks([0.00, 0.03, 0.06, 0.09, 0.12, 0.15])
-    ax.set_ylim(-1.0, 26.0)
+    ax.set_xlim(-0.005, 0.172)
+    ax.set_xticks([0.00, 0.04, 0.08, 0.12, 0.16])
+    ax.set_ylim(-1.0, 29.0)
     ax.set_yticks([0, 5, 10, 15, 20, 25])
     ax.tick_params(axis="both", labelsize=11.0)
     ax.set_xlabel(r"Average slip ratio ($\bar{s}$)", fontsize=12.5)
