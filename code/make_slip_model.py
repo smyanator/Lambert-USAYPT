@@ -63,14 +63,17 @@ def main():
     res = pd.DataFrame(rows)
     pr = res[res["kind"] == "pressure"]
     sf = res[res["kind"] == "surface"]
+    sp = res[res["kind"] == "speed"]
     sl_all, ic_all, r2_all = ols_line(res["s_mean"].to_numpy(), res["E"].to_numpy())
     sl_pr, ic_pr, r2_pr = ols_line(pr["s_mean"].to_numpy(), pr["E"].to_numpy())
     sl_sf, ic_sf, r2_sf = ols_line(sf["s_mean"].to_numpy(), sf["E"].to_numpy())
+    sl_sp, ic_sp, r2_sp = ols_line(sp["s_mean"].to_numpy(), sp["E"].to_numpy())
 
     print(f"n={len(res)} trials")
     print(f"  All 65 OLS:    E = {sl_all:.2f} * s_bar + ({ic_all:.2f}) [J], R^2 = {r2_all:.4f}")
     print(f"  Pressure (28): E = {sl_pr:.2f} * s_bar + ({ic_pr:.2f}) [J], R^2 = {r2_pr:.4f}")
     print(f"  Surface (24):  E = {sl_sf:.2f} * s_bar + ({ic_sf:.2f}) [J], R^2 = {r2_sf:.4f}")
+    print(f"  Speed (13):    E = {sl_sp:.2f} * s_bar + ({ic_sp:.2f}) [J], R^2 = {r2_sp:.4f}")
 
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
@@ -93,10 +96,12 @@ def main():
     xg_all = np.linspace(0.0, 0.145, 100)
     xg_pr = np.linspace(0.0, float(pr["s_mean"].max()) + 0.005, 100)
     xg_sf = np.linspace(0.0, float(sf["s_mean"].max()) + 0.005, 100)
+    xg_sp = np.linspace(float(sp["s_mean"].min()) - 0.005, float(sp["s_mean"].max()) + 0.005, 100)
 
     ax.plot(xg_all, sl_all * xg_all + ic_all, color="#000000", ls=":", lw=1.9, zorder=2, label=f"All fit ($R^2={r2_all:.2f}$)")
     ax.plot(xg_pr, sl_pr * xg_pr + ic_pr, color="#0072B2", ls="--", lw=2.1, zorder=2, label=f"Pressure ($R^2={r2_pr:.2f}$)")
     ax.plot(xg_sf, sl_sf * xg_sf + ic_sf, color="#009E73", ls="--", lw=2.1, zorder=2, label=f"Surface ($R^2={r2_sf:.2f}$)")
+    ax.plot(xg_sp, sl_sp * xg_sp + ic_sp, color="#D55E00", ls="--", lw=2.1, zorder=2, label=f"Speed ($R^2={r2_sp:.2f}$)")
 
     for kind, lbl, col, mk in styles:
         sub = res[res["kind"] == kind]
@@ -111,8 +116,8 @@ def main():
     ax.set_ylabel("Slip energy loss (J)", fontsize=12.5)
     ax.legend(
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.3, handlelength=1.8,
-        fontsize=10.5, frameon=False,
+        ncol=4, columnspacing=1.0, handlelength=1.6,
+        fontsize=10.2, frameon=False,
     )
 
     problems = ps.audit(fig)
