@@ -56,7 +56,7 @@ $$E_{\text{slip}} = \int_{t_0}^{t_f} m\,a(t)\,v_{\text{slip}}(t)\,dt, \qquad v_{
 | `fig7b_bf_sd_summary_3d.gif` | Braking friction standard deviation and % CV summary | 3D | `make_bf_def_sd_summary_3d.py` |
 | `fig8_deformation_error_analysis_3d.gif` | Deformation trial-by-trial variation (angular deceleration and work) | 3D | `make_def_error_analysis_3d.py` |
 | `fig8b_def_sd_summary_3d.gif` | Deformation standard deviation and % CV summary | 3D | `make_bf_def_sd_summary_3d.py` |
-| `fig9_error_propagation_3d.gif` | Error propagation analysis (slip-ratio uncertainty and uncertainty budget) | 3D | `make_error_propagation_fr.py` |
+| `fig9_error_propagation_3d.gif` | Error propagation analysis (slip-ratio and rolling-resistance uncertainty) | 3D | `make_error_propagation_fr.py` |
 | `appendix/fig2_braking_friction_2d.gif` | Appendix 2D version of `fig2` | 2D | `make_fr_appendix_2d.py` |
 | `appendix/fig3_deformation_dual_axis_2d.gif` | Appendix 2D version of `fig3` | 2D | `make_fr_appendix_2d.py` |
 | `appendix/fig5_slip_model_2d.gif` | Appendix 2D version of `fig5` | 2D | `make_fr_appendix_2d.py` |
