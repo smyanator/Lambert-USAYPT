@@ -42,7 +42,8 @@ $$E_{\text{slip}} = \int_{t_0}^{t_f} m\,a(t)\,v_{\text{slip}}(t)\,dt, \qquad v_{
 | `fig1_rolling_friction.gif` | Combined rolling friction across height, pressure, and surface | 2D | `make_combined_rolling_friction.py` |
 | `fig1a_rolling_friction_height.gif` | Rolling friction vs. release height | 2D | `make_separate_rolling_friction.py` |
 | `fig1b_rolling_friction_pressure.gif` | Rolling friction vs. tire pressure | 2D | `make_separate_rolling_friction.py` |
-| `fig2_braking_friction_3d.gif` | Braking friction Burckhardt fits (speed, pressure, surface) | 3D | `make_combined_braking_3d.py` |
+| `fig2_braking_friction_3d.gif` | Braking friction Burckhardt fits (speed and pressure) | 3D | `make_combined_braking_3d.py` |
+| `fig2_braking_friction_surface_3d.gif` | Braking friction Burckhardt fits across 6 surfaces | 3D | `make_combined_braking_3d.py` |
 | `fig2a_braking_friction_speed.gif` | Braking friction vs. slip ratio by initial speed | 2D | `make_separate_braking_2d.py` |
 | `fig2b_braking_friction_pressure.gif` | Braking friction vs. slip ratio by tire pressure | 2D | `make_separate_braking_2d.py` |
 | `fig2c_braking_friction_surface.gif` | Braking friction vs. slip ratio by surface condition | 2D | `make_separate_braking_2d.py` |
@@ -107,7 +108,7 @@ Lambert-USAYPT/
 │   ├── friction_on_a_roll/             # Workbooks, processed CSVs, and 8 coast-down CSVs
 │   └── standing_waves/                 # 4 scaling-law/fretting workbooks and 6 CSVs
 ├── figures/
-│   ├── friction_on_a_roll/             # 16 main + 3 appendix animated GIFs (16:9)
+│   ├── friction_on_a_roll/             # 17 main + 3 appendix animated GIFs (16:9)
 │   └── standing_waves/                 # 18 animated GIFs (4:3)
 └── README.md
 ```
