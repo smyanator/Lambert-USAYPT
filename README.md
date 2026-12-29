@@ -48,6 +48,7 @@ $$E_{\text{slip}} = \int_{t_0}^{t_f} m\,a(t)\,v_{\text{slip}}(t)\,dt, \qquad v_{
 | `fig2b_braking_friction_pressure.gif` | Braking friction vs. slip ratio by tire pressure | 2D | `make_separate_braking_2d.py` |
 | `fig2c_braking_friction_surface.gif` | Braking friction vs. slip ratio by surface condition | 2D | `make_separate_braking_2d.py` |
 | `fig3_deformation_dual_axis_3d.gif` | Dual-axis tire angular deceleration and work vs. deformation and pressure | 3D | `make_combined_deformation_work_3d.py` |
+| `fig3b_deformation_energy_loss.gif` | Energy loss per revolution vs. tire deformation (linear fit and 95% CI) | 2D | `make_deformation_energy_loss.py` |
 | `fig4_slip_energy_loss.gif` | Slip energy loss vs. average slip ratio across braking trials | 2D | `make_slip_energy_loss.py` |
 | `fig5_slip_model_3d.gif` | Slip energy loss model across speed, surface, and pressure | 3D | `make_slip_model.py` |
 | `fig6_error_analysis_3d.gif` | Rolling friction trial-by-trial repeatability | 3D | `make_error_analysis_3d.py` |
@@ -98,7 +99,7 @@ An experimental verification of Mersenne's scaling laws for vibrating strings an
 
 ```text
 Lambert-USAYPT/
-├── code/                               # 29 analysis, plotting, and animation scripts
+├── code/                               # 30 analysis, plotting, and animation scripts
 │   ├── animate_all_2d.py               # Shared 2D progressive-sweep GIF generator
 │   ├── animate_all_3d.py               # Shared 3D turntable GIF generator (SW)
 │   ├── format_gif_16x9.py              # Exact 16:9 canvas formatter (Friction On a Roll)
@@ -110,7 +111,7 @@ Lambert-USAYPT/
 │   ├── friction_on_a_roll/             # Workbooks, processed CSVs, and 8 coast-down CSVs
 │   └── standing_waves/                 # 4 scaling-law/fretting workbooks and 6 CSVs
 ├── figures/
-│   ├── friction_on_a_roll/             # 19 main + 3 appendix animated GIFs (16:9)
+│   ├── friction_on_a_roll/             # 20 main + 3 appendix animated GIFs (16:9)
 │   └── standing_waves/                 # 18 animated GIFs (4:3)
 └── README.md
 ```
@@ -135,6 +136,7 @@ python3 code/make_separate_rolling_friction.py
 python3 code/make_combined_braking_3d.py
 python3 code/make_separate_braking_2d.py
 python3 code/make_combined_deformation_work_3d.py
+python3 code/make_deformation_energy_loss.py
 python3 code/make_slip_energy_loss.py
 python3 code/make_slip_model.py
 
