@@ -354,18 +354,19 @@ def build_accel_2d_figure(data_panels, dpi):
         ax.set_xticks(p["xticks"])
         ax.set_ylim(0.0, 34.0)
         ax.set_yticks([0, 10, 20, 30])
-        ax.tick_params(labelsize=10.2)
-        ax.set_xlabel(p["xlabel"], fontsize=11.5, labelpad=6)
+        ax.tick_params(axis="both", which="both", direction="in", top=True, right=True,
+                       length=5.0, width=1.1, labelsize=10.2, pad=5, colors="#111111")
+        ax.set_xlabel(p["xlabel"], fontsize=11.5, labelpad=6, color="#111111")
         if idx == 0:
-            ax.set_ylabel("Propagated uncertainty (%)", fontsize=11.5, labelpad=6)
+            ax.set_ylabel("Propagated uncertainty (%)", fontsize=11.5, labelpad=6, color="#111111")
         else:
             ax.set_yticklabels([])
         ax.set_title(p["title"], fontsize=14.5, fontweight="bold", pad=8)
-        ax.grid(color="#E5E7EB", lw=0.75, zorder=0)
-        for sp in ("top", "right"):
-            ax.spines[sp].set_visible(False)
-        ax.spines["left"].set_color("#333333")
-        ax.spines["bottom"].set_color("#333333")
+        ax.grid(False)
+        for sp in ("top", "right", "left", "bottom"):
+            ax.spines[sp].set_visible(True)
+            ax.spines[sp].set_color("#111111")
+            ax.spines[sp].set_linewidth(1.15)
         axes.append(ax)
 
     return fig, axes
