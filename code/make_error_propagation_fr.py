@@ -269,7 +269,7 @@ def draw_series(ax, series, x_cutoff=None):
     return arts
 
 
-def render_1x3(panel_specs, out_path, suptitle, title_fs, note_text, preview_prefix):
+def render_1x3(panel_specs, out_path, suptitle, title_fs, preview_prefix):
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
     matplotlib.rcParams["mathtext.fontset"] = "cm"
@@ -279,7 +279,6 @@ def render_1x3(panel_specs, out_path, suptitle, title_fs, note_text, preview_pre
     fig.subplots_adjust(left=0.025, right=0.945, bottom=0.085, top=0.77, wspace=0.10)
     fig.suptitle(suptitle, fontsize=title_fs, fontweight="bold", y=0.92)
     fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
-    fig.text(0.988, 0.015, note_text, fontsize=9.8, color="#555555", ha="right", va="bottom")
 
     axes = []
     for idx, sp in enumerate(panel_specs):
@@ -362,7 +361,6 @@ def main():
         out_path=FIGS / "fig9a_slip_error_propagation_3d.gif",
         suptitle="Slip Ratio Error Propagation",
         title_fs=28.0,
-        note_text="Gyroscope noise = 0.05 rad/s",
         preview_prefix="preview_fig9a",
     )
 
@@ -371,7 +369,6 @@ def main():
         out_path=FIGS / "fig9b_accel_error_propagation_3d.gif",
         suptitle="Angular Acceleration Error Propagation",
         title_fs=26.0,
-        note_text="Wheel radius = 0.33 m",
         preview_prefix="preview_fig9b",
     )
 
