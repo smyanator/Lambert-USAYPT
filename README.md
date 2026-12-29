@@ -56,6 +56,7 @@ $$E_{\text{slip}} = \int_{t_0}^{t_f} m\,a(t)\,v_{\text{slip}}(t)\,dt, \qquad v_{
 | `fig7b_bf_sd_summary_3d.gif` | Braking friction standard deviation and % CV summary | 3D | `make_bf_def_sd_summary_3d.py` |
 | `fig8_deformation_error_analysis_3d.gif` | Deformation trial-by-trial variation (angular deceleration and work) | 3D | `make_def_error_analysis_3d.py` |
 | `fig8b_def_sd_summary_3d.gif` | Deformation standard deviation and % CV summary | 3D | `make_bf_def_sd_summary_3d.py` |
+| `fig9_error_propagation.gif` | Error propagation uncertainty budget and slip-ratio uncertainty vs. speed | 2D | `make_error_propagation_fr.py` |
 | `appendix/fig2_braking_friction_2d.gif` | Appendix 2D version of `fig2` | 2D | `make_fr_appendix_2d.py` |
 | `appendix/fig3_deformation_dual_axis_2d.gif` | Appendix 2D version of `fig3` | 2D | `make_fr_appendix_2d.py` |
 | `appendix/fig5_slip_model_2d.gif` | Appendix 2D version of `fig5` | 2D | `make_fr_appendix_2d.py` |
@@ -89,6 +90,7 @@ An experimental verification of Mersenne's scaling laws for vibrating strings an
 | `sw4_string1_E4.gif` - `sw4_string6_E2.gif` | Individual per-string fretting % deviation bar charts (6 figures) | 2D | `make_sw_guitar_per_string.py` |
 | `sw5_fret_vs_pct_dev_base.gif` | Fret number vs. % deviation from baseline | 2D | `make_sw_fret_vs_pct_dev_base.py` |
 | `sw6_length_vs_range_base_freq.gif` | String length vs. fundamental frequency range | 2D | `make_sw_length_vs_f0_range.py` |
+| `sw7_error_propagation.gif` | Error propagation components and `sw1` residuals vs. $\pm 1\sigma$ band | 2D | `make_error_propagation_sw.py` |
 
 ---
 
@@ -96,7 +98,7 @@ An experimental verification of Mersenne's scaling laws for vibrating strings an
 
 ```text
 Lambert-USAYPT/
-├── code/                               # 28 analysis, plotting, and animation scripts
+├── code/                               # 30 analysis, plotting, and animation scripts
 │   ├── animate_all_2d.py               # Shared 2D progressive-sweep GIF generator
 │   ├── animate_all_3d.py               # Shared 3D turntable GIF generator (SW)
 │   ├── format_gif_16x9.py              # Exact 16:9 canvas formatter (Friction On a Roll)
@@ -108,8 +110,8 @@ Lambert-USAYPT/
 │   ├── friction_on_a_roll/             # Workbooks, processed CSVs, and 8 coast-down CSVs
 │   └── standing_waves/                 # 4 scaling-law/fretting workbooks and 6 CSVs
 ├── figures/
-│   ├── friction_on_a_roll/             # 17 main + 3 appendix animated GIFs (16:9)
-│   └── standing_waves/                 # 18 animated GIFs (4:3)
+│   ├── friction_on_a_roll/             # 18 main + 3 appendix animated GIFs (16:9)
+│   └── standing_waves/                 # 19 animated GIFs (4:3)
 └── README.md
 ```
 
@@ -142,6 +144,7 @@ python3 code/make_rf_sd_summary.py
 python3 code/make_bf_error_analysis_3d.py
 python3 code/make_def_error_analysis_3d.py
 python3 code/make_bf_def_sd_summary_3d.py
+python3 code/make_error_propagation_fr.py
 python3 code/make_fr_appendix_2d.py
 
 # Standing Waves
@@ -154,6 +157,7 @@ python3 code/make_sw4_guitar_3d_bars.py
 python3 code/make_sw_guitar_per_string.py
 python3 code/make_sw_fret_vs_pct_dev_base.py
 python3 code/make_sw_length_vs_f0_range.py
+python3 code/make_error_propagation_sw.py
 python3 code/animate_all_3d.py
 ```
 
