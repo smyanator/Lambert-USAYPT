@@ -48,7 +48,7 @@ $$E_{\text{slip}} = \int_{t_0}^{t_f} m\,a(t)\,v_{\text{slip}}(t)\,dt, \qquad v_{
 | `fig2b_braking_friction_pressure.gif` | Braking friction vs. slip ratio by tire pressure | 2D | `make_separate_braking_2d.py` |
 | `fig2c_braking_friction_surface.gif` | Braking friction vs. slip ratio by surface condition | 2D | `make_separate_braking_2d.py` |
 | `fig3_deformation_dual_axis_3d.gif` | Dual-axis tire angular deceleration and work vs. deformation and pressure | 3D | `make_combined_deformation_work_3d.py` |
-| `fig3b_deformation_energy_loss.gif` | Energy loss per revolution vs. tire deformation (linear fit and 95% CI) | 2D | `make_deformation_energy_loss.py` |
+| `fig3b_deformation_energy_loss.gif` | Energy loss per revolution vs. tire deformation (linear fit) | 2D | `make_deformation_energy_loss.py` |
 | `fig4_slip_energy_loss.gif` | Slip energy loss vs. average slip ratio across braking trials | 2D | `make_slip_energy_loss.py` |
 | `fig5_slip_model_3d.gif` | Slip energy loss model across speed, surface, and pressure | 3D | `make_slip_model.py` |
 | `fig6_error_analysis_3d.gif` | Rolling friction trial-by-trial repeatability | 3D | `make_error_analysis_3d.py` |

@@ -6,7 +6,7 @@ Reads data/friction_on_a_roll/Tire Deflections.xlsx (sheet "Retest"), computes
 per-trial energy loss per wheel revolution:
   E_lost = 2 * pi * m * r_loaded^2 * alpha   (m = 84.69 kg)
 across all 8 tire-pressure conditions (T1 through T8), plots Mean +/- 1 SD with
-ordinary least-squares linear fit and 95% confidence band.
+ordinary least-squares linear fit in clean publication journal style.
 
 Standardized 2D animation: 1024x576 exact 16:9, 60 frames, 60 ms/frame,
 2500 ms final hold = 6.04 s, play-once, 0 PNGs in repo.
@@ -19,11 +19,11 @@ sys.path.insert(0, str(SKILL_SCRIPTS))
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines as mlines
 import matplotlib.pyplot as plt
 import numpy as np
 import openpyxl
 from PIL import Image
-from scipy import stats
 import pubstyle as ps
 
 HERE = Path(__file__).resolve().parent
@@ -78,96 +78,79 @@ def load_data():
 
     slope, intercept = np.polyfit(d, y, 1)
     y_hat = slope * d + intercept
-    ss_res = float(np.sum((y - y_hat) ** 2))
-    ss_tot = float(np.sum((y - y.mean()) ** 2))
-    r2 = 1.0 - ss_res / ss_tot
+    r2 = 1.0 - float(np.sum((y - y_hat) ** 2)) / float(np.sum((y - y.mean()) ** 2))
     rmse = float(np.sqrt(np.mean((y - y_hat) ** 2)))
-    n = len(d)
-    s_err = float(np.sqrt(ss_res / (n - 2)))
-    t_crit = float(stats.t.ppf(0.975, n - 2))
     beta = 2.0 * slope / (MASS_KG * G_ACCEL)
-
     print(f"OLS fit: E_lost(delta) = {slope:.2f} * delta + {intercept:.2f} J | R^2 = {r2:.4f} | RMSE = {rmse:.2f} J | beta = {beta:.3f}")
 
     xg = np.linspace(0.012, 0.041, 200)
     yg = slope * xg + intercept
-    d_mean = float(d.mean())
-    sxx = float(np.sum((d - d_mean) ** 2))
-    ci = t_crit * s_err * np.sqrt(1.0 / n + ((xg - d_mean) ** 2) / sxx)
-
-    return dict(d=d, y=y, sd=sd, xg=xg, yg=yg, ci=ci, slope=slope, intercept=intercept, r2=r2, rmse=rmse, n=n)
+    return dict(d=d, y=y, sd=sd, xg=xg, yg=yg)
 
 
-def build_figure(data, dpi):
+def build_figure(dpi):
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
     matplotlib.rcParams["mathtext.fontset"] = "cm"
     matplotlib.rcParams["mathtext.default"] = "it"
 
     fig = plt.figure(figsize=(WIDTH_PX / GIF_DPI, HEIGHT_PX / GIF_DPI), dpi=dpi, facecolor="white")
-    ax = fig.add_axes([0.115, 0.145, 0.84, 0.705], facecolor="white")
-    fig.suptitle("Energy Loss per Revolution vs. Tire Deformation", fontsize=24.0, fontweight="bold", y=0.94)
+    ax = fig.add_axes([0.11, 0.145, 0.845, 0.665], facecolor="white")
+    fig.suptitle("Energy Loss per Revolution vs. Tire Deformation", fontsize=24.0, fontweight="bold", y=0.95)
     fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
+
+    handles = [
+        mlines.Line2D([], [], color=C_FIT, lw=2.4, label="Linear fit"),
+        mlines.Line2D([], [], color=C_DATA, marker="o", mfc="white", mec=C_DATA,
+                      ms=7.5, mew=1.8, ls="none", label="Measured (mean +/- standard deviation)"),
+    ]
+    fig.legend(
+        handles=handles, loc="upper center", bbox_to_anchor=(0.52, 0.885),
+        ncol=2, columnspacing=2.0, handlelength=2.2, fontsize=11.5, frameon=False,
+    )
 
     ax.set_xlim(0.011, 0.042)
     ax.set_xticks([0.015, 0.020, 0.025, 0.030, 0.035, 0.040])
     ax.set_ylim(0.0, 82.0)
     ax.set_yticks([0, 20, 40, 60, 80])
-    ax.tick_params(labelsize=11.5)
-    ax.set_xlabel("Tire deformation (m)", fontsize=13.5, labelpad=7)
-    ax.set_ylabel("Energy loss per revolution (J)", fontsize=13.5, labelpad=8)
-    ax.grid(color="#E5E7EB", lw=0.8, zorder=0)
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
-    ax.spines["left"].set_color("#333333")
-    ax.spines["bottom"].set_color("#333333")
-
-    eq_text = (
-        rf"$E_{{\mathrm{{lost}}}}(\delta) = {data['slope']:.1f}\,\delta + {data['intercept']:.2f}\ \mathrm{{J}}$" + "\n"
-        rf"$R^2 = {data['r2']:.3f}$,  RMSE $= {data['rmse']:.2f}$ J,  $n = {data['n']}$ conditions"
-    )
-    ax.text(
-        0.04, 0.93, eq_text, transform=ax.transAxes,
-        ha="left", va="top", fontsize=11.5, color="#1F2937",
-        bbox=dict(boxstyle="round,pad=0.45", facecolor="white", edgecolor="#D1D5DB", linewidth=0.9, alpha=0.95),
-        zorder=6,
-    )
+    ax.tick_params(axis="both", which="both", direction="in", top=True, right=True,
+                   length=5.5, width=1.1, labelsize=12.0, pad=6, colors="#111111")
+    ax.set_xlabel("Tire deformation (m)", fontsize=14.0, labelpad=8, color="#111111")
+    ax.set_ylabel("Energy loss per revolution (J)", fontsize=14.0, labelpad=9, color="#111111")
+    ax.grid(False)
+    for sp in ("top", "right", "left", "bottom"):
+        ax.spines[sp].set_visible(True)
+        ax.spines[sp].set_color("#111111")
+        ax.spines[sp].set_linewidth(1.15)
 
     return fig, ax
 
 
 def draw_frame(ax, data, frac):
     arts = []
-    xg, yg, ci = data["xg"], data["yg"], data["ci"]
+    xg, yg = data["xg"], data["yg"]
     x_cut = 0.011 + (0.042 - 0.011) * frac if frac < 1.0 else None
 
     if x_cut is not None:
         mg = xg <= x_cut + 1e-9
         md = data["d"] <= x_cut + 1e-9
-        xg_d, yg_d, ci_d = xg[mg], yg[mg], ci[mg]
+        xg_d, yg_d = xg[mg], yg[mg]
         d_d, y_d, sd_d = data["d"][md], data["y"][md], data["sd"][md]
     else:
-        xg_d, yg_d, ci_d = xg, yg, ci
+        xg_d, yg_d = xg, yg
         d_d, y_d, sd_d = data["d"], data["y"], data["sd"]
 
     if len(xg_d) >= 2:
-        band = ax.fill_between(xg_d, yg_d - ci_d, yg_d + ci_d, color=C_FIT, alpha=0.14,
-                               edgecolor="none", label="95% confidence band", zorder=2)
-        ln, = ax.plot(xg_d, yg_d, color=C_FIT, lw=2.5, label="Linear fit", zorder=3)
-        arts.extend([band, ln])
+        ln, = ax.plot(xg_d, yg_d, color=C_FIT, lw=2.4, zorder=2)
+        arts.append(ln)
 
     if len(d_d) > 0:
         eb = ax.errorbar(
             d_d, y_d, yerr=sd_d, fmt="o", color=C_DATA, ecolor=C_DATA,
-            mfc="white", mec=C_DATA, ms=7.8, mew=1.8, elinewidth=1.6,
-            capsize=4.0, label="Measured (mean +/- standard deviation)", zorder=4,
+            mfc="white", mec=C_DATA, ms=7.5, mew=1.8, elinewidth=1.6,
+            capsize=4.0, zorder=3,
         )
         arts.append(eb)
-
-    if frac >= 0.999:
-        leg = ax.legend(loc="lower right", frameon=True, facecolor="white",
-                        edgecolor="#E5E7EB", fontsize=10.5)
-        arts.append(leg)
 
     return arts
 
@@ -177,15 +160,13 @@ def main():
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     data = load_data()
 
-    # Crisp static PNG preview in scratch/
-    fig_p, ax_p = build_figure(data, PNG_DPI)
+    fig_p, ax_p = build_figure(PNG_DPI)
     draw_frame(ax_p, data, 1.0)
     fig_p.savefig(OUT_PNG, dpi=PNG_DPI, facecolor="white")
     plt.close(fig_p)
     print(f"wrote preview {OUT_PNG}")
 
-    # Standardized 2D sweep GIF (1024x576 exact 16:9, 60 frames, 6.04 s, play-once)
-    fig_g, ax_g = build_figure(data, GIF_DPI)
+    fig_g, ax_g = build_figure(GIF_DPI)
     frames, durations = [], []
     for k in range(N_SWEEP):
         frac = 1.0 if k == N_SWEEP - 1 else k / float(N_SWEEP - 1)
