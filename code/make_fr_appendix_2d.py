@@ -132,7 +132,7 @@ def make_fig3_deformation_2d():
     )
     leg.get_title().set_fontweight("bold")
 
-    # Right: Dual y-axis — Angular Acceleration (left, blue) & Work (right, orange) vs. Deformation
+    # Right: Dual y-axis: Angular Acceleration (left, blue) & Work (right, orange) vs. Deformation
     ax1 = axes[1]
     ax2 = ax1.twinx()
 

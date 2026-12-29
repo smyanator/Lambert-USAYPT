@@ -1,5 +1,5 @@
 """
-Standing Waves — Single-Harmonic (3rd harmonic, n = 3) scaling-law graphs:
+Standing Waves: Single-Harmonic (3rd harmonic, n = 3) scaling-law graphs:
   1. sw1_mass_vs_base_freq_n3.png          (Hanging mass vs. Base frequency f_0, n=3, N=17)
   2. sw2_mass_density2_vs_base_freq_n3.png (Mass Density-2 vs. Base frequency f_0, n=3, N=6)
   3. sw3_inv_length_vs_freq_n3.png         (Inverse length 1/L vs. Frequency f, n=3, N=13)

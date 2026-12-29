@@ -1,5 +1,5 @@
 """
-Friction On a Roll — Final 3 figures with individual, equal-weighted, shelf-free
+Friction On a Roll: Final 3 figures with individual, equal-weighted, shelf-free
 Burckhardt nonlinear least-squares fits (40 starts per curve):
 
   a(s) = A * (1 - exp(-B * (s - s0))) - C * (s - s0)

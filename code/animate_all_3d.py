@@ -1,6 +1,6 @@
 """
 Unified looping 3D GIF generator (1 sweep+spin intro + 4 slow turntable-and-stop
-turns, ~115 s loop) for all 7 individual 3D figures (zero duplicates — outputs <stem>.gif):
+turns, ~115 s loop) for all 7 individual 3D figures (zero duplicates; outputs <stem>.gif):
 
   Friction On a Roll:
     figures/friction_on_a_roll/fig13_pressure_3d.gif
