@@ -48,7 +48,7 @@ def make_single_rf_figure(out_stem, title, xlabel, x, y, yerr, xg, yg, sig_x, si
     fig.suptitle(title, fontsize=19.5, fontweight="bold", y=0.955)
     fig.text(0.015, 0.018, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
 
-    draw_2d_uncertainty_band(ax, xg, yg, sig_x, sig_y, "#0072B2", alpha=0.11, y_min=None)
+    draw_2d_uncertainty_band(ax, xg, yg, sig_x, sig_y, "#0072B2", alpha=0.08, y_min=None)
     ax.plot(xg, yg, color="#000000", ls="-", lw=2.1, zorder=2)
     ax.errorbar(
         x, y, yerr=yerr,
