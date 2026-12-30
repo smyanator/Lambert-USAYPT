@@ -10,6 +10,7 @@ Outputs (standardized 4:3, 960x720, 60 frames, 6.04 s play-once GIFs, 0 PNGs in 
   - figures/standing_waves/sw7_intended_string5_A2.gif
   - figures/standing_waves/sw7_intended_string6_E2.gif
   - figures/standing_waves/sw7_intended_all_strings.gif
+  - figures/standing_waves/sw8_base_freq_deviation.gif
   - data/standing_waves/guitar_intended_note_pct_dev.csv
 
 Leaves all existing sw4_* L^2*f^2 deviation graphs untouched.
@@ -210,6 +211,50 @@ def make_grouped(df):
     save_gif_and_cleanup(fig, stem, preview_name="preview_sw7_all_strings.png")
 
 
+def make_base_freq_dev(df):
+    stem = "sw8_base_freq_deviation"
+    order = [s_name for _, s_name, _, _ in STRINGS]
+    sub = df[df["fret"] == 0].copy()
+    sub["ord"] = sub["string"].map({name: i for i, name in enumerate(order)})
+    sub = sub.sort_values("ord").reset_index(drop=True)
+
+    fig, axes = ps.subplots(1, 1, width_mm=200, height_mm=150)
+    ax = axes[0]
+    style_journal_4x3(ax)
+    fig.patch.set_facecolor("white")
+    fig.subplots_adjust(left=0.125, right=0.965, bottom=0.145, top=0.84)
+    fig.suptitle(
+        "Base Frequency Deviation by String",
+        fontsize=16.0, fontweight="bold", y=0.95,
+    )
+    fig.text(0.018, 0.018, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
+
+    x = np.arange(1, 7)
+    ax.axhline(0.0, color="#222222", lw=1.0, zorder=2)
+    ax.bar(
+        x, sub["pct_dev"],
+        width=0.60, color=PAL6, alpha=0.88,
+        edgecolor="#222222", linewidth=0.8, zorder=3,
+    )
+    ax.errorbar(
+        x, sub["pct_dev"], yerr=sub["pct_se"],
+        fmt="none", ecolor="#111111", elinewidth=1.3, capsize=3.0, zorder=4,
+    )
+
+    ax.set_xlim(0.4, 6.6)
+    ax.set_xticks([1, 2, 3, 4, 5, 6])
+    ax.set_xticklabels(["1st (E4)", "2nd (B3)", "3rd (G3)", "4th (D3)", "5th (A2)", "6th (E2)"], fontsize=10.5)
+    ax.set_ylim(-0.28, 0.88)
+    ax.set_yticks([-0.25, 0.00, 0.25, 0.50, 0.75])
+    ax.set_xlabel("Guitar string", fontsize=12.5)
+    ax.set_ylabel("Base frequency deviation (%)", fontsize=12.0)
+
+    for _, row in sub.iterrows():
+        print(f"  {row['string']:10s} ({row['note']}): f0_meas={row['f_meas_Hz']:.3f} Hz, f0_ET={row['f_et_Hz']:.3f} Hz, dev={row['pct_dev']:+.3f}% +/- {row['pct_se']:.3f}%")
+
+    save_gif_and_cleanup(fig, stem, preview_name="preview_sw8_base_freq_deviation.png")
+
+
 def main():
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
@@ -217,6 +262,7 @@ def main():
     print(f"Loaded {len(df)} rows across 6 strings (Frets 0-12).")
     make_per_string(df)
     make_grouped(df)
+    make_base_freq_dev(df)
 
 
 if __name__ == "__main__":
