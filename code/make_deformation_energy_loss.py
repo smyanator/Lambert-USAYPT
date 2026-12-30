@@ -1,12 +1,12 @@
 """
-Energy Loss per Revolution vs. Tire Deformation (2D, 16:9):
+Energy Loss per Revolution vs. Tire Deformation (2D, 16:9) with 2D elliptical
+uncertainty band:
   figures/friction_on_a_roll/fig3b_deformation_energy_loss.gif
 
 Reads data/friction_on_a_roll/Tire Deflections.xlsx (sheet "Retest"), computes
 per-trial energy loss per wheel revolution:
   E_lost = 2 * pi * m * r_loaded^2 * alpha   (m = 84.69 kg)
-across all 8 tire-pressure conditions (T1 through T8), plots Mean +/- 1 SD with
-ordinary least-squares linear fit in clean publication journal style.
+across all 8 tire-pressure conditions (T1 through T8).
 
 Standardized 2D animation: 1024x576 exact 16:9, 60 frames, 60 ms/frame,
 2500 ms final hold = 6.04 s, play-once, 0 PNGs in repo.
@@ -14,19 +14,21 @@ Standardized 2D animation: 1024x576 exact 16:9, 60 frames, 60 ms/frame,
 import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 SKILL_SCRIPTS = Path("/Users/smyan/.gemini/config/skills/pro-figures/scripts")
 sys.path.insert(0, str(SKILL_SCRIPTS))
+sys.path.insert(0, str(HERE))
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.lines as mlines
 import matplotlib.pyplot as plt
 import numpy as np
 import openpyxl
 from PIL import Image
 import pubstyle as ps
 
-HERE = Path(__file__).resolve().parent
+from uncertainty_bands import draw_2d_uncertainty_band, standard_legend_handles
+
 DATA = HERE.parent / "data" / "friction_on_a_roll"
 FIGS = HERE.parent / "figures" / "friction_on_a_roll"
 PREVIEW_DIR = Path("/Users/smyan/.gemini/antigravity/brain/9ca8046d-a043-4e4c-987a-606b19be2e7a/scratch")
@@ -35,6 +37,7 @@ OUT_PNG = PREVIEW_DIR / "preview_fig3b_deformation_energy_loss.png"
 
 MASS_KG = 84.69
 G_ACCEL = 9.81
+SIGMA_D = 0.001  # m
 
 WIDTH_PX, HEIGHT_PX = 1024, 576
 GIF_DPI = 80
@@ -85,7 +88,7 @@ def load_data():
 
     xg = np.linspace(0.012, 0.041, 200)
     yg = slope * xg + intercept
-    return dict(d=d, y=y, sd=sd, xg=xg, yg=yg)
+    return dict(d=d, y=y, sd=sd, xg=xg, yg=yg, rmse=rmse)
 
 
 def build_figure(dpi):
@@ -99,14 +102,10 @@ def build_figure(dpi):
     fig.suptitle("Energy Loss per Revolution vs. Tire Deformation", fontsize=24.0, fontweight="bold", y=0.95)
     fig.text(0.012, 0.015, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
 
-    handles = [
-        mlines.Line2D([], [], color=C_FIT, lw=2.4, label="Linear fit"),
-        mlines.Line2D([], [], color=C_DATA, marker="o", mfc="white", mec=C_DATA,
-                      ms=7.5, mew=1.8, ls="none", label="Measured (mean +/- standard deviation)"),
-    ]
     fig.legend(
-        handles=handles, loc="upper center", bbox_to_anchor=(0.52, 0.885),
-        ncol=2, columnspacing=2.0, handlelength=2.2, fontsize=11.5, frameon=False,
+        handles=standard_legend_handles(patch_color=C_FIT, line_color=C_FIT, marker_color=C_DATA),
+        loc="upper center", bbox_to_anchor=(0.52, 0.885),
+        ncol=3, columnspacing=2.2, handlelength=2.2, fontsize=11.5, frameon=False,
     )
 
     ax.set_xlim(0.011, 0.042)
@@ -141,6 +140,9 @@ def draw_frame(ax, data, frac):
         d_d, y_d, sd_d = data["d"], data["y"], data["sd"]
 
     if len(xg_d) >= 2:
+        band = draw_2d_uncertainty_band(ax, xg_d, yg_d, SIGMA_D, data["rmse"], C_FIT, alpha=0.20, y_min=0.0, zorder=1.5)
+        if band is not None:
+            arts.append(band)
         ln, = ax.plot(xg_d, yg_d, color=C_FIT, lw=2.4, zorder=2)
         arts.append(ln)
 

@@ -1,10 +1,9 @@
 """
-Separate 16:9 sweep GIFs for Rolling Friction (excluding Surface Condition):
+Separate 16:9 sweep GIFs for Rolling Friction (excluding Surface Condition)
+with 2D elliptical uncertainty bands:
   1. figures/friction_on_a_roll/fig1a_rolling_friction_height.gif
   2. figures/friction_on_a_roll/fig1b_rolling_friction_pressure.gif
 
-Reuses data loading and fits from make_combined_rolling_friction.py and
-standardized 1280x720 play-once sweep animation from animate_all_2d.py.
 Deletes temporary PNGs immediately (0 PNGs left in repo).
 """
 import sys
@@ -30,10 +29,12 @@ from make_combined_rolling_friction import (
     XLSX,
     ols_line,
     parse_trials,
+    style_journal_2d,
 )
+from uncertainty_bands import draw_2d_uncertainty_band, standard_legend_handles
 
 
-def make_single_rf_figure(out_stem, title, xlabel, x, y, yerr, xg, yg, fit_label, xlim, xticks, ylim, yticks):
+def make_single_rf_figure(out_stem, title, xlabel, x, y, yerr, xg, yg, sig_x, sig_y, xlim, xticks, ylim, yticks):
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
     matplotlib.rcParams["mathtext.fontset"] = "cm"
@@ -41,29 +42,30 @@ def make_single_rf_figure(out_stem, title, xlabel, x, y, yerr, xg, yg, fit_label
 
     fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
+    style_journal_2d(ax)
     fig.patch.set_facecolor("white")
     fig.subplots_adjust(left=0.095, right=0.97, bottom=0.145, top=0.78)
-    fig.suptitle(title, fontsize=20.0, fontweight="bold", y=0.955)
+    fig.suptitle(title, fontsize=19.5, fontweight="bold", y=0.955)
     fig.text(0.015, 0.018, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
 
-    ax.plot(xg, yg, color="#000000", ls="--", lw=2.1, label=fit_label, zorder=2)
+    draw_2d_uncertainty_band(ax, xg, yg, sig_x, sig_y, "#0072B2", alpha=0.22, y_min=None)
+    ax.plot(xg, yg, color="#000000", ls="-", lw=2.1, zorder=2)
     ax.errorbar(
         x, y, yerr=yerr,
         fmt="o", color="#0072B2", ecolor="#0072B2",
-        mfc="white", mec="#0072B2", ms=7.2, mew=1.6, elinewidth=1.5, capsize=3.4,
-        label=r"Mean $\pm$ SD", zorder=3,
+        mfc="white", mec="#0072B2", ms=7.2, mew=1.6, elinewidth=1.5, capsize=3.4, zorder=3,
     )
     ax.set_xlim(*xlim)
     ax.set_xticks(xticks)
     ax.set_ylim(*ylim)
     ax.set_yticks(yticks)
-    ax.tick_params(axis="both", labelsize=11.5)
     ax.set_xlabel(xlabel, fontsize=13.0)
     ax.set_ylabel(r"Angular acceleration ($^\circ\,s^{-2}$)", fontsize=13.0)
     ax.legend(
+        handles=standard_legend_handles(patch_color="#0072B2", line_color="#000000", marker_color="#0072B2"),
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=1.4, handlelength=1.8,
-        fontsize=11.2, frameon=False,
+        ncol=3, columnspacing=1.8, handlelength=2.0,
+        fontsize=11.0, frameon=False,
     )
 
     problems = ps.audit(fig)
@@ -83,7 +85,6 @@ def make_single_rf_figure(out_stem, title, xlabel, x, y, yerr, xg, yg, fit_label
 def main():
     wb = openpyxl.load_workbook(XLSX, data_only=True)
 
-    # 1. Height
     h_groups = parse_trials(wb["Height Testing"], "H")
     h_df = pd.DataFrame([
         dict(height_m=h_m, mean=np.mean(h_groups[gid]), sd=np.std(h_groups[gid], ddof=1))
@@ -95,16 +96,15 @@ def main():
     xg_h = np.linspace(xh.min() - 0.01, xh.max() + 0.01, 100)
     make_single_rf_figure(
         out_stem="fig1a_rolling_friction_height",
-        title="R.F: Angular Acceleration vs. Ramp Height",
+        title="Rolling Friction: Angular Acceleration vs. Ramp Height",
         xlabel=r"Ramp height ($m$)",
         x=xh, y=yh, yerr=yerr_h,
         xg=xg_h, yg=sl_h * xg_h + int_h,
-        fit_label="Linear fit",
+        sig_x=0.001, sig_y=rmse_h,
         xlim=(0.275, 0.525), xticks=[0.30, 0.35, 0.40, 0.45, 0.50],
         ylim=(19.5, 28.5), yticks=[20, 22, 24, 26, 28],
     )
 
-    # 2. Pressure
     p_groups = parse_trials(wb["Pressure Testing"], "P")
     p_df = pd.DataFrame([
         dict(psi=float(psi), mean=np.mean(p_groups[gid]), sd=np.std(p_groups[gid], ddof=1))
@@ -116,11 +116,11 @@ def main():
     xg_p = np.linspace(xp.min() - 1.5, xp.max() + 1.5, 150)
     make_single_rf_figure(
         out_stem="fig1b_rolling_friction_pressure",
-        title="R.F: Angular Acceleration vs. Tire Pressure",
+        title="Rolling Friction: Angular Acceleration vs. Tire Pressure",
         xlabel="Tire pressure (psi)",
         x=xp, y=yp, yerr=yerr_p,
         xg=xg_p, yg=inv_a + inv_b / xg_p,
-        fit_label=r"Inverse fit ($a+b/p$)",
+        sig_x=1.0, sig_y=rmse_pi,
         xlim=(2.5, 32.5), xticks=[5, 10, 15, 20, 25, 30],
         ylim=(15.0, 24.0), yticks=[16, 18, 20, 22, 24],
     )

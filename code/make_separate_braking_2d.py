@@ -1,12 +1,10 @@
 """
-Separate standalone 2D 16:9 Braking Friction sweep GIFs
-(leaving combined fig2_braking_friction_3d.gif intact):
+Separate standalone 2D 16:9 Braking Friction sweep GIFs with 2D elliptical
+uncertainty bands:
   1. figures/friction_on_a_roll/fig2a_braking_friction_speed.gif
   2. figures/friction_on_a_roll/fig2b_braking_friction_pressure.gif
   3. figures/friction_on_a_roll/fig2c_braking_friction_surface.gif
 
-Reuses prepare_panels() from make_combined_braking_3d.py and standardized
-1280x720 play-once sweep animation (60 frames, 6.04 s) from animate_all_2d.py.
 Deletes temporary PNGs immediately (0 PNGs left in repo).
 """
 import sys
@@ -24,30 +22,41 @@ import pubstyle as ps
 
 from animate_all_2d import make_2d_sweep_gif
 from make_combined_braking_3d import FIGS, prepare_panels
+from uncertainty_bands import draw_2d_uncertainty_band, standard_legend_handles
 
 META = {
     "speed": dict(
         stem="fig2a_braking_friction_speed",
-        title="B.F: Linear Acceleration vs. Slip Ratio (Speed)",
-        title_size=19.5,
+        title="Braking Friction: Linear Acceleration vs. Slip Ratio (Speed)",
+        title_size=18.2,
         ncol=5,
-        top=0.79,
+        top=0.73,
     ),
     "pressure": dict(
         stem="fig2b_braking_friction_pressure",
-        title="B.F: Linear Acceleration vs. Slip Ratio (Tire Pressure)",
-        title_size=19.5,
+        title="Braking Friction: Linear Acceleration vs. Slip Ratio (Tire Pressure)",
+        title_size=18.0,
         ncol=5,
-        top=0.79,
+        top=0.73,
     ),
     "surface": dict(
         stem="fig2c_braking_friction_surface",
-        title="B.F: Linear Acceleration vs. Slip Ratio (Surface Condition)",
-        title_size=19.0,
+        title="Braking Friction: Linear Acceleration vs. Slip Ratio (Surface Condition)",
+        title_size=17.5,
         ncol=3,
-        top=0.75,
+        top=0.70,
     ),
 }
+
+
+def style_journal_2d(ax):
+    ax.grid(False)
+    ax.tick_params(axis="both", which="both", direction="in", top=True, right=True,
+                   length=5.0, width=1.05, labelsize=11.2, colors="#111111")
+    for sp in ("top", "right", "left", "bottom"):
+        ax.spines[sp].set_visible(True)
+        ax.spines[sp].set_color("#111111")
+        ax.spines[sp].set_linewidth(1.1)
 
 
 def make_one(sp):
@@ -59,14 +68,21 @@ def make_one(sp):
 
     fig, axes = ps.subplots(1, 1, width_mm=240, height_mm=135)
     ax = axes[0]
+    style_journal_2d(ax)
     fig.patch.set_facecolor("white")
     fig.subplots_adjust(left=0.095, right=0.97, bottom=0.145, top=cfg["top"])
-    fig.suptitle(cfg["title"], fontsize=cfg["title_size"], fontweight="bold", y=0.955)
+    fig.suptitle(cfg["title"], fontsize=cfg["title_size"], fontweight="bold", y=0.96)
+    fig.legend(
+        handles=standard_legend_handles(),
+        loc="upper center", bbox_to_anchor=(0.53, 0.895),
+        ncol=3, columnspacing=2.0, handlelength=2.0, fontsize=10.6, frameon=False,
+    )
     fig.text(0.015, 0.018, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
 
     handles = []
     for it, sr in zip(sp["items"], sp["series"]):
         col, mk = sr["color"], sr["marker"]
+        draw_2d_uncertainty_band(ax, sr["sg"], sr["zg"], sr["sig_s"], sr["sig_a"], col, alpha=0.16, y_min=0.0)
         ax.plot(sr["sg"], sr["zg"], color=col, lw=2.2, zorder=2)
         ax.plot(
             sr["s_b"], sr["a_b"], linestyle="none", marker=mk,
@@ -86,14 +102,13 @@ def make_one(sp):
     ax.set_xticks(sp["xticks"])
     ax.set_ylim(0, 4.2)
     ax.set_yticks([0, 1, 2, 3, 4])
-    ax.tick_params(axis="both", labelsize=11.5)
     ax.set_xlabel("Slip ratio", fontsize=13.0)
     ax.set_ylabel(r"Linear acceleration ($m\,s^{-2}$)", fontsize=13.0)
     ax.legend(
         handles=handles,
-        loc="lower center", bbox_to_anchor=(0.5, 1.03),
+        loc="lower center", bbox_to_anchor=(0.5, 1.02),
         ncol=cfg["ncol"], columnspacing=1.0, handlelength=1.5,
-        fontsize=10.8, frameon=False,
+        fontsize=10.2, frameon=False,
     )
 
     problems = ps.audit(fig)
