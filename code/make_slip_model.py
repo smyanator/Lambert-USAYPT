@@ -262,7 +262,7 @@ def draw_slices(ax, series, s_cutoff=None):
         if len(xg_d) >= 2:
             X, Y, Z = build_tube_mesh_planar(xg_d, zg_d, yv, sr["sig_x"], sr["sig_y"], sr["sig_z"], n_phi=N_PHI, z_min=0.0)
             surf = ax.plot_surface(
-                X, Y, Z, color=col, alpha=0.20, linewidth=0, antialiased=True,
+                X, Y, Z, color=col, alpha=0.10, linewidth=0, antialiased=True,
                 shade=True, rstride=1, cstride=1,
             )
             ln, = ax.plot(xg_d, np.full_like(xg_d, yv), zg_d, color=col, lw=2.2, zorder=10)

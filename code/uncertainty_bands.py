@@ -79,7 +79,7 @@ def build_tube_mesh_3d(xg, yg, zg, sig_x, sig_y, sig_z, n_phi=18, z_min=0.0):
     return X, Y, Z
 
 
-def draw_2d_uncertainty_band(ax, xg, yg, sig_x, sig_y, color, alpha=0.20, y_min=0.0, zorder=1.5):
+def draw_2d_uncertainty_band(ax, xg, yg, sig_x, sig_y, color, alpha=0.11, y_min=0.0, zorder=1.5):
     """Draw a closed 2D elliptical uncertainty band normal to the curve."""
     xg = np.asarray(xg, dtype=float)
     yg = np.asarray(yg, dtype=float)
@@ -117,7 +117,7 @@ def draw_2d_uncertainty_band(ax, xg, yg, sig_x, sig_y, color, alpha=0.20, y_min=
 def standard_legend_handles(patch_color="#555555", line_color="#333333", marker_color="#333333", ls="-"):
     """Return standardized 3-item legend handles: Uncertainty, Main fit, Mean data."""
     return [
-        mpatches.Patch(facecolor=patch_color, edgecolor=patch_color, alpha=0.25, label="Uncertainty"),
+        mpatches.Patch(facecolor=patch_color, edgecolor=patch_color, alpha=0.16, label="Uncertainty"),
         mlines.Line2D([], [], color=line_color, lw=2.2, ls=ls, label="Main fit"),
         mlines.Line2D(
             [], [], color=marker_color, marker="o", mfc="white", mec=marker_color,

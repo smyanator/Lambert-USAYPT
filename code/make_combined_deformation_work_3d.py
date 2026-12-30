@@ -343,8 +343,8 @@ def build_dual_axis_fig3(data):
         if len(pg_d) >= 2:
             Xa, Ya, Za = build_tube_mesh_3d(pg_d, dg_d, ag_d, SIGMA_P, SIGMA_D, rmse_a, n_phi=N_PHI, z_min=0.0)
             Xw, Yw, Zw = build_tube_mesh_3d(pg_d, dg_d, wg_d, SIGMA_P, SIGMA_D, rmse_w_s, n_phi=N_PHI, z_min=0.0)
-            sa = ax1.plot_surface(Xa, Ya, Za, color=COLOR_AA, alpha=0.20, linewidth=0, antialiased=True, shade=True, rstride=1, cstride=1)
-            sw = ax1.plot_surface(Xw, Yw, Zw, color=COLOR_W, alpha=0.20, linewidth=0, antialiased=True, shade=True, rstride=1, cstride=1)
+            sa = ax1.plot_surface(Xa, Ya, Za, color=COLOR_AA, alpha=0.10, linewidth=0, antialiased=True, shade=True, rstride=1, cstride=1)
+            sw = ax1.plot_surface(Xw, Yw, Zw, color=COLOR_W, alpha=0.10, linewidth=0, antialiased=True, shade=True, rstride=1, cstride=1)
             l1, = ax1.plot(pg_d, dg_d, ag_d, color=COLOR_AA, lw=2.4, zorder=10)
             l2, = ax1.plot(pg_d, dg_d, wg_d, color=COLOR_W, lw=2.4, zorder=10)
             arts.extend([sa, sw, l1, l2])

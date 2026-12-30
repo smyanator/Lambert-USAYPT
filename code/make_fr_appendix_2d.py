@@ -89,7 +89,7 @@ def make_fig2_braking_2d():
         handles = []
         for it, sr in zip(sp["items"], sp["series"]):
             col, mk = sr["color"], sr["marker"]
-            draw_2d_uncertainty_band(ax, sr["sg"], sr["zg"], sr["sig_s"], sr["sig_a"], col, alpha=0.15, y_min=0.0)
+            draw_2d_uncertainty_band(ax, sr["sg"], sr["zg"], sr["sig_s"], sr["sig_a"], col, alpha=0.09, y_min=0.0)
             ax.plot(sr["sg"], sr["zg"], color=col, lw=2.0, zorder=2)
             ax.plot(
                 sr["s_b"], sr["a_b"], linestyle="none", marker=mk,
@@ -142,7 +142,7 @@ def make_fig3_deformation_2d():
     style_journal_2d(ax)
     d_interp = np.interp(xp, pg, dg)
     rmse_d = float(np.sqrt(np.mean((yd - d_interp) ** 2)))
-    draw_2d_uncertainty_band(ax, pg, dg, SIGMA_P, max(rmse_d, SIGMA_D), "#0072B2", alpha=0.20, y_min=0.0)
+    draw_2d_uncertainty_band(ax, pg, dg, SIGMA_P, max(rmse_d, SIGMA_D), "#0072B2", alpha=0.11, y_min=0.0)
     ax.plot(pg, dg, color="#000000", ls="-", lw=2.1, zorder=2)
     ax.plot(xp, yd, linestyle="none", marker="o", mfc="white", mec="#0072B2", ms=7.0, mew=1.7, zorder=3)
     ax.set_xlim(-0.5, 25.5)
@@ -162,13 +162,13 @@ def make_fig3_deformation_2d():
     order = np.argsort(dg)
     dg_s, ag_s, wg_s = dg[order], ag[order], wg[order]
 
-    draw_2d_uncertainty_band(ax1, dg_s, ag_s, SIGMA_D, rmse_a, COLOR_AA, alpha=0.18, y_min=0.0)
+    draw_2d_uncertainty_band(ax1, dg_s, ag_s, SIGMA_D, rmse_a, COLOR_AA, alpha=0.10, y_min=0.0)
     ax1.plot(dg_s, ag_s, color=COLOR_AA, lw=2.2, zorder=2)
     ax1.errorbar(
         yd, za, yerr=zasd, fmt="o", color=COLOR_AA, ecolor=COLOR_AA,
         mfc="white", mec=COLOR_AA, ms=6.8, mew=1.6, elinewidth=1.5, capsize=3.2, zorder=3,
     )
-    draw_2d_uncertainty_band(ax2, dg_s, wg_s, SIGMA_D, rmse_w, COLOR_W, alpha=0.18, y_min=0.0)
+    draw_2d_uncertainty_band(ax2, dg_s, wg_s, SIGMA_D, rmse_w, COLOR_W, alpha=0.10, y_min=0.0)
     ax2.plot(dg_s, wg_s, color=COLOR_W, lw=2.2, zorder=2)
     ax2.errorbar(
         yd, zw, yerr=zwsd, fmt="s", color=COLOR_W, ecolor=COLOR_W,
@@ -237,7 +237,7 @@ def make_fig5_slip_model_2d():
         sl, ic, r2, rmse = ols_line(x_all, y_all)
         xg = np.linspace(max(0.0, float(x_all.min()) - 0.002), float(x_all.max()) + 0.003, 100)
         yg = sl * xg + ic
-        draw_2d_uncertainty_band(ax, xg, yg, SIGMA_S_MEAN, rmse, "#555555", alpha=0.18, y_min=0.0)
+        draw_2d_uncertainty_band(ax, xg, yg, SIGMA_S_MEAN, rmse, "#555555", alpha=0.10, y_min=0.0)
         ax.plot(xg, yg, color="#000000", ls="-", lw=2.0, zorder=2)
 
         handles = []

@@ -291,7 +291,7 @@ def draw_panel(ax, series, s_cutoff=None):
 
         X, Y, Z = build_tube_mesh_planar(sg_d, zg_d, yv, sig_s_d, sr["sig_y"], sr["sig_a"], n_phi=N_PHI, z_min=0.0)
         surf = ax.plot_surface(
-            X, Y, Z, color=col, alpha=0.20, linewidth=0, antialiased=True,
+            X, Y, Z, color=col, alpha=0.10, linewidth=0, antialiased=True,
             shade=True, rstride=1, cstride=1,
         )
         ln_main, = ax.plot(sg_d, np.full_like(sg_d, yv), zg_d, color=col, lw=2.2, zorder=10)

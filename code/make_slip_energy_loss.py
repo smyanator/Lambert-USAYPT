@@ -178,7 +178,7 @@ def main():
     style_journal_2d(ax)
     xg_w = np.linspace(xw.min() - 0.25, xw.max() + 0.25, 100)
     yg_w = sl_w * xg_w + int_w
-    draw_2d_uncertainty_band(ax, xg_w, yg_w, 0.15, rmse_w, "#0072B2", alpha=0.22, y_min=0.0)
+    draw_2d_uncertainty_band(ax, xg_w, yg_w, 0.15, rmse_w, "#0072B2", alpha=0.11, y_min=0.0)
     ax.plot(xg_w, yg_w, color="#000000", ls="-", lw=2.1, zorder=2)
     ax.errorbar(
         xw, yw, yerr=errw,
@@ -200,8 +200,8 @@ def main():
     xg_def = np.linspace(x_def.min() - 0.025, x_def.max() + 0.025, 100)
     yg_rig = sl_rig * xg_rig + int_rig
     yg_def = sl_def * xg_def + int_def
-    draw_2d_uncertainty_band(ax, xg_rig, yg_rig, 0.015, max(rmse_rig, 0.5), "#0072B2", alpha=0.20, y_min=0.0)
-    draw_2d_uncertainty_band(ax, xg_def, yg_def, 0.015, max(rmse_def, 0.5), "#D55E00", alpha=0.20, y_min=0.0)
+    draw_2d_uncertainty_band(ax, xg_rig, yg_rig, 0.015, max(rmse_rig, 0.5), "#0072B2", alpha=0.10, y_min=0.0)
+    draw_2d_uncertainty_band(ax, xg_def, yg_def, 0.015, max(rmse_def, 0.5), "#D55E00", alpha=0.10, y_min=0.0)
     ax.plot(xg_rig, yg_rig, color="#0072B2", ls="-", lw=2.1, zorder=2)
     ax.plot(xg_def, yg_def, color="#D55E00", ls="-", lw=2.1, zorder=2)
     for r in sf_rows:
@@ -229,7 +229,7 @@ def main():
     style_journal_2d(ax)
     xg_p = np.linspace(xp.min() - 1.5, xp.max() + 1.5, 100)
     yg_p = sl_p * xg_p + int_p
-    draw_2d_uncertainty_band(ax, xg_p, yg_p, 1.0, rmse_p, "#0072B2", alpha=0.22, y_min=0.0)
+    draw_2d_uncertainty_band(ax, xg_p, yg_p, 1.0, rmse_p, "#0072B2", alpha=0.11, y_min=0.0)
     ax.plot(xg_p, yg_p, color="#000000", ls="-", lw=2.1, zorder=2)
     ax.errorbar(
         xp, yp, yerr=errp,

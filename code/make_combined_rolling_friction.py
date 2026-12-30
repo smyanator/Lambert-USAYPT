@@ -140,7 +140,7 @@ def main():
 
     xg_h = np.linspace(xh.min() - 0.01, xh.max() + 0.01, 100)
     yg_h = sl_h * xg_h + int_h
-    draw_2d_uncertainty_band(ax, xg_h, yg_h, 0.001, rmse_h, "#0072B2", alpha=0.22, y_min=None)
+    draw_2d_uncertainty_band(ax, xg_h, yg_h, 0.001, rmse_h, "#0072B2", alpha=0.11, y_min=None)
     ax.plot(xg_h, yg_h, color="#000000", ls="-", lw=2.1, zorder=2)
     ax.errorbar(
         xh, yh, yerr=yerr_h,
@@ -187,8 +187,8 @@ def main():
         yg_rig = sl_rig * xg_rig + int_rig
         yg_def = sl_def * xg_def + int_def
 
-        draw_2d_uncertainty_band(ax, xg_rig, yg_rig, 0.015, rmse_rig, "#0072B2", alpha=0.20, y_min=0.0)
-        draw_2d_uncertainty_band(ax, xg_def, yg_def, 0.015, rmse_def, "#D55E00", alpha=0.20, y_min=0.0)
+        draw_2d_uncertainty_band(ax, xg_rig, yg_rig, 0.015, rmse_rig, "#0072B2", alpha=0.10, y_min=0.0)
+        draw_2d_uncertainty_band(ax, xg_def, yg_def, 0.015, rmse_def, "#D55E00", alpha=0.10, y_min=0.0)
         ax.plot(xg_rig, yg_rig, color="#0072B2", ls="-", lw=2.1, zorder=2)
         ax.plot(xg_def, yg_def, color="#D55E00", ls="-", lw=2.1, zorder=2)
 
@@ -226,7 +226,7 @@ def main():
 
     xg_p = np.linspace(xp.min() - 1.5, xp.max() + 1.5, 150)
     yg_p = inv_a + inv_b / xg_p
-    draw_2d_uncertainty_band(ax, xg_p, yg_p, 1.0, rmse_pi, "#0072B2", alpha=0.22, y_min=None)
+    draw_2d_uncertainty_band(ax, xg_p, yg_p, 1.0, rmse_pi, "#0072B2", alpha=0.11, y_min=None)
     ax.plot(xg_p, yg_p, color="#000000", ls="-", lw=2.1, zorder=2)
     ax.errorbar(
         xp, yp, yerr=yerr_p,

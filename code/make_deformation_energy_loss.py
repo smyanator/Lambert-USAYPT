@@ -140,7 +140,7 @@ def draw_frame(ax, data, frac):
         d_d, y_d, sd_d = data["d"], data["y"], data["sd"]
 
     if len(xg_d) >= 2:
-        band = draw_2d_uncertainty_band(ax, xg_d, yg_d, SIGMA_D, data["rmse"], C_FIT, alpha=0.20, y_min=0.0, zorder=1.5)
+        band = draw_2d_uncertainty_band(ax, xg_d, yg_d, SIGMA_D, data["rmse"], C_FIT, alpha=0.11, y_min=0.0, zorder=1.5)
         if band is not None:
             arts.append(band)
         ln, = ax.plot(xg_d, yg_d, color=C_FIT, lw=2.4, zorder=2)

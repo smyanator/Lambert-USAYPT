@@ -82,7 +82,7 @@ def make_one(sp):
     handles = []
     for it, sr in zip(sp["items"], sp["series"]):
         col, mk = sr["color"], sr["marker"]
-        draw_2d_uncertainty_band(ax, sr["sg"], sr["zg"], sr["sig_s"], sr["sig_a"], col, alpha=0.16, y_min=0.0)
+        draw_2d_uncertainty_band(ax, sr["sg"], sr["zg"], sr["sig_s"], sr["sig_a"], col, alpha=0.09, y_min=0.0)
         ax.plot(sr["sg"], sr["zg"], color=col, lw=2.2, zorder=2)
         ax.plot(
             sr["s_b"], sr["a_b"], linestyle="none", marker=mk,
