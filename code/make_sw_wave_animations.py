@@ -64,8 +64,9 @@ def save_loop_gif(frames, duration_ms, out_path, size=(WIDTH_PX, HEIGHT_PX)):
         out_path, save_all=True, append_images=frames[1:],
         duration=duration_ms, loop=0, optimize=True,
     )
+    total_ms = sum(duration_ms) if isinstance(duration_ms, list) else len(frames) * duration_ms
     sz = out_path.stat().st_size / (1024 * 1024)
-    print(f"wrote {out_path.name:36s} | {size[0]}x{size[1]} | frames={len(frames)} | dur={len(frames)*duration_ms/1000:.2f} s | size={sz:.2f} MB")
+    print(f"wrote {out_path.name:36s} | {size[0]}x{size[1]} | frames={len(frames)} | dur={total_ms/1000:.2f} s | size={sz:.2f} MB")
     if sz > MAX_MB:
         raise RuntimeError(f"{out_path.name} exceeded {MAX_MB} MB ({sz:.2f} MB)")
 
@@ -91,8 +92,9 @@ def build_sw9a_harmonics():
 
     colors = {1: "#0072B2", 2: "#E69F00", 3: "#009E73", 4: "#D55E00"}
     w_px, h_px = 800, 600
-    n_frames = 144
-    duration_ms = 60
+    n_frames = 280
+    duration_ms = 200
+    final_hold_ms = 3500
     x = np.linspace(0.0, L, 180)
     amp = 0.85
 
@@ -142,22 +144,25 @@ def build_sw9a_harmonics():
     ax.set_zlabel("Normalized displacement", labelpad=8, fontsize=11.5)
 
     frames = []
+    durations = []
     for k in range(n_frames):
-        frac = k / float(n_frames)
-        az = -52.0 + 360.0 * frac
+        t = k / float(n_frames - 1)
+        ease = 0.5 * (1.0 - np.cos(np.pi * t))
+        az = -52.0 + 360.0 * ease
         ax.view_init(elev=24.0, azim=az)
         for n, y_val, ln in wave_lines:
-            z = amp * np.sin(n * np.pi * x / L) * np.cos(2.0 * np.pi * (2 * n) * frac)
+            z = amp * np.sin(n * np.pi * x / L) * np.cos(2.0 * np.pi * (4 * n) * t)
             ln.set_data_3d(x, np.full_like(x, y_val), z)
         qf, rgb = capture_frame(fig, size=(w_px, h_px))
         frames.append(qf)
+        durations.append(duration_ms if k < n_frames - 1 else final_hold_ms)
         if k == 5:
             rgb.save(PREVIEW_DIR / "preview_sw9a_3d_q1.png")
         elif k == 36:
             rgb.save(PREVIEW_DIR / "preview_sw9a_3d_q2.png")
     plt.close(fig)
 
-    save_loop_gif(frames, duration_ms, FIGS / "sw9a_harmonics_animation.gif", size=(w_px, h_px))
+    save_loop_gif(frames, durations, FIGS / "sw9a_harmonics_animation.gif", size=(w_px, h_px))
 
 
 def build_sw9b_superposition():
