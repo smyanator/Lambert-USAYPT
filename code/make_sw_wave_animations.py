@@ -19,6 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.lines as mlines
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 import openpyxl
 import pandas as pd
@@ -51,22 +52,31 @@ def style_journal_ax(ax):
         ax.spines[sp].set_linewidth(1.1)
 
 
-def capture_frame(fig):
+def capture_frame(fig, size=(WIDTH_PX, HEIGHT_PX)):
     fig.canvas.draw()
     buf = fig.canvas.buffer_rgba()
-    img_rgb = Image.frombuffer("RGBA", (WIDTH_PX, HEIGHT_PX), buf, "raw", "RGBA", 0, 1).convert("RGB")
+    img_rgb = Image.frombuffer("RGBA", size, buf, "raw", "RGBA", 0, 1).convert("RGB")
     return img_rgb.quantize(colors=GIF_COLORS, method=Image.Quantize.MEDIANCUT), img_rgb
 
 
-def save_loop_gif(frames, duration_ms, out_path):
+def save_loop_gif(frames, duration_ms, out_path, size=(WIDTH_PX, HEIGHT_PX)):
     frames[0].save(
         out_path, save_all=True, append_images=frames[1:],
         duration=duration_ms, loop=0, optimize=True,
     )
     sz = out_path.stat().st_size / (1024 * 1024)
-    print(f"wrote {out_path.name:36s} | {WIDTH_PX}x{HEIGHT_PX} | frames={len(frames)} | dur={len(frames)*duration_ms/1000:.2f} s | size={sz:.2f} MB")
+    print(f"wrote {out_path.name:36s} | {size[0]}x{size[1]} | frames={len(frames)} | dur={len(frames)*duration_ms/1000:.2f} s | size={sz:.2f} MB")
     if sz > MAX_MB:
         raise RuntimeError(f"{out_path.name} exceeded {MAX_MB} MB ({sz:.2f} MB)")
+
+
+def style_3d_ax(ax):
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.pane.fill = True
+        axis.pane.set_facecolor((1.0, 1.0, 1.0, 1.0))
+        axis.pane.set_edgecolor("#CCCCCC")
+        axis._axinfo["grid"]["color"] = (0.85, 0.85, 0.85, 1.0)
+        axis._axinfo["grid"]["linewidth"] = 0.6
 
 
 def build_sw9a_harmonics():
@@ -74,74 +84,91 @@ def build_sw9a_harmonics():
     L = 1.50
     sub = df[np.isclose(df["length_m"], L)].set_index("harmonic")["freq_Hz"].to_dict()
     f2, f3, f4 = float(sub[2]), float(sub[3]), float(sub[4])
-    # Average measured wave speed at L=1.50 m -> fundamental f1 = v / (2*L)
     v_avg = float(np.mean([2.0 * L * f2 / 2.0, 2.0 * L * f3 / 3.0, 2.0 * L * f4 / 4.0]))
     f1 = v_avg / (2.0 * L)
     freqs = {1: f1, 2: f2, 3: f3, 4: f4}
-    print(f"sw9a L={L:.2f} m (v={v_avg:.2f} m/s): f1={f1:.1f}, f2={f2:.1f}, f3={f3:.1f}, f4={f4:.1f} Hz")
+    print(f"sw9a 3D L={L:.2f} m (v={v_avg:.2f} m/s): f1={f1:.1f}, f2={f2:.1f}, f3={f3:.1f}, f4={f4:.1f} Hz")
 
     colors = {1: "#0072B2", 2: "#E69F00", 3: "#009E73", 4: "#D55E00"}
-    n_frames = 72
-    duration_ms = 50
-    x = np.linspace(0.0, L, 240)
-    amp = 0.80
+    w_px, h_px = 800, 600
+    n_frames = 144
+    duration_ms = 60
+    x = np.linspace(0.0, L, 180)
+    amp = 0.85
 
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
-    fig = plt.figure(figsize=(WIDTH_PX / GIF_DPI, HEIGHT_PX / GIF_DPI), dpi=GIF_DPI, facecolor="white")
-    axes = fig.subplots(4, 1, sharex=True)
-    fig.subplots_adjust(left=0.105, right=0.96, bottom=0.10, top=0.815, hspace=0.22)
-    fig.suptitle(f"Standing Wave Harmonics (L = {L:.2f} m, v = {v_avg:.1f} m/s)", fontsize=21.0, fontweight="bold", y=0.95)
-    fig.text(0.016, 0.016, "Code and Graphs by Smyan Reddy", fontsize=10.5, color="#444444", ha="left", va="bottom")
+    fig = plt.figure(figsize=(w_px / GIF_DPI, h_px / GIF_DPI), dpi=GIF_DPI, facecolor="white")
+    fig.subplots_adjust(left=0.04, right=0.94, bottom=0.06, top=0.80)
+    ax = fig.add_subplot(111, projection="3d")
+    style_3d_ax(ax)
+    ax.set_box_aspect((1.35, 1.15, 0.80), zoom=1.06)
+
+    fig.suptitle(f"Standing Wave Harmonics (L = {L:.2f} m, v = {v_avg:.1f} m/s)", fontsize=18.0, fontweight="bold", y=0.945)
+    fig.text(0.018, 0.018, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
 
     handles = [
-        mlines.Line2D([], [], color="#333333", lw=2.6, label="Standing wave"),
-        mpatches.Patch(facecolor="#555555", edgecolor="none", alpha=0.18, label="Envelope"),
+        mlines.Line2D([], [], color=colors[n], lw=2.6, label=f"n = {n} ({freqs[n]:.1f} Hz)")
+        for n in [1, 2, 3, 4]
+    ] + [
         mlines.Line2D([], [], color="#111111", marker="o", mfc="white", mec="#111111",
-                      ms=6.5, mew=1.5, ls="none", label="Node"),
+                      ms=5.8, mew=1.4, ls="none", label="Node"),
     ]
     fig.legend(
-        handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.892),
-        ncol=3, columnspacing=2.2, handlelength=2.2, fontsize=11.5, frameon=False,
+        handles=handles, loc="upper center", bbox_to_anchor=(0.50, 0.878),
+        ncol=5, columnspacing=1.1, handlelength=1.6, fontsize=9.8, frameon=False,
     )
 
     wave_lines = []
-    for n, ax in zip([1, 2, 3, 4], axes):
-        style_journal_ax(ax)
+    for n in [1, 2, 3, 4]:
         col = colors[n]
+        y_plane = np.full_like(x, float(n))
         env = amp * np.abs(np.sin(n * np.pi * x / L))
-        ax.axhline(0.0, color="#CCCCCC", lw=0.9, zorder=1)
-        ax.fill_between(x, -env, env, color=col, alpha=0.14, linewidth=0, zorder=1.5)
-        ax.plot(x, env, color=col, ls=":", lw=1.0, alpha=0.55, zorder=2)
-        ax.plot(x, -env, color=col, ls=":", lw=1.0, alpha=0.55, zorder=2)
-        ln, = ax.plot(x, np.zeros_like(x), color=col, lw=2.8, zorder=3)
+        verts = list(zip(x, y_plane, env)) + list(zip(x[::-1], y_plane[::-1], -env[::-1]))
+        poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.10)
+        ax.add_collection3d(poly)
+        ax.plot(x, y_plane, np.zeros_like(x), color="#CCCCCC", lw=0.8, zorder=1)
+        ax.plot(x, y_plane, env, color=col, ls=":", lw=0.9, alpha=0.45, zorder=2)
+        ax.plot(x, y_plane, -env, color=col, ls=":", lw=0.9, alpha=0.45, zorder=2)
+        ln, = ax.plot(x, y_plane, np.zeros_like(x), color=col, lw=2.8, zorder=10)
         wave_lines.append((n, ln))
         x_nodes = np.linspace(0.0, L, n + 1)
         ax.plot(
-            x_nodes, np.zeros_like(x_nodes), linestyle="none",
-            marker="o", mfc="white", mec="#111111", ms=6.2, mew=1.4, zorder=4,
+            x_nodes, np.full_like(x_nodes, float(n)), np.zeros_like(x_nodes),
+            linestyle="none", marker="o", mfc="white", mec="#111111",
+            ms=5.8, mew=1.4, zorder=12,
         )
-        ax.set_xlim(-0.03, L + 0.03)
-        ax.set_ylim(-1.12, 1.12)
-        ax.set_yticks([-0.5, 0.0, 0.5])
-        ax.set_ylabel(f"n = {n}\n({freqs[n]:.1f} Hz)", fontsize=11.2, fontweight="bold", labelpad=8)
 
-    axes[-1].set_xticks([0.0, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50])
-    axes[-1].set_xlabel("Position along string (m)", fontsize=13.0, labelpad=6)
+    ax.set_xlim(0.0, L)
+    ax.set_xticks([0.0, 0.5, 1.0, 1.5])
+    ax.set_ylim(0.6, 4.4)
+    ax.set_yticks([1, 2, 3, 4])
+    ax.set_zlim(-1.1, 1.1)
+    ax.set_zticks([-1.0, -0.5, 0.0, 0.5, 1.0])
+    ax.tick_params(axis="x", labelsize=10.0, pad=2)
+    ax.tick_params(axis="y", labelsize=10.0, pad=2)
+    ax.tick_params(axis="z", labelsize=10.0, pad=3)
+    ax.set_xlabel("Position along string (m)", labelpad=8, fontsize=11.5)
+    ax.set_ylabel("Harmonic (n)", labelpad=8, fontsize=11.5)
+    ax.set_zlabel("Normalized displacement", labelpad=8, fontsize=11.5)
 
     frames = []
     for k in range(n_frames):
         frac = k / float(n_frames)
+        az = -52.0 + 360.0 * frac
+        ax.view_init(elev=24.0, azim=az)
         for n, ln in wave_lines:
-            y = amp * np.sin(n * np.pi * x / L) * np.cos(2.0 * np.pi * n * frac)
-            ln.set_ydata(y)
-        qf, rgb = capture_frame(fig)
+            z = amp * np.sin(n * np.pi * x / L) * np.cos(2.0 * np.pi * (2 * n) * frac)
+            ln.set_data_3d(x, np.full_like(x, float(n)), z)
+        qf, rgb = capture_frame(fig, size=(w_px, h_px))
         frames.append(qf)
         if k == 5:
-            rgb.save(PREVIEW_DIR / "preview_sw9a_harmonics.png")
+            rgb.save(PREVIEW_DIR / "preview_sw9a_3d_q1.png")
+        elif k == 36:
+            rgb.save(PREVIEW_DIR / "preview_sw9a_3d_q2.png")
     plt.close(fig)
 
-    save_loop_gif(frames, duration_ms, FIGS / "sw9a_harmonics_animation.gif")
+    save_loop_gif(frames, duration_ms, FIGS / "sw9a_harmonics_animation.gif", size=(w_px, h_px))
 
 
 def build_sw9b_superposition():
