@@ -99,30 +99,19 @@ def build_sw9a_harmonics():
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
     fig = plt.figure(figsize=(w_px / GIF_DPI, h_px / GIF_DPI), dpi=GIF_DPI, facecolor="white")
-    fig.subplots_adjust(left=0.04, right=0.94, bottom=0.06, top=0.80)
+    fig.subplots_adjust(left=0.04, right=0.94, bottom=0.06, top=0.86)
     ax = fig.add_subplot(111, projection="3d")
     style_3d_ax(ax)
     ax.set_box_aspect((1.35, 1.15, 0.80), zoom=1.06)
 
-    fig.suptitle(f"Standing Wave Harmonics (L = {L:.2f} m, v = {v_avg:.1f} m/s)", fontsize=18.0, fontweight="bold", y=0.945)
+    fig.suptitle("Standing Wave Harmonics", fontsize=20.0, fontweight="bold", y=0.945)
     fig.text(0.018, 0.018, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
-
-    handles = [
-        mlines.Line2D([], [], color=colors[n], lw=2.6, label=f"n = {n} ({freqs[n]:.1f} Hz)")
-        for n in [1, 2, 3, 4]
-    ] + [
-        mlines.Line2D([], [], color="#111111", marker="o", mfc="white", mec="#111111",
-                      ms=5.8, mew=1.4, ls="none", label="Node"),
-    ]
-    fig.legend(
-        handles=handles, loc="upper center", bbox_to_anchor=(0.50, 0.878),
-        ncol=5, columnspacing=1.1, handlelength=1.6, fontsize=9.8, frameon=False,
-    )
 
     wave_lines = []
     for n in [1, 2, 3, 4]:
         col = colors[n]
-        y_plane = np.full_like(x, float(n))
+        y_val = freqs[n]
+        y_plane = np.full_like(x, y_val)
         env = amp * np.abs(np.sin(n * np.pi * x / L))
         verts = list(zip(x, y_plane, env)) + list(zip(x[::-1], y_plane[::-1], -env[::-1]))
         poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.10)
@@ -131,25 +120,25 @@ def build_sw9a_harmonics():
         ax.plot(x, y_plane, env, color=col, ls=":", lw=0.9, alpha=0.45, zorder=2)
         ax.plot(x, y_plane, -env, color=col, ls=":", lw=0.9, alpha=0.45, zorder=2)
         ln, = ax.plot(x, y_plane, np.zeros_like(x), color=col, lw=2.8, zorder=10)
-        wave_lines.append((n, ln))
+        wave_lines.append((n, y_val, ln))
         x_nodes = np.linspace(0.0, L, n + 1)
         ax.plot(
-            x_nodes, np.full_like(x_nodes, float(n)), np.zeros_like(x_nodes),
+            x_nodes, np.full_like(x_nodes, y_val), np.zeros_like(x_nodes),
             linestyle="none", marker="o", mfc="white", mec="#111111",
             ms=5.8, mew=1.4, zorder=12,
         )
 
     ax.set_xlim(0.0, L)
     ax.set_xticks([0.0, 0.5, 1.0, 1.5])
-    ax.set_ylim(0.6, 4.4)
-    ax.set_yticks([1, 2, 3, 4])
+    ax.set_ylim(8.0, 62.0)
+    ax.set_yticks([10, 20, 30, 40, 50, 60])
     ax.set_zlim(-1.1, 1.1)
     ax.set_zticks([-1.0, -0.5, 0.0, 0.5, 1.0])
     ax.tick_params(axis="x", labelsize=10.0, pad=2)
     ax.tick_params(axis="y", labelsize=10.0, pad=2)
     ax.tick_params(axis="z", labelsize=10.0, pad=3)
     ax.set_xlabel("Position along string (m)", labelpad=8, fontsize=11.5)
-    ax.set_ylabel("Harmonic (n)", labelpad=8, fontsize=11.5)
+    ax.set_ylabel("Frequency (Hz)", labelpad=8, fontsize=11.5)
     ax.set_zlabel("Normalized displacement", labelpad=8, fontsize=11.5)
 
     frames = []
@@ -157,9 +146,9 @@ def build_sw9a_harmonics():
         frac = k / float(n_frames)
         az = -52.0 + 360.0 * frac
         ax.view_init(elev=24.0, azim=az)
-        for n, ln in wave_lines:
+        for n, y_val, ln in wave_lines:
             z = amp * np.sin(n * np.pi * x / L) * np.cos(2.0 * np.pi * (2 * n) * frac)
-            ln.set_data_3d(x, np.full_like(x, float(n)), z)
+            ln.set_data_3d(x, np.full_like(x, y_val), z)
         qf, rgb = capture_frame(fig, size=(w_px, h_px))
         frames.append(qf)
         if k == 5:
