@@ -1,12 +1,13 @@
 """
-Standing Waves: 3 seamless-loop 4:3 physics animations driven directly by
-measured Standing Waves data (960x720 exact 4:3, loop=0, 0 PNGs in repo):
+Standing Waves: 4 seamless-loop 4:3 physics animations (loop=0, 0 PNGs in repo):
   1. figures/standing_waves/sw9a_harmonics_animation.gif
-     (Stacked harmonics n = 1, 2, 3, 4 at L = 1.50 m)
+     (3D turntable of string harmonics n = 1, 2, 3, 4 at L = 1.50 m, 800x600)
   2. figures/standing_waves/sw9b_superposition_animation.gif
-     (Forward + reflected traveling waves summing into n = 3 standing wave)
+     (Forward + reflected traveling waves summing into n = 3 standing wave, 960x720)
   3. figures/standing_waves/sw9c_fretted_guitar_animation.gif
-     (6th string E2 at Frets 0, 5, 7, 12 oscillating at measured frequency ratios)
+     (6th string E2 at Frets 0, 5, 7, 12 oscillating at measured frequency ratios, 960x720)
+  4. figures/standing_waves/sw9d_air_harmonics_animation.gif
+     (3D turntable of open-open air column sound harmonics n = 1, 2, 3, 4, 800x600)
 """
 import sys
 from pathlib import Path
@@ -319,10 +320,93 @@ def build_sw9c_fretted_guitar():
     save_loop_gif(frames, duration_ms, FIGS / "sw9c_fretted_guitar_animation.gif")
 
 
+def build_sw9d_air_harmonics():
+    L = 1.00
+    v_air = 343.0
+    freqs = {n: n * v_air / (2.0 * L) for n in [1, 2, 3, 4]}
+    print(
+        f"sw9d 3D open-open air column L={L:.2f} m (v={v_air:.1f} m/s): "
+        f"f1={freqs[1]:.1f}, f2={freqs[2]:.1f}, f3={freqs[3]:.1f}, f4={freqs[4]:.1f} Hz"
+    )
+
+    colors = {1: "#0072B2", 2: "#E69F00", 3: "#009E73", 4: "#D55E00"}
+    w_px, h_px = 800, 600
+    n_frames = 280
+    duration_ms = 200
+    final_hold_ms = 3500
+    x = np.linspace(0.0, L, 180)
+    amp = 0.85
+
+    ps.apply_style("poster")
+    matplotlib.rcParams["figure.constrained_layout.use"] = False
+    fig = plt.figure(figsize=(w_px / GIF_DPI, h_px / GIF_DPI), dpi=GIF_DPI, facecolor="white")
+    fig.subplots_adjust(left=0.04, right=0.94, bottom=0.06, top=0.86)
+    ax = fig.add_subplot(111, projection="3d")
+    style_3d_ax(ax)
+    ax.set_box_aspect((1.35, 1.15, 0.80), zoom=1.06)
+
+    fig.suptitle("Standing Sound Wave Harmonics (Air)", fontsize=19.5, fontweight="bold", y=0.945)
+    fig.text(0.018, 0.018, "Code and Graphs by Smyan Reddy", fontsize=10.0, color="#444444", ha="left", va="bottom")
+
+    wave_lines = []
+    for n in [1, 2, 3, 4]:
+        col = colors[n]
+        y_val = freqs[n]
+        y_plane = np.full_like(x, y_val)
+        env = amp * np.abs(np.cos(n * np.pi * x / L))
+        verts = list(zip(x, y_plane, env)) + list(zip(x[::-1], y_plane[::-1], -env[::-1]))
+        poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.10)
+        ax.add_collection3d(poly)
+        ax.plot(x, y_plane, np.zeros_like(x), color="#CCCCCC", lw=0.8, zorder=1)
+        ax.plot(x, y_plane, env, color=col, ls=":", lw=0.9, alpha=0.45, zorder=2)
+        ax.plot(x, y_plane, -env, color=col, ls=":", lw=0.9, alpha=0.45, zorder=2)
+        ln, = ax.plot(x, y_plane, np.zeros_like(x), color=col, lw=2.8, zorder=10)
+        wave_lines.append((n, y_val, ln))
+        x_nodes = np.array([(2 * j + 1) * L / (2.0 * n) for j in range(n)])
+        ax.plot(
+            x_nodes, np.full_like(x_nodes, y_val), np.zeros_like(x_nodes),
+            linestyle="none", marker="o", mfc="white", mec="#111111",
+            ms=5.8, mew=1.4, zorder=12,
+        )
+
+    ax.set_xlim(0.0, L)
+    ax.set_xticks([0.0, 0.25, 0.50, 0.75, 1.00])
+    ax.set_ylim(100.0, 760.0)
+    ax.set_yticks([200, 350, 500, 650])
+    ax.set_zlim(-1.1, 1.1)
+    ax.set_zticks([-1.0, -0.5, 0.0, 0.5, 1.0])
+    ax.tick_params(axis="x", labelsize=10.0, pad=2)
+    ax.tick_params(axis="y", labelsize=10.0, pad=2)
+    ax.tick_params(axis="z", labelsize=10.0, pad=3)
+    ax.set_xlabel("Position along air column (m)", labelpad=8, fontsize=11.5)
+    ax.set_ylabel("Frequency (Hz)", labelpad=8, fontsize=11.5)
+    ax.set_zlabel("Normalized air displacement", labelpad=8, fontsize=11.5)
+
+    frames = []
+    durations = []
+    for k in range(n_frames):
+        t = k / float(n_frames - 1)
+        ease = 0.5 * (1.0 - np.cos(np.pi * t))
+        az = -52.0 + 360.0 * ease
+        ax.view_init(elev=24.0, azim=az)
+        for n, y_val, ln in wave_lines:
+            z = amp * np.cos(n * np.pi * x / L) * np.cos(2.0 * np.pi * (4 * n) * t)
+            ln.set_data_3d(x, np.full_like(x, y_val), z)
+        qf, rgb = capture_frame(fig, size=(w_px, h_px))
+        frames.append(qf)
+        durations.append(duration_ms if k < n_frames - 1 else final_hold_ms)
+        if k == 5:
+            rgb.save(PREVIEW_DIR / "preview_sw9d_air_3d.png")
+    plt.close(fig)
+
+    save_loop_gif(frames, durations, FIGS / "sw9d_air_harmonics_animation.gif", size=(w_px, h_px))
+
+
 def main():
     build_sw9a_harmonics()
     build_sw9b_superposition()
     build_sw9c_fretted_guitar()
+    build_sw9d_air_harmonics()
 
 
 if __name__ == "__main__":
