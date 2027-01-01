@@ -374,7 +374,8 @@ def get_braking_series(kind, fig_key, items, fits, agg, s6_pts):
 def main():
     sw_only = "--sw-only" in sys.argv
     sw4_only = "--sw4-only" in sys.argv
-    if not sw_only and not sw4_only:
+    sw3_only = "--sw3-only" in sys.argv
+    if not sw_only and not sw4_only and not sw3_only:
         fits = pd.read_csv(DATA_FR / "burckhardt_fits_fig1_2_3.csv")
         agg = pd.read_csv(DATA_FR / "raw_aggregated_means.csv")
         dig = pd.read_csv(DATA_FR / "digitized_braking_points.csv")
@@ -418,7 +419,7 @@ def main():
 
     sw_kw = dict(figsize=(10.0, 7.5), box_zoom=1.08)
 
-    if not sw4_only:
+    if not sw4_only and not sw3_only:
         # 5. SW1 Mass 3D
         df1 = pd.read_csv(DATA_SW / "mass_vs_base_freq.csv")
         sets = ["Set 1", "Set 2", "Set 3"]
@@ -438,6 +439,7 @@ def main():
             20.0, 102.0, ylabelpad=10, ytick_size=10.0, ytick_ha="center", **sw_kw,
         )
 
+    if not sw4_only:
         # 6. SW3 Inverse Length 3D
         df3 = pd.read_csv(DATA_SW / "inv_length_vs_freq.csv")
         harms = [2, 3, 4]
@@ -445,9 +447,9 @@ def main():
         for i, h in enumerate(harms):
             d = df3[df3["harmonic"] == h].sort_values("inv_length_m")
             x, f = d["inv_length_m"].to_numpy(dtype=float), d["freq_Hz"].to_numpy(dtype=float)
-            a, b = np.polyfit(x, f, 1)
+            a = float(np.sum(x * f) / np.sum(x * x))
             xg = np.linspace(float(x.min()), float(x.max()), 150)
-            s3.append(dict(y=float(h), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=f, xg=xg, zg=a * xg + b))
+            s3.append(dict(y=float(h), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=f, xg=xg, zg=a * xg))
         animate_ribbon_3d(
             FIGS_SW / "sw3_inv_length_3d.gif",
             "Standing Waves: Frequency vs. Inverse Length and Harmonic", s3,
@@ -457,26 +459,27 @@ def main():
             0.55, 0.84, ylabelpad=10, ytick_size=10.5, ytick_ha="center", **sw_kw,
         )
 
-    # 7. SW4 Guitar % Deviation 3D
-    df4 = pd.read_csv(DATA_SW / "guitar_pct_dev.csv")
-    labels = ["1st (E4)", "2nd (B3)", "3rd (G3)", "4th (D3)", "5th (A2)", "6th (E2)"]
-    open_freqs = [329.63, 246.94, 196.00, 146.83, 110.00, 82.41]
-    s4 = []
-    s4_leg = []
-    for i, (lab, f_open) in enumerate(zip(labels, open_freqs)):
-        d = df4[df4["string_label"] == lab].sort_values("fret")
-        x, z = d["fret"].to_numpy(dtype=float), d["pct_dev"].to_numpy(dtype=float)
-        xg = np.linspace(float(x.min()), float(x.max()), 150)
-        s4.append(dict(y=float(f_open), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=z, xg=xg, zg=np.interp(xg, x, z)))
-        s4_leg.append(dict(color=PAL6[i], marker=MARK6[i], tick=f"{lab.replace(' (', ' ').rstrip(')')} ({f_open:.0f} Hz)"))
-    animate_ribbon_3d(
-        FIGS_SW / "sw4_guitar_pct_dev_3d.gif",
-        "Standing Waves: Pitch Deviation vs. Fret Number and String", s4,
-        (0.6, 12.4), [1, 3, 5, 7, 9, 12], "Fret number",
-        (65, 350), [100, 150, 200, 250, 300], ["100", "150", "200", "250", "300"], "Open-string freq. (Hz)",
-        (-1.6, 1.8), [-1.5, -0.5, 0.5, 1.5], r"Deviation ($\%$)",
-        1.0, 12.0, ylabelpad=10, ytick_size=9.2, ytick_ha="center", elev=24.0, legend_items=s4_leg, **sw_kw,
-    )
+    if not sw3_only:
+        # 7. SW4 Guitar % Deviation 3D
+        df4 = pd.read_csv(DATA_SW / "guitar_pct_dev.csv")
+        labels = ["1st (E4)", "2nd (B3)", "3rd (G3)", "4th (D3)", "5th (A2)", "6th (E2)"]
+        open_freqs = [329.63, 246.94, 196.00, 146.83, 110.00, 82.41]
+        s4 = []
+        s4_leg = []
+        for i, (lab, f_open) in enumerate(zip(labels, open_freqs)):
+            d = df4[df4["string_label"] == lab].sort_values("fret")
+            x, z = d["fret"].to_numpy(dtype=float), d["pct_dev"].to_numpy(dtype=float)
+            xg = np.linspace(float(x.min()), float(x.max()), 150)
+            s4.append(dict(y=float(f_open), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=z, xg=xg, zg=np.interp(xg, x, z)))
+            s4_leg.append(dict(color=PAL6[i], marker=MARK6[i], tick=f"{lab.replace(' (', ' ').rstrip(')')} ({f_open:.0f} Hz)"))
+        animate_ribbon_3d(
+            FIGS_SW / "sw4_guitar_pct_dev_3d.gif",
+            "Standing Waves: Pitch Deviation vs. Fret Number and String", s4,
+            (0.6, 12.4), [1, 3, 5, 7, 9, 12], "Fret number",
+            (65, 350), [100, 150, 200, 250, 300], ["100", "150", "200", "250", "300"], "Open-string freq. (Hz)",
+            (-1.6, 1.8), [-1.5, -0.5, 0.5, 1.5], r"Deviation ($\%$)",
+            1.0, 12.0, ylabelpad=10, ytick_size=9.2, ytick_ha="center", elev=24.0, legend_items=s4_leg, **sw_kw,
+        )
 
 
 if __name__ == "__main__":
