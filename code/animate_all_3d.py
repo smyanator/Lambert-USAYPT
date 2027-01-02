@@ -140,30 +140,33 @@ def draw_ribbons(ax, series, x_cutoff=None):
             xp_d, zp_d = sr["x_p"], sr["z_p"]
 
         yg_d = np.full_like(xg_d, yv)
-        verts = [(xg_d[0], yv, 0.0)] + list(zip(xg_d, yg_d, zg_d)) + [(xg_d[-1], yv, 0.0)]
-        poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.12)
-        ax.add_collection3d(poly)
-        artists.append(poly)
+        has_tube = "sig_x" in sr and "sig_y" in sr and "sig_z" in sr
+        if has_tube:
+            if len(xg_d) >= 2:
+                sx = sr["sig_x"]
+                sr_sx = sx[m_c] if (x_cutoff is not None and np.ndim(sx) > 0) else sx
+                tx, ty, tz = build_tube_mesh_planar(
+                    xg_d, zg_d, yv, sr_sx, sr["sig_y"], sr["sig_z"], n_phi=18, z_min=0.0,
+                )
+                tube = ax.plot_surface(
+                    tx, ty, tz, color=col, alpha=0.075, linewidth=0, antialiased=True,
+                    shade=True, rstride=1, cstride=1,
+                )
+                artists.append(tube)
+        else:
+            verts = [(xg_d[0], yv, 0.0)] + list(zip(xg_d, yg_d, zg_d)) + [(xg_d[-1], yv, 0.0)]
+            poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.12)
+            ax.add_collection3d(poly)
+            artists.append(poly)
 
-        if "sig_x" in sr and "sig_y" in sr and "sig_z" in sr and len(xg_d) >= 2:
-            sx = sr["sig_x"]
-            sr_sx = sx[m_c] if (x_cutoff is not None and np.ndim(sx) > 0) else sx
-            tx, ty, tz = build_tube_mesh_planar(
-                xg_d, zg_d, yv, sr_sx, sr["sig_y"], sr["sig_z"], n_phi=18, z_min=0.0,
-            )
-            tube = ax.plot_surface(
-                tx, ty, tz, color=col, alpha=0.075, linewidth=0, antialiased=True, shade=False,
-            )
-            artists.append(tube)
-
-        ln, = ax.plot(xg_d, yg_d, zg_d, color=col, lw=2.3, zorder=4)
+        ln, = ax.plot(xg_d, yg_d, zg_d, color=col, lw=2.3, zorder=10 if has_tube else 4)
         artists.append(ln)
 
         if len(xp_d) > 0:
             pt, = ax.plot(
                 xp_d, np.full_like(xp_d, yv), zp_d,
                 linestyle="none", marker=sr["marker"],
-                mfc="white", mec=col, ms=4.4, mew=1.2, zorder=5,
+                mfc="white", mec=col, ms=4.4, mew=1.2, zorder=12 if has_tube else 5,
             )
             artists.append(pt)
     return artists
@@ -455,7 +458,7 @@ def main():
             xg = np.linspace(float(m.min()), float(m.max()), 150)
             s1.append(dict(
                 y=float(i + 1), color=PAL6[i], marker=MARK6[i], x_p=m, z_p=f,
-                xg=xg, zg=k * np.sqrt(xg), sig_x=0.5, sig_y=0.08, sig_z=rmse,
+                xg=xg, zg=k * np.sqrt(xg), sig_x=1.0, sig_y=0.10, sig_z=float(np.hypot(rmse, 0.35)),
             ))
         animate_ribbon_3d(
             FIGS_SW / "sw1_mass_3d.gif",
@@ -480,7 +483,7 @@ def main():
             xg = np.linspace(float(x.min()), float(x.max()), 150)
             s3.append(dict(
                 y=float(h), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=f,
-                xg=xg, zg=a * xg, sig_x=0.005 * (xg ** 2), sig_y=0.08, sig_z=rmse,
+                xg=xg, zg=a * xg, sig_x=0.005 * (xg ** 2), sig_y=0.12, sig_z=float(np.hypot(rmse, 1.0)),
             ))
         animate_ribbon_3d(
             FIGS_SW / "sw3_inv_length_3d.gif",
