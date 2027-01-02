@@ -5,18 +5,23 @@ across harmonics n = 2, 3, 4.
 import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 SKILL_SCRIPTS = Path("/Users/smyan/.gemini/config/skills/pro-figures/scripts")
 sys.path.insert(0, str(SKILL_SCRIPTS))
+sys.path.insert(0, str(HERE))
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines as mlines
+import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 import openpyxl
-from scipy import stats
 import pubstyle as ps
 
-HERE = Path(__file__).resolve().parent
+from animate_all_2d import make_2d_sweep_gif
+from uncertainty_bands import draw_2d_uncertainty_band
+
 ROOT = HERE.parent
 XLSX = ROOT / "data" / "standing_waves" / "USAYPT Standing Waves - Length vs Frequency Scaling Law .xlsx"
 DATA = ROOT / "data" / "standing_waves"
@@ -58,24 +63,38 @@ def main():
     ax = axes[0]
 
     xg = np.linspace(0.54, 0.85, 120)
+    handles = [
+        mpatches.Patch(facecolor=ps.GREY55, edgecolor=ps.GREY55, alpha=0.12, label="Uncertainty"),
+        mlines.Line2D([], [], color=ps.GREY55, ls="--", lw=1.8, label="Main fit"),
+    ]
     for idx, h in enumerate([2, 3, 4]):
         sub = df[df["harmonic"] == h].sort_values("inv_length_m")
         x = sub["inv_length_m"].to_numpy()
         y = sub["freq_Hz"].to_numpy()
-        lr = stats.linregress(x, y)
-        rmse = float(np.sqrt(np.mean((y - (lr.intercept + lr.slope * x)) ** 2)))
+        a = float(np.sum(x * y) / np.sum(x * x))
+        resid = y - a * x
+        s2 = float(np.sum(resid ** 2)) / (len(x) - 1)
+        se_a = float(np.sqrt(s2 / np.sum(x * x)))
+        rmse = float(np.sqrt(np.mean(resid ** 2)))
+        r2 = 1.0 - float(np.sum(resid ** 2)) / float(np.sum((y - y.mean()) ** 2))
         print(
-            f"n={h} (N={len(sub)}): f = ({lr.slope:.3f} +/- {lr.stderr:.3f})*(1/L) "
-            f"{lr.intercept:+.3f} (+/- {lr.intercept_stderr:.3f}) | "
-            f"R^2={lr.rvalue**2:.4f}, RMSE={rmse:.3f} Hz, p={lr.pvalue:.2e}"
+            f"n={h} (N={len(sub)}): f = ({a:.3f} +/- {se_a:.3f})*(1/L) | "
+            f"R^2={r2:.4f}, RMSE={rmse:.3f} Hz"
         )
-        ax.plot(xg, lr.intercept + lr.slope * xg, color=PAL3[idx], lw=1.8, ls="--", zorder=2)
+        draw_2d_uncertainty_band(
+            ax, xg, a * xg,
+            0.005 * (xg ** 2), rmse, color=PAL3[idx], alpha=0.08, y_min=0.0, zorder=1.5,
+        )
+        ax.plot(xg, a * xg, color=PAL3[idx], lw=1.8, ls="--", zorder=2)
         ax.plot(
             x, y,
             marker=MARK3[idx], linestyle="none",
-            mfc="white", mec=PAL3[idx], ms=6.5, mew=1.5,
-            label=f"n = {h} (N={len(sub)})", zorder=3,
+            mfc="white", mec=PAL3[idx], ms=6.5, mew=1.5, zorder=3,
         )
+        handles.append(mlines.Line2D(
+            [], [], color=PAL3[idx], marker=MARK3[idx], mfc="white", mec=PAL3[idx],
+            ms=6.0, mew=1.5, ls="none", label=f"n = {h} (N={len(sub)})",
+        ))
 
     ax.set_xlim(0.52, 0.87)
     ax.set_xticks([0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85])
@@ -84,18 +103,24 @@ def main():
     ax.set_xlabel(r"Inverse string length, $1/L$ (m$^{-1}$)")
     ax.set_ylabel("Frequency, $f$ (Hz)")
     ax.legend(
-        title="Inverse Length vs. Frequency (linear fits by harmonic)",
+        handles=handles,
+        title="Inverse Length vs. Frequency (origin-forced fits by harmonic)",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=3, columnspacing=1.2, handlelength=1.6, frameon=False,
+        ncol=3, columnspacing=1.1, handlelength=1.7, fontsize=10.5, frameon=False,
     )
 
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / "sw3_inv_length_vs_freq", formats=("png",))
-    print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
+    png_path = FIGS / "sw3_inv_length_vs_freq.png"
+    fig.savefig(png_path, dpi=200, facecolor="white")
+    print(f"wrote {png_path.name} (temp) | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)
     if problems:
+        png_path.unlink(missing_ok=True)
         sys.exit(1)
+
+    make_2d_sweep_gif(png_path, target_size=(960, 720))
+    png_path.unlink()
 
 
 if __name__ == "__main__":

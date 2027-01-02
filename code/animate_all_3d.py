@@ -18,8 +18,10 @@ turns, ~115 s loop) for all 7 individual 3D figures (zero duplicates; outputs <s
 import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 SKILL_SCRIPTS = Path("/Users/smyan/.gemini/config/skills/pro-figures/scripts")
 sys.path.insert(0, str(SKILL_SCRIPTS))
+sys.path.insert(0, str(HERE))
 
 import matplotlib
 matplotlib.use("Agg")
@@ -33,7 +35,8 @@ from PIL import Image
 from scipy.optimize import curve_fit
 import pubstyle as ps
 
-HERE = Path(__file__).resolve().parent
+from uncertainty_bands import build_tube_mesh_planar, standard_legend_handles
+
 ROOT = HERE.parent
 DATA_FR = ROOT / "data" / "friction_on_a_roll"
 DATA_SW = ROOT / "data" / "standing_waves"
@@ -138,9 +141,20 @@ def draw_ribbons(ax, series, x_cutoff=None):
 
         yg_d = np.full_like(xg_d, yv)
         verts = [(xg_d[0], yv, 0.0)] + list(zip(xg_d, yg_d, zg_d)) + [(xg_d[-1], yv, 0.0)]
-        poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.14)
+        poly = Poly3DCollection([verts], facecolors=col, edgecolors="none", alpha=0.12)
         ax.add_collection3d(poly)
         artists.append(poly)
+
+        if "sig_x" in sr and "sig_y" in sr and "sig_z" in sr and len(xg_d) >= 2:
+            sx = sr["sig_x"]
+            sr_sx = sx[m_c] if (x_cutoff is not None and np.ndim(sx) > 0) else sx
+            tx, ty, tz = build_tube_mesh_planar(
+                xg_d, zg_d, yv, sr_sx, sr["sig_y"], sr["sig_z"], n_phi=18, z_min=0.0,
+            )
+            tube = ax.plot_surface(
+                tx, ty, tz, color=col, alpha=0.075, linewidth=0, antialiased=True, shade=False,
+            )
+            artists.append(tube)
 
         ln, = ax.plot(xg_d, yg_d, zg_d, color=col, lw=2.3, zorder=4)
         artists.append(ln)
@@ -162,7 +176,7 @@ def animate_ribbon_3d(
     zlim, zticks, zlabel,
     x_start, x_end,
     ylabelpad=12, ytick_size=9.5, ytick_ha="left", elev=22.0, azim0=-52.0,
-    legend_items=None, figsize=(12.8, 7.2), box_zoom=1.16,
+    legend_items=None, show_std_legend=False, figsize=(12.8, 7.2), box_zoom=1.16,
 ):
     ps.apply_style("poster")
     matplotlib.rcParams["figure.constrained_layout.use"] = False
@@ -171,7 +185,7 @@ def animate_ribbon_3d(
 
     fig = plt.figure(figsize=figsize, dpi=DPI, facecolor="white")
     ax = fig.add_subplot(111, projection="3d")
-    top_margin = 0.83 if legend_items else 0.88
+    top_margin = 0.83 if (legend_items or show_std_legend) else 0.88
     fig.subplots_adjust(left=0.03, right=0.93, bottom=0.04, top=top_margin)
     style_3d_axes(ax)
     ax.set_box_aspect((1.48, 1.15, 0.88), zoom=box_zoom)
@@ -202,6 +216,14 @@ def animate_ribbon_3d(
         fig.legend(
             handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.925),
             ncol=3, columnspacing=1.3, handlelength=1.8,
+            fontsize=11.0, frameon=False,
+        )
+    elif show_std_legend:
+        fig.suptitle(title, y=0.970, fontsize=14.5, fontweight="bold")
+        handles = standard_legend_handles()
+        fig.legend(
+            handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.915),
+            ncol=3, columnspacing=1.6, handlelength=2.0,
             fontsize=11.0, frameon=False,
         )
     else:
@@ -375,7 +397,8 @@ def main():
     sw_only = "--sw-only" in sys.argv
     sw4_only = "--sw4-only" in sys.argv
     sw3_only = "--sw3-only" in sys.argv
-    if not sw_only and not sw4_only and not sw3_only:
+    sw_fit_only = "--sw-fit-only" in sys.argv
+    if not sw_only and not sw4_only and not sw3_only and not sw_fit_only:
         fits = pd.read_csv(DATA_FR / "burckhardt_fits_fig1_2_3.csv")
         agg = pd.read_csv(DATA_FR / "raw_aggregated_means.csv")
         dig = pd.read_csv(DATA_FR / "digitized_braking_points.csv")
@@ -428,15 +451,20 @@ def main():
             d = df1[df1["set"] == sname].sort_values("mass_g")
             m, f = d["mass_g"].to_numpy(dtype=float), d["base_freq_Hz"].to_numpy(dtype=float)
             k = float(np.sum(np.sqrt(m) * f) / np.sum(m))
+            rmse = float(np.sqrt(np.mean((f - k * np.sqrt(m)) ** 2)))
             xg = np.linspace(float(m.min()), float(m.max()), 150)
-            s1.append(dict(y=float(i + 1), color=PAL6[i], marker=MARK6[i], x_p=m, z_p=f, xg=xg, zg=k * np.sqrt(xg)))
+            s1.append(dict(
+                y=float(i + 1), color=PAL6[i], marker=MARK6[i], x_p=m, z_p=f,
+                xg=xg, zg=k * np.sqrt(xg), sig_x=0.5, sig_y=0.08, sig_z=rmse,
+            ))
         animate_ribbon_3d(
             FIGS_SW / "sw1_mass_3d.gif",
             "Standing Waves: Base Frequency vs. Mass and Trial Set", s1,
             (16, 105), [20, 40, 60, 80, 100], r"Mass ($g$)",
             (0.6, 3.4), [1, 2, 3], ["1", "2", "3"], "Trial set",
             (0, 18.5), [0, 5, 10, 15], "Base frequency (Hz)",
-            20.0, 102.0, ylabelpad=10, ytick_size=10.0, ytick_ha="center", **sw_kw,
+            20.0, 102.0, ylabelpad=10, ytick_size=10.0, ytick_ha="center",
+            show_std_legend=True, **sw_kw,
         )
 
     if not sw4_only:
@@ -448,18 +476,23 @@ def main():
             d = df3[df3["harmonic"] == h].sort_values("inv_length_m")
             x, f = d["inv_length_m"].to_numpy(dtype=float), d["freq_Hz"].to_numpy(dtype=float)
             a = float(np.sum(x * f) / np.sum(x * x))
+            rmse = float(np.sqrt(np.mean((f - a * x) ** 2)))
             xg = np.linspace(float(x.min()), float(x.max()), 150)
-            s3.append(dict(y=float(h), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=f, xg=xg, zg=a * xg))
+            s3.append(dict(
+                y=float(h), color=PAL6[i], marker=MARK6[i], x_p=x, z_p=f,
+                xg=xg, zg=a * xg, sig_x=0.005 * (xg ** 2), sig_y=0.08, sig_z=rmse,
+            ))
         animate_ribbon_3d(
             FIGS_SW / "sw3_inv_length_3d.gif",
             "Standing Waves: Frequency vs. Inverse Length and Harmonic", s3,
             (0.54, 0.85), [0.55, 0.65, 0.75, 0.85], r"Inverse length ($m^{-1}$)",
             (1.6, 4.4), [2, 3, 4], ["2", "3", "4"], r"Harmonic ($n$)",
             (0, 80), [0, 20, 40, 60, 80], "Frequency (Hz)",
-            0.55, 0.84, ylabelpad=10, ytick_size=10.5, ytick_ha="center", **sw_kw,
+            0.55, 0.84, ylabelpad=10, ytick_size=10.5, ytick_ha="center",
+            show_std_legend=True, **sw_kw,
         )
 
-    if not sw3_only:
+    if not sw3_only and not sw_fit_only:
         # 7. SW4 Guitar % Deviation 3D
         df4 = pd.read_csv(DATA_SW / "guitar_pct_dev.csv")
         labels = ["1st (E4)", "2nd (B3)", "3rd (G3)", "4th (D3)", "5th (A2)", "6th (E2)"]

@@ -12,6 +12,8 @@ sys.path.insert(0, str(HERE))
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines as mlines
+import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 import openpyxl
@@ -19,6 +21,7 @@ from scipy.stats import linregress
 import pubstyle as ps
 
 from animate_all_2d import make_2d_sweep_gif
+from uncertainty_bands import draw_2d_uncertainty_band
 
 ROOT = HERE.parent
 XLSX = ROOT / "data" / "standing_waves" / "USAYPT Standing Waves - Tension vs Frequency Scaling Law .xlsx"
@@ -64,22 +67,32 @@ def main():
     fig, axes = ps.subplots(1, 1, width_mm=200, height_mm=150)
     ax = axes[0]
     sg = np.linspace(0.42, 1.03, 200)
-    ax.plot(sg, slope * sg + intercept, color=ps.GREY55, ls="--", lw=1.8,
-            label="Linear fit (all sets)", zorder=1)
+    draw_2d_uncertainty_band(
+        ax, sg, slope * sg + intercept,
+        0.005 * sg, rmse, color=ps.GREY55, alpha=0.08, y_min=None, zorder=1.2,
+    )
+    ax.plot(sg, slope * sg + intercept, color=ps.GREY55, ls="--", lw=1.8, zorder=1.8)
+    handles = [
+        mpatches.Patch(facecolor=ps.GREY55, edgecolor=ps.GREY55, alpha=0.12, label="Uncertainty"),
+        mlines.Line2D([], [], color=ps.GREY55, ls="--", lw=1.8, label="Main fit"),
+    ]
     for i, (_, _, name) in enumerate(BLOCKS):
         sub = df[df["set"] == name]
         ax.plot(sub["sqrt_tension"], sub["base_freq_Hz"], marker=MARK3[i], linestyle="none",
-                mfc="white", mec=PAL3[i], ms=7.0, mew=1.5,
-                label=f"{name} (N={len(sub)})", zorder=3)
+                mfc="white", mec=PAL3[i], ms=7.0, mew=1.5, zorder=3)
+        handles.append(mlines.Line2D(
+            [], [], color=PAL3[i], marker=MARK3[i], mfc="white", mec=PAL3[i],
+            ms=6.2, mew=1.5, ls="none", label=f"{name} (N={len(sub)})",
+        ))
     ax.set_xlim(0.36, 1.05)
     ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylim(6, 18)
     ax.set_yticks([6, 8, 10, 12, 14, 16, 18])
     ax.set_xlabel(r"Square root of tension, $\sqrt{T}$ ($\mathrm{N}^{1/2}$)")
     ax.set_ylabel(r"Base frequency, $f_0$ (Hz)")
-    ax.legend(title="Square Root of Tension vs. Base Frequency", loc="lower center",
-              bbox_to_anchor=(0.5, 1.03), ncol=2, columnspacing=1.2,
-              handlelength=1.8, frameon=False)
+    ax.legend(handles=handles, title="Square Root of Tension vs. Base Frequency",
+              loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3,
+              columnspacing=1.1, handlelength=1.7, fontsize=10.5, frameon=False)
 
     problems = ps.audit(fig)
     png_path = FIGS / "sw1_mass_vs_base_freq.png"

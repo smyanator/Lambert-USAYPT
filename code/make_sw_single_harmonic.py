@@ -1,17 +1,20 @@
 """
 Standing Waves: Single-Harmonic (3rd harmonic, n = 3) scaling-law graphs:
-  1. sw1_mass_vs_base_freq_n3.png          (Hanging mass vs. Base frequency f_0, n=3, N=17)
-  2. sw2_mass_density2_vs_base_freq_n3.png (Mass Density-2 vs. Base frequency f_0, n=3, N=6)
-  3. sw3_inv_length_vs_freq_n3.png         (Inverse length 1/L vs. Frequency f, n=3, N=13)
+  1. sw1_mass_vs_base_freq_n3.gif          (Hanging mass vs. Base frequency f_0, n=3, N=17)
+  2. sw2_mass_density2_vs_base_freq_n3.gif (Mass Density-2 vs. Base frequency f_0, n=3, N=6)
+  3. sw3_inv_length_vs_freq_n3.gif         (Inverse length 1/L vs. Frequency f, n=3, N=13)
 
 Reads directly from data/standing_waves/*.xlsx in Lambert-USAYPT.
-Styled with pro-figures (pubstyle.py, "poster" mode, 180 x 130 mm, 300 dpi PNG).
+Styled with pro-figures (pubstyle.py, "poster" mode), faint uncertainty bands,
+and standardized 4:3 sweep GIFs (960x720).
 """
 import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 SKILL_SCRIPTS = Path("/Users/smyan/.gemini/config/skills/pro-figures/scripts")
 sys.path.insert(0, str(SKILL_SCRIPTS))
+sys.path.insert(0, str(HERE))
 
 import matplotlib
 matplotlib.use("Agg")
@@ -22,7 +25,9 @@ from scipy import stats
 from scipy.optimize import least_squares
 import pubstyle as ps
 
-HERE = Path(__file__).resolve().parent
+from animate_all_2d import make_2d_sweep_gif
+from uncertainty_bands import draw_2d_uncertainty_band, standard_legend_handles
+
 ROOT = HERE.parent
 DATA = ROOT / "data" / "standing_waves"
 FIGS = ROOT / "figures" / "standing_waves"
@@ -32,13 +37,19 @@ COL_N3 = "#E69F00"  # Matches n=3 colour across Standing Waves set
 MARK_N3 = "s"       # Matches n=3 marker across Standing Waves set
 
 
-def save_and_audit(fig, stem):
+def save_audit_and_gif(fig, stem):
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / stem, formats=("png",))
-    print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
+    png_path = FIGS / f"{stem}.png"
+    fig.savefig(png_path, dpi=200, facecolor="white")
+    print(f"wrote {png_path.name} (temp) | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)
-    return len(problems)
+    if problems:
+        png_path.unlink(missing_ok=True)
+        return len(problems)
+    make_2d_sweep_gif(png_path, target_size=(960, 720))
+    png_path.unlink()
+    return 0
 
 
 def main():
@@ -72,21 +83,24 @@ def main():
     fig, axes = ps.subplots(1, 1, width_mm=200, height_mm=150)
     ax = axes[0]
     mg = np.linspace(18, 104, 200)
-    ax.plot(mg, a_fit * mg ** b_fit, color=ps.GREY55, ls="--", lw=1.8,
-            label="Power-law fit (n = 3)", zorder=1)
+    draw_2d_uncertainty_band(
+        ax, mg, a_fit * mg ** b_fit,
+        0.5, rmse_1, color=COL_N3, alpha=0.08, y_min=0.0, zorder=1.2,
+    )
+    ax.plot(mg, a_fit * mg ** b_fit, color=ps.GREY55, ls="--", lw=1.8, zorder=1.8)
     ax.plot(m, f0, marker=MARK_N3, linestyle="none",
-            mfc="white", mec=COL_N3, ms=7.0, mew=1.5,
-            label=f"3rd harmonic (N={len(m)})", zorder=3)
+            mfc="white", mec=COL_N3, ms=7.0, mew=1.5, zorder=3)
     ax.set_xlim(15, 105)
     ax.set_xticks([20, 40, 60, 80, 100])
     ax.set_ylim(6, 18)
     ax.set_yticks([6, 8, 10, 12, 14, 16, 18])
     ax.set_xlabel("Hanging mass, $m$ (g)")
     ax.set_ylabel(r"Base frequency, $f_0$ (Hz)")
-    ax.legend(title="Hanging Mass vs. Base Frequency (3rd Harmonic)",
+    handles1 = standard_legend_handles(patch_color=COL_N3, line_color=ps.GREY55, marker_color=COL_N3, ls="--")
+    ax.legend(handles=handles1, title="Hanging Mass vs. Base Frequency (3rd Harmonic)",
               loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=2, columnspacing=1.2, handlelength=1.8, frameon=False)
-    total_issues += save_and_audit(fig, "sw1_mass_vs_base_freq_n3")
+              ncol=3, columnspacing=1.2, handlelength=1.8, fontsize=10.5, frameon=False)
+    total_issues += save_audit_and_gif(fig, "sw1_mass_vs_base_freq_n3")
     print(f"SW1 (n=3, N={len(m)}): f0 = ({a_fit:.4f}+/-{se[0]:.4f}) * m^({b_fit:.4f}+/-{se[1]:.4f}) | R^2={r2_1:.4f}, RMSE={rmse_1:.4f} Hz")
 
     # --------------------------------------------------------------
@@ -115,21 +129,24 @@ def main():
     fig, axes = ps.subplots(1, 1, width_mm=200, height_mm=150)
     ax = axes[0]
     xg = np.linspace(25, 200, 200)
-    ax.plot(xg, lr_m.intercept + lr_m.slope * xg, color=ps.GREY55, ls="--", lw=1.8,
-            label="Linear fit (n = 3)", zorder=1)
+    draw_2d_uncertainty_band(
+        ax, xg, lr_m.intercept + lr_m.slope * xg,
+        0.015 * xg, rmse_2, color=COL_N3, alpha=0.08, y_min=0.0, zorder=1.2,
+    )
+    ax.plot(xg, lr_m.intercept + lr_m.slope * xg, color=ps.GREY55, ls="--", lw=1.8, zorder=1.8)
     ax.plot(x_m, y_m, marker=MARK_N3, linestyle="none",
-            mfc="white", mec=COL_N3, ms=7.0, mew=1.5,
-            label=f"3rd harmonic (N={len(x_m)})", zorder=3)
+            mfc="white", mec=COL_N3, ms=7.0, mew=1.5, zorder=3)
     ax.set_xlim(20, 205)
     ax.set_xticks([40, 80, 120, 160, 200])
     ax.set_ylim(0, 28)
     ax.set_yticks([0, 5, 10, 15, 20, 25])
     ax.set_xlabel(r"Inverse square root of mass density, $\mu^{-1/2}$ (m$^{1/2}$ kg$^{-1/2}$)")
     ax.set_ylabel(r"Base frequency, $f_0$ (Hz)")
-    ax.legend(title="Mass Density-2 vs. Base Frequency (3rd Harmonic)",
+    handles2 = standard_legend_handles(patch_color=COL_N3, line_color=ps.GREY55, marker_color=COL_N3, ls="--")
+    ax.legend(handles=handles2, title="Mass Density-2 vs. Base Frequency (3rd Harmonic)",
               loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=2, columnspacing=1.2, handlelength=1.8, frameon=False)
-    total_issues += save_and_audit(fig, "sw2_mass_density2_vs_base_freq_n3")
+              ncol=3, columnspacing=1.2, handlelength=1.8, fontsize=10.5, frameon=False)
+    total_issues += save_audit_and_gif(fig, "sw2_mass_density2_vs_base_freq_n3")
     print(
         f"SW2 (n=3, N={len(x_m)}): f0 = ({lr_m.slope:.5f}+/-{lr_m.stderr:.5f}) * mu^(-1/2) "
         f"{lr_m.intercept:+.4f} (+/-{lr_m.intercept_stderr:.4f}) | R^2={lr_m.rvalue**2:.4f}, RMSE={rmse_2:.4f} Hz"
@@ -151,31 +168,37 @@ def main():
             y_l.append(float(fv))
     x_l = np.array(x_l)
     y_l = np.array(y_l)
-    lr_l = stats.linregress(x_l, y_l)
-    rmse_3 = float(np.sqrt(np.mean((y_l - (lr_l.intercept + lr_l.slope * x_l)) ** 2)))
+    a_l = float(np.sum(x_l * y_l) / np.sum(x_l * x_l))
+    resid_l = y_l - a_l * x_l
+    se_a_l = float(np.sqrt((np.sum(resid_l ** 2) / (len(x_l) - 1)) / np.sum(x_l * x_l)))
+    r2_3 = 1.0 - float(np.sum(resid_l ** 2)) / float(np.sum((y_l - y_l.mean()) ** 2))
+    rmse_3 = float(np.sqrt(np.mean(resid_l ** 2)))
 
     ps.apply_style("poster")
     fig, axes = ps.subplots(1, 1, width_mm=200, height_mm=150)
     ax = axes[0]
     xg_l = np.linspace(0.54, 0.85, 120)
-    ax.plot(xg_l, lr_l.intercept + lr_l.slope * xg_l, color=ps.GREY55, ls="--", lw=1.8,
-            label="Linear fit (n = 3)", zorder=1)
+    draw_2d_uncertainty_band(
+        ax, xg_l, a_l * xg_l,
+        0.005 * (xg_l ** 2), rmse_3, color=COL_N3, alpha=0.08, y_min=0.0, zorder=1.2,
+    )
+    ax.plot(xg_l, a_l * xg_l, color=ps.GREY55, ls="--", lw=1.8, zorder=1.8)
     ax.plot(x_l, y_l, marker=MARK_N3, linestyle="none",
-            mfc="white", mec=COL_N3, ms=7.0, mew=1.5,
-            label=f"3rd harmonic (N={len(x_l)})", zorder=3)
+            mfc="white", mec=COL_N3, ms=7.0, mew=1.5, zorder=3)
     ax.set_xlim(0.52, 0.87)
     ax.set_xticks([0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85])
     ax.set_ylim(32, 56)
     ax.set_yticks([35, 40, 45, 50, 55])
     ax.set_xlabel(r"Inverse string length, $1/L$ (m$^{-1}$)")
     ax.set_ylabel("Frequency, $f$ (Hz)")
-    ax.legend(title="Inverse Length vs. Frequency (3rd Harmonic)",
+    handles3 = standard_legend_handles(patch_color=COL_N3, line_color=ps.GREY55, marker_color=COL_N3, ls="--")
+    ax.legend(handles=handles3, title="Inverse Length vs. Frequency (3rd Harmonic)",
               loc="lower center", bbox_to_anchor=(0.5, 1.03),
-              ncol=2, columnspacing=1.2, handlelength=1.8, frameon=False)
-    total_issues += save_and_audit(fig, "sw3_inv_length_vs_freq_n3")
+              ncol=3, columnspacing=1.2, handlelength=1.8, fontsize=10.5, frameon=False)
+    total_issues += save_audit_and_gif(fig, "sw3_inv_length_vs_freq_n3")
     print(
-        f"SW3 (n=3, N={len(x_l)}): f = ({lr_l.slope:.3f}+/-{lr_l.stderr:.3f}) * (1/L) "
-        f"{lr_l.intercept:+.3f} (+/-{lr_l.intercept_stderr:.3f}) | R^2={lr_l.rvalue**2:.4f}, RMSE={rmse_3:.4f} Hz"
+        f"SW3 (n=3, N={len(x_l)}): f = ({a_l:.3f}+/-{se_a_l:.3f}) * (1/L) | "
+        f"R^2={r2_3:.4f}, RMSE={rmse_3:.4f} Hz"
     )
 
     if total_issues:

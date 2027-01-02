@@ -4,18 +4,24 @@ Standing Waves: Mass Density-2 (mu^-1/2, x) vs. Base Frequency f_0 (Hz, y).
 import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 SKILL_SCRIPTS = Path("/Users/smyan/.gemini/config/skills/pro-figures/scripts")
 sys.path.insert(0, str(SKILL_SCRIPTS))
+sys.path.insert(0, str(HERE))
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.lines as mlines
+import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 import openpyxl
 from scipy import stats
 import pubstyle as ps
 
-HERE = Path(__file__).resolve().parent
+from animate_all_2d import make_2d_sweep_gif
+from uncertainty_bands import draw_2d_uncertainty_band
+
 ROOT = HERE.parent
 XLSX = ROOT / "data" / "standing_waves" / "USAYPT Standing Waves - Mass Density vs Frequency Scaling Law .xlsx"
 DATA = ROOT / "data" / "standing_waves"
@@ -62,12 +68,19 @@ def main():
     ax = axes[0]
 
     xg = np.linspace(25, 200, 200)
+    draw_2d_uncertainty_band(
+        ax, xg, lr.intercept + lr.slope * xg,
+        0.015 * xg, rmse, color=ps.GREY55, alpha=0.08, y_min=0.0, zorder=1.2,
+    )
     ax.plot(
         xg, lr.intercept + lr.slope * xg,
-        color=ps.GREY55, ls="--", lw=1.8,
-        label="Linear fit (all points)", zorder=1,
+        color=ps.GREY55, ls="--", lw=1.8, zorder=1.8,
     )
 
+    handles = [
+        mpatches.Patch(facecolor=ps.GREY55, edgecolor=ps.GREY55, alpha=0.12, label="Uncertainty"),
+        mlines.Line2D([], [], color=ps.GREY55, ls="--", lw=1.8, label="Main fit"),
+    ]
     rng = np.random.default_rng(7)
     for idx, mu in enumerate(mu_vals):
         sub = df[df["mass_density_kg_m"] == mu]
@@ -82,9 +95,12 @@ def main():
         ax.errorbar(
             xv, float(sub["base_freq_Hz"].mean()),
             yerr=float(sub["base_freq_Hz"].std(ddof=1)),
-            fmt=MARK6[idx], color=PAL6[idx], ms=7.0, elinewidth=1.6, capsize=0,
-            label=f"μ = {mu_gm:.3f} g/m (N={len(sub)})", zorder=3,
+            fmt=MARK6[idx], color=PAL6[idx], ms=7.0, elinewidth=1.6, capsize=0, zorder=3,
         )
+        handles.append(mlines.Line2D(
+            [], [], color=PAL6[idx], marker=MARK6[idx], mfc=PAL6[idx], mec=PAL6[idx],
+            ms=5.8, ls="none", label=f"μ = {mu_gm:.3f} g/m (N={len(sub)})",
+        ))
 
     ax.set_xlim(20, 205)
     ax.set_xticks([40, 80, 120, 160, 200])
@@ -93,14 +109,16 @@ def main():
     ax.set_xlabel(r"Inverse square root of mass density, $\mu^{-1/2}$ (m$^{1/2}$ kg$^{-1/2}$)")
     ax.set_ylabel(r"Base frequency, $f_0$ (Hz)")
     ax.legend(
+        handles=handles,
         title="Mass Density-2 vs. Base Frequency (mean ± SD)",
         loc="lower center", bbox_to_anchor=(0.5, 1.03),
-        ncol=2, columnspacing=1.0, handlelength=1.6, frameon=False,
+        ncol=2, columnspacing=1.0, handlelength=1.6, fontsize=10.0, frameon=False,
     )
 
     problems = ps.audit(fig)
-    paths = ps.save(fig, FIGS / "sw2_mass_density2_vs_base_freq", formats=("png",))
-    print(f"wrote {', '.join(p.name for p in paths)} | audit issues: {len(problems)}")
+    png_path = FIGS / "sw2_mass_density2_vs_base_freq.png"
+    fig.savefig(png_path, dpi=200, facecolor="white")
+    print(f"wrote {png_path.name} (temp) | audit issues: {len(problems)}")
     for p in problems:
         print("  AUDIT:", p)
     print(
@@ -109,7 +127,11 @@ def main():
         f"R^2={lr.rvalue**2:.4f}, RMSE={rmse:.4f} Hz, p={lr.pvalue:.2e}"
     )
     if problems:
+        png_path.unlink(missing_ok=True)
         sys.exit(1)
+
+    make_2d_sweep_gif(png_path, target_size=(960, 720))
+    png_path.unlink()
 
 
 if __name__ == "__main__":
